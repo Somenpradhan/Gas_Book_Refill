@@ -4,17 +4,33 @@ import { motion } from 'framer-motion';
 import {
   ArrowRight,
   Box,
-  CalendarCheck2,
-  Clock,
+  Building2,
+  CheckCircle2,
+  CreditCard,
   Flame,
+  Gauge,
   Headphones,
-  PhoneCall,
+  LayoutDashboard,
+  MapPin,
+  Radar,
   RotateCw,
+  Search,
   ShieldCheck,
   Sparkles,
+  Store,
+  TrendingUp,
   Truck,
+  Users,
+  Warehouse,
   Zap,
 } from 'lucide-react';
+import {
+  Area,
+  AreaChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+} from 'recharts';
 import { useAppStore } from '../../store/useAppStore';
 import { ROLES } from '../../config/brand';
 import { formatINR } from '../../utils/formatters';
@@ -22,89 +38,64 @@ import { TiltCard3D } from '../../components/ui/TiltCard3D';
 import { InteractiveCylinder3D } from '../../components/common/InteractiveCylinder3D';
 
 const PROVIDERS = [
-  {
-    id: 'Indane',
-    title: 'Indane',
-    sub: 'IndianOil LPG',
-    tag: 'Most Popular',
-    accent: 'text-[#EA580C]',
-    ring: 'hover:border-[#EA580C]',
-    bar: 'bg-gradient-to-r from-[#FB923C] to-[#EA580C]',
-    badgeBg: 'bg-orange-50 border-orange-200 text-[#EA580C]',
-  },
-  {
-    id: 'Bharatgas',
-    title: 'Bharatgas',
-    sub: 'BPCL LPG',
-    tag: 'Express Slot',
-    accent: 'text-[#1D4ED8]',
-    ring: 'hover:border-[#1D4ED8]',
-    bar: 'bg-[#1D4ED8]',
-    badgeBg: 'bg-blue-50 border-blue-200 text-[#1D4ED8]',
-  },
-  {
-    id: 'HP GAS',
-    title: 'HP GAS',
-    sub: 'Hindustan Petroleum',
-    tag: 'Verified Supply',
-    accent: 'text-[#16865C]',
-    ring: 'hover:border-[#16865C]',
-    bar: 'bg-[#16865C]',
-    badgeBg: 'bg-emerald-50 border-emerald-200 text-[#16865C]',
-  },
+  { id: 'Indane', title: 'Indane', sub: 'IndianOil', badge: 'Popular' },
+  { id: 'Bharatgas', title: 'Bharatgas', sub: 'BPCL', badge: 'Express' },
+  { id: 'HP GAS', title: 'HP GAS', sub: 'HPCL', badge: 'Verified' },
 ];
 
-const CYLINDER_SPECS = {
+const CYLINDER_GRADES = {
   '14.2 kg': {
-    title: '14.2 kg Domestic Steel Cylinder',
-    badge: 'Household Standard',
+    label: '14.2 kg Domestic',
+    category: 'Domestic',
     tare: '15.3 kg',
     gross: '29.5 kg',
-    useCase: 'Home kitchens, apartments, and daily residential cooking.',
+    tag: 'Household Standard',
   },
   '19 kg': {
-    title: '19 kg Commercial Cylinder',
-    badge: 'Hospitality & Retail',
+    label: '19 kg Commercial',
+    category: 'Commercial',
     tare: '19.2 kg',
     gross: '38.2 kg',
-    useCase: 'Restaurants, hotels, bakeries, and commercial kitchens.',
+    tag: 'Business & Hotels',
   },
   '5 kg': {
-    title: '5 kg Compact Cylinder',
-    badge: 'Portable & Compact',
+    label: '5 kg Compact',
+    category: 'Domestic',
     tare: '7.4 kg',
     gross: '12.4 kg',
-    useCase: 'Studio apartments, outdoor catering, and emergency backup.',
+    tag: 'Portable Supply',
   },
 };
 
+const ROLE_PORTALS = [
+  { role: ROLES.CUSTOMER, title: 'Customer Portal', desc: '3-click booking, live order radar & safety checklist', icon: Flame },
+  { role: ROLES.DISTRIBUTOR, title: 'Distributor ERP', desc: 'Locked POs, bulk empty cylinders & GST invoices', icon: Users },
+  { role: ROLES.CNF_AGENT, title: 'C&F Logistics', desc: 'Warehouse stock, dealer allocation & challan dispatch', icon: Warehouse },
+  { role: ROLES.DEALER, title: 'Dealer Agency', desc: 'Incoming shipments, POD confirmation & stock logs', icon: Store },
+  { role: ROLES.ACCOUNTS, title: 'Accounts Dept.', desc: 'UTR verification, reconciliation & invoice issuance', icon: CreditCard },
+  { role: ROLES.SUPER_ADMIN, title: 'Super Admin', desc: 'Daily state rates, KYC onboarding & audit governance', icon: ShieldCheck },
+];
+
 export function HomePage() {
   const navigate = useNavigate();
-  const { pricing, switchDemoRole } = useAppStore();
+  const { pricing, priceHistory, switchDemoRole } = useAppStore();
+
+  const [selectedProvider, setSelectedProvider] = useState('Indane');
   const [selectedState, setSelectedState] = useState('Odisha');
-  const [cylinder3DVariant, setCylinder3DVariant] = useState('14.2 kg');
-  const [autoRotate3D, setAutoRotate3D] = useState(true);
-  const [heroParallax, setHeroParallax] = useState({ x: 0, y: 0 });
+  const [cylinderGrade, setCylinderGrade] = useState('14.2 kg');
+  const [autoRotate, setAutoRotate] = useState(true);
+  const [trackQuery, setTrackQuery] = useState('FG123456');
 
   const statesList = useMemo(() => [...new Set(pricing.map((p) => p.state))], [pricing]);
 
   const activeRate = useMemo(() => {
-    const dom = pricing.find((p) => p.state === selectedState && p.category === 'Domestic' && p.capacity === '14.2 kg');
-    const com = pricing.find((p) => p.state === selectedState && p.category === 'Commercial' && p.capacity === '19 kg');
-    return {
-      domestic: dom?.referencePrice ?? 950,
-      commercial: com?.referencePrice ?? 1850,
-    };
-  }, [pricing, selectedState]);
-
-  const activeSpec = CYLINDER_SPECS[cylinder3DVariant];
-
-  const handleHeroMouseMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setHeroParallax({ x: nx * 10, y: ny * 7 });
-  };
+    const gradeMeta = CYLINDER_GRADES[cylinderGrade];
+    const match =
+      pricing.find(
+        (p) => p.state === selectedState && p.category === gradeMeta.category && p.capacity === cylinderGrade
+      ) || pricing.find((p) => p.state === selectedState && p.category === gradeMeta.category);
+    return match?.referencePrice ?? (cylinderGrade === '19 kg' ? 1850 : cylinderGrade === '5 kg' ? 365 : 950);
+  }, [pricing, selectedState, cylinderGrade]);
 
   const handlePortalJump = (role) => {
     const user = switchDemoRole(role);
@@ -119,369 +110,411 @@ export function HomePage() {
   };
 
   return (
-    <div className="bg-[#FDF7F1]">
-      {/* ================= CONCEPT 1: EXACT FLAMEGO HERO ================= */}
-      <section
-        onMouseMove={handleHeroMouseMove}
-        onMouseLeave={() => setHeroParallax({ x: 0, y: 0 })}
-        className="relative overflow-hidden bg-[#FDF7F1]"
-      >
-        {/* New Premium Uncropped Walnut Counter & Glossy Red LPG Cylinder Photo */}
+    <div className="bg-[#F4F7FB]">
+      {/* ================= HERO: OBSIDIAN 3D ENERGY STAGE ================= */}
+      <section className="relative overflow-hidden bg-[#070D19] text-white border-b border-white/10">
+        {/* Subtle Architectural Grid + Glowing Radial Aura */}
         <div
           aria-hidden="true"
-          style={{
-            transform: `translate3d(${(-heroParallax.x).toFixed(1)}px, ${(-heroParallax.y).toFixed(1)}px, 0) scale(1.015)`,
-            transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
-          }}
-          className="absolute inset-0 pointer-events-none"
-        >
-          <img
-            src="/images/flamego-hero-premium.jpg"
-            alt="Full-height glossy red domestic LPG cylinder with white flame emblem on walnut kitchen counter"
-            className="w-full h-full object-cover object-center lg:object-[72%_bottom]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#FDF7F1] via-[#FDF7F1]/75 via-42% to-transparent" />
-        </div>
-
-        {/* Concept 1 Bottom Curved Warm Orange Ribbon Waves */}
-        <svg
+          className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.035)_1px,transparent_1px)] bg-[size:44px_44px]"
+        />
+        <div
           aria-hidden="true"
-          viewBox="0 0 1440 160"
-          preserveAspectRatio="none"
-          className="absolute bottom-0 inset-x-0 w-full h-24 sm:h-32 pointer-events-none"
-        >
-          <path
-            d="M0,160 L0,90 C220,145 430,130 690,95 C980,55 1230,85 1440,120 L1440,160 Z"
-            fill="#FDBA74"
-            fillOpacity="0.4"
-          />
-          <path
-            d="M0,160 L0,115 C190,150 380,140 620,115 C900,85 1190,110 1440,140 L1440,160 Z"
-            fill="#F97316"
-            fillOpacity="0.82"
-          />
-        </svg>
+          className="absolute -top-24 right-[10%] w-[540px] h-[540px] rounded-full bg-[#F97316]/20 blur-[120px] pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute -bottom-32 left-[5%] w-[420px] h-[420px] rounded-full bg-[#2563EB]/15 blur-[110px] pointer-events-none"
+        />
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-8 pt-12 sm:pt-16 pb-10 sm:pb-14">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center min-h-[500px] sm:min-h-[570px] lg:min-h-[620px]">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-8 py-12 sm:py-16 lg:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            {/* Left Column: Bold Headline + Instant Booking Bar + Metrics */}
             <motion.div
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45 }}
-              className="lg:col-span-7 space-y-6 max-w-2xl"
+              className="lg:col-span-6 space-y-6"
             >
-              {/* Pill Badge matching Concept 1 */}
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/95 border border-slate-200/80 shadow-sm text-xs sm:text-sm font-semibold text-[#172033]">
-                <ShieldCheck className="w-4 h-4 text-[#16865C]" />
-                <span>India&apos;s Trusted LPG Service</span>
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/8 border border-white/15 text-xs font-semibold text-orange-200 backdrop-blur-md">
+                <span className="w-2 h-2 rounded-full bg-[#22C55E] animate-pulse" />
+                <span>Next-Gen 3D LPG Booking &amp; Supply Chain Platform</span>
               </div>
 
-              {/* Headline matching Concept 1 — larger & bolder */}
-              <h1 className="font-heading font-extrabold text-4xl sm:text-5xl lg:text-[62px] leading-[1.06] tracking-tight text-[#172033]">
-                Refill your kitchen.
+              <h1 className="font-heading font-extrabold text-4xl sm:text-5xl lg:text-[58px] leading-[1.06] tracking-tight">
+                Power Your Home.
                 <br />
-                <span className="text-[#EA580C]">Reclaim</span> your time.
+                <span className="bg-gradient-to-r from-[#FDBA74] via-[#F97316] to-[#EA580C] bg-clip-text text-transparent">
+                  Refill in Seconds.
+                </span>
               </h1>
 
-              {/* Subtitle matching Concept 1 */}
-              <p className="text-base sm:text-xl text-slate-600 leading-relaxed max-w-lg">
-                Book your LPG cylinder refill in just a few clicks and get it delivered at your doorstep.
+              <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">
+                Book certified domestic or commercial LPG refills with real-time delivery radar, inspect cylinder grades in interactive 3D, or operate a multi-state C&amp;F distribution network.
               </p>
 
-              {/* CTA Pill matching Concept 1 */}
-              <div className="pt-2 flex flex-wrap items-center gap-4">
-                <Link
-                  to="/book-refill"
-                  className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white font-semibold text-base shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all"
-                >
-                  <span>Book a Refill</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
+              {/* Floating Quick-Booking Bar right inside the Hero */}
+              <div className="bg-white/8 backdrop-blur-xl border border-white/15 rounded-2xl p-3.5 space-y-3 max-w-xl shadow-2xl">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    {PROVIDERS.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => setSelectedProvider(p.id)}
+                        className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                          selectedProvider === p.id
+                            ? 'bg-[#F97316] text-white shadow-sm'
+                            : 'bg-white/5 text-slate-300 hover:bg-white/10'
+                        }`}
+                      >
+                        {p.title}
+                      </button>
+                    ))}
+                  </div>
 
-                <Link
-                  to="/lpg-pricing"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/95 border border-orange-200 text-xs sm:text-sm font-semibold text-[#172033] hover:border-[#EA580C] shadow-sm"
-                >
-                  <span>Today ({selectedState}):</span>
-                  <strong className="text-[#EA580C] tabular-nums">{formatINR(activeRate.domestic)}</strong>
-                </Link>
+                  <div className="flex items-center gap-2 text-xs">
+                    <select
+                      value={selectedState}
+                      onChange={(e) => setSelectedState(e.target.value)}
+                      aria-label="Select state"
+                      className="bg-[#0F1A2E] border border-white/15 rounded-full px-3 py-1 text-xs font-semibold text-white"
+                    >
+                      {statesList.map((s) => (
+                        <option key={s} value={s}>{s}</option>
+                      ))}
+                    </select>
+                    <span className="font-bold text-[#FB923C] tabular-nums">{formatINR(activeRate)}</span>
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <Link
+                    to={`/book-refill?provider=${encodeURIComponent(selectedProvider)}`}
+                    className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white font-semibold text-sm shadow-lg shadow-orange-500/25 transition-all"
+                  >
+                    <span>Book {selectedProvider} ({cylinderGrade})</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                  <Link
+                    to="/track-order"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm transition-colors"
+                  >
+                    <Radar className="w-4 h-4 text-[#FB923C]" />
+                    <span>Track Order</span>
+                  </Link>
+                </div>
+              </div>
+
+              {/* Hero Telemetry Strip */}
+              <div className="grid grid-cols-3 gap-4 pt-2 max-w-lg">
+                <div>
+                  <p className="text-xl sm:text-2xl font-extrabold font-heading tabular-nums text-white">~90 min</p>
+                  <p className="text-xs text-slate-400">Express Delivery Window</p>
+                </div>
+                <div>
+                  <p className="text-xl sm:text-2xl font-extrabold font-heading tabular-nums text-white">48,500+</p>
+                  <p className="text-xs text-slate-400">Daily Cylinders Bottled</p>
+                </div>
+                <div>
+                  <p className="text-xl sm:text-2xl font-extrabold font-heading tabular-nums text-white">100%</p>
+                  <p className="text-xs text-slate-400">BIS &amp; PESO Verified</p>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Right Column: Interactive WebGL 3D Cylinder Hero Stage */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="lg:col-span-6"
+            >
+              <div className="relative rounded-3xl bg-gradient-to-b from-white/[0.08] to-white/[0.02] border border-white/15 backdrop-blur-md p-4 sm:p-6 shadow-2xl">
+                {/* Top HUD */}
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-[11px] font-bold uppercase tracking-wider text-orange-200">
+                    <Box className="w-3.5 h-3.5 text-[#FB923C]" />
+                    Live 3D Stage • Drag to Rotate
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setAutoRotate(!autoRotate)}
+                    className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-semibold border transition-colors ${
+                      autoRotate
+                        ? 'bg-[#F97316] border-[#F97316] text-white'
+                        : 'bg-white/5 border-white/15 text-slate-300'
+                    }`}
+                  >
+                    <RotateCw className="w-3 h-3" /> {autoRotate ? 'Spinning' : 'Paused'}
+                  </button>
+                </div>
+
+                {/* Floating Spec Chip */}
+                <div className="hidden sm:flex flex-col gap-1.5 absolute right-6 top-20 z-10 bg-[#080F1D]/85 backdrop-blur-md border border-white/15 rounded-2xl p-3 text-xs w-40 pointer-events-none">
+                  <span className="text-[10px] uppercase tracking-wider text-slate-400">Active Spec</span>
+                  <span className="font-bold text-white">{CYLINDER_GRADES[cylinderGrade].tag}</span>
+                  <div className="flex justify-between text-[11px] text-slate-300 pt-1 border-t border-white/10">
+                    <span>Gross Wt</span>
+                    <strong className="tabular-nums">{CYLINDER_GRADES[cylinderGrade].gross}</strong>
+                  </div>
+                  <div className="flex justify-between text-[11px] text-slate-300">
+                    <span>Valve</span>
+                    <strong>IS-8737</strong>
+                  </div>
+                </div>
+
+                {/* Three.js 3D Cylinder */}
+                <InteractiveCylinder3D variant={cylinderGrade} autoRotate={autoRotate} heightClass="h-[340px] sm:h-[400px]" />
+
+                {/* Bottom Grade Switcher */}
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/10">
+                  <div className="flex flex-wrap gap-1.5">
+                    {Object.keys(CYLINDER_GRADES).map((grade) => (
+                      <button
+                        key={grade}
+                        type="button"
+                        onClick={() => setCylinderGrade(grade)}
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+                          cylinderGrade === grade
+                            ? 'bg-gradient-to-r from-[#FB923C] to-[#EA580C] border-[#F97316] text-white shadow-sm'
+                            : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'
+                        }`}
+                      >
+                        {grade}
+                      </button>
+                    ))}
+                  </div>
+                  <span className="text-xs font-bold text-[#FB923C] tabular-nums">
+                    {selectedState}: {formatINR(activeRate)}
+                  </span>
+                </div>
               </div>
             </motion.div>
           </div>
-
-          {/* Floating 3-Step Horizontal Process Pill Bar matching Concept 1 */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.12 }}
-            className="mt-8 sm:mt-10 max-w-4xl mx-auto"
-          >
-            <div className="bg-white/95 backdrop-blur-md rounded-2xl lg:rounded-full shadow-elevated border border-orange-100/90 px-5 sm:px-8 py-4 flex flex-col lg:flex-row items-center justify-between gap-4 lg:gap-3">
-              <Link to="/book-refill" className="flex items-center gap-3 group">
-                <span className="w-6 h-6 rounded-full bg-[#EA580C] text-white text-xs font-bold flex items-center justify-center shrink-0 tabular-nums">
-                  1
-                </span>
-                <PhoneCall className="w-5 h-5 text-slate-700 shrink-0 group-hover:text-[#EA580C] transition-colors" />
-                <div className="text-xs sm:text-sm font-semibold text-[#172033] leading-tight">
-                  Choose Your
-                  <br className="hidden lg:block" /> Provider
-                </div>
-              </Link>
-
-              <ArrowRight className="hidden lg:block w-5 h-5 text-[#EA580C] shrink-0" />
-
-              <Link to="/book-refill" className="flex items-center gap-3 group">
-                <span className="w-6 h-6 rounded-full bg-[#EA580C] text-white text-xs font-bold flex items-center justify-center shrink-0 tabular-nums">
-                  2
-                </span>
-                <CalendarCheck2 className="w-5 h-5 text-slate-700 shrink-0 group-hover:text-[#EA580C] transition-colors" />
-                <div className="text-xs sm:text-sm font-semibold text-[#172033] leading-tight">
-                  Book Your
-                  <br className="hidden lg:block" /> Refill
-                </div>
-              </Link>
-
-              <ArrowRight className="hidden lg:block w-5 h-5 text-[#EA580C] shrink-0" />
-
-              <Link to="/track-order" className="flex items-center gap-3 group">
-                <span className="w-6 h-6 rounded-full bg-[#EA580C] text-white text-xs font-bold flex items-center justify-center shrink-0 tabular-nums">
-                  3
-                </span>
-                <Truck className="w-5 h-5 text-slate-700 shrink-0 group-hover:text-[#EA580C] transition-colors" />
-                <div className="text-xs sm:text-sm font-semibold text-[#172033] leading-tight">
-                  Get It Delivered
-                  <br className="hidden lg:block" /> at Your Doorstep
-                </div>
-              </Link>
-            </div>
-          </motion.div>
         </div>
       </section>
 
-      {/* Concept 1 Bottom 4-Icon Trust Strip */}
-      <section className="bg-white border-y border-orange-100/70 py-7">
-        <div className="max-w-5xl mx-auto px-4 sm:px-8 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-          <Link to="/book-refill" className="flex flex-col items-center gap-2 group">
-            <ShieldCheck className="w-7 h-7 text-slate-700 stroke-[1.6] group-hover:text-[#EA580C] transition-colors" />
-            <span className="text-xs sm:text-sm font-semibold text-[#172033]">Secure Payments</span>
-          </Link>
-
-          <Link to="/services" className="flex flex-col items-center gap-2 group">
-            <Zap className="w-7 h-7 text-slate-700 stroke-[1.6] group-hover:text-[#EA580C] transition-colors" />
-            <span className="text-xs sm:text-sm font-semibold text-[#172033]">Fast Delivery</span>
-          </Link>
-
-          <Link to="/track-order" className="flex flex-col items-center gap-2 group">
-            <Clock className="w-7 h-7 text-slate-700 stroke-[1.6] group-hover:text-[#EA580C] transition-colors" />
-            <span className="text-xs sm:text-sm font-semibold text-[#172033]">Track Your Order</span>
-          </Link>
-
-          <Link to="/support" className="flex flex-col items-center gap-2 group">
-            <Headphones className="w-7 h-7 text-slate-700 stroke-[1.6] group-hover:text-[#EA580C] transition-colors" />
-            <span className="text-xs sm:text-sm font-semibold text-[#172033]">24×7 Support</span>
-          </Link>
-        </div>
-      </section>
-
-      {/* ================= OUT-OF-THE-BOX 3D SHOWCASE & PROVIDERS ================= */}
-      {/* Choose Your Provider 3D Tilt Cards */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-8 py-12 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      {/* ================= BENTO GRID INTERACTIVE SHOWCASE ================= */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 py-14 space-y-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-widest text-[#EA580C]">
-              Step 01 • Instant Provider Selection
+            <span className="text-xs font-bold uppercase tracking-widest text-[#EA580C]">
+              Interactive Platform Suite
             </span>
             <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#172033] mt-1">
-              Choose Your LPG Provider
+              Built for Effortless Refills &amp; Live Telemetry
             </h2>
           </div>
-
-          <div className="flex items-center gap-2 bg-white border border-orange-100 rounded-full px-3.5 py-1.5 shadow-sm text-xs">
-            <span className="text-slate-500">State Rate:</span>
-            <select
-              value={selectedState}
-              onChange={(e) => setSelectedState(e.target.value)}
-              className="font-semibold text-[#172033] bg-transparent focus:outline-none"
-            >
-              {statesList.map((s) => (
-                <option key={s} value={s}>{s}</option>
-              ))}
-            </select>
-            <span className="font-bold text-[#EA580C] tabular-nums">{formatINR(activeRate.domestic)}</span>
-          </div>
+          <Link
+            to="/customer/dashboard"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#101D30] hover:text-[#EA580C]"
+          >
+            <LayoutDashboard className="w-4 h-4" /> Open Customer Dashboard →
+          </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-          {PROVIDERS.map((p) => (
-            <TiltCard3D
-              key={p.id}
-              as="button"
-              onClick={() => navigate(`/book-refill?provider=${encodeURIComponent(p.id)}`)}
-              className={`bg-white border border-slate-200 ${p.ring} rounded-2xl p-6 shadow-card hover:shadow-elevated flex flex-col items-center justify-center gap-2.5 group text-center`}
-            >
-              <span className={`absolute top-0 inset-x-0 h-1 ${p.bar}`} />
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-50/70 text-slate-600">
-                {p.tag}
-              </span>
-              <div className={`w-12 h-12 rounded-full border flex items-center justify-center ${p.badgeBg}`}>
-                <Flame className="w-6 h-6" />
-              </div>
-              <span className={`font-heading font-extrabold text-xl ${p.accent}`}>
-                {p.title}
-              </span>
-              <span className="text-xs text-slate-500 font-medium">{p.sub}</span>
-              <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#172033] group-hover:text-[#EA580C]">
-                Book Now <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-              </span>
-            </TiltCard3D>
-          ))}
-        </div>
-      </section>
-
-      {/* Interactive WebGL 3D Cylinder Studio */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-8 pb-12">
-        <div className="rounded-3xl bg-gradient-to-br from-[#101D30] via-[#16253C] to-[#1F1A1C] text-white border border-white/10 shadow-elevated overflow-hidden">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
-            <div className="lg:col-span-6 relative p-4 sm:p-6 bg-[radial-gradient(circle_at_center,rgba(249,115,22,0.20),transparent_68%)]">
-              <div className="flex items-center justify-between px-2">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-orange-200">
-                  <Box className="w-3.5 h-3.5 text-[#F97316]" /> Interactive 3D Cylinder (Drag 360°)
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          {/* Bento 1: Choose Provider 3D Tilt Cards */}
+          <TiltCard3D className="lg:col-span-7 bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 shadow-card flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 text-[#EA580C] text-xs font-bold">
+                  <Zap className="w-3.5 h-3.5" /> 1-Click Provider Selection
                 </span>
+                <span className="text-xs text-slate-500">UPI • Cards • Net Banking</span>
+              </div>
+              <h3 className="font-heading font-extrabold text-xl text-[#172033]">
+                Book Any National LPG Provider Instantly
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                Pick your distributor brand, enter your 17-digit consumer ID, and lock today&apos;s delivery slot.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
+              {PROVIDERS.map((p) => (
                 <button
+                  key={p.id}
                   type="button"
-                  onClick={() => setAutoRotate3D(!autoRotate3D)}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors ${
-                    autoRotate3D
-                      ? 'bg-[#EA580C] border-[#EA580C] text-white'
-                      : 'bg-white/5 border-white/15 text-slate-300'
-                  }`}
+                  onClick={() => navigate(`/book-refill?provider=${encodeURIComponent(p.id)}`)}
+                  className="p-4 rounded-2xl border border-slate-200 hover:border-[#F97316] bg-slate-50/70 hover:bg-orange-50/50 text-left transition-all group"
                 >
-                  <RotateCw className="w-3 h-3" /> {autoRotate3D ? 'Auto-Spin On' : 'Auto-Spin Off'}
+                  <div className="flex items-center justify-between mb-2">
+                    <Flame className="w-5 h-5 text-[#F97316]" />
+                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">
+                      {p.badge}
+                    </span>
+                  </div>
+                  <p className="font-heading font-bold text-base text-[#172033] group-hover:text-[#EA580C]">
+                    {p.title}
+                  </p>
+                  <p className="text-[11px] text-slate-500">{p.sub}</p>
+                </button>
+              ))}
+            </div>
+          </TiltCard3D>
+
+          {/* Bento 2: Live Order Radar */}
+          <TiltCard3D className="lg:col-span-5 bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 shadow-card flex flex-col justify-between">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-[#16865C] text-xs font-bold">
+                  <Radar className="w-3.5 h-3.5" /> Live Order Radar
+                </span>
+                <span className="text-xs font-mono font-bold text-[#172033]">#FG123456</span>
+              </div>
+              <h3 className="font-heading font-extrabold text-xl text-[#172033]">
+                Real-Time Doorstep Tracking
+              </h3>
+              <p className="text-xs text-slate-500">
+                Track consumer refills, distributor purchase orders, or KYC registration references in real time.
+              </p>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                navigate(`/track-order?id=${encodeURIComponent(trackQuery)}`);
+              }}
+              className="mt-5 space-y-3"
+            >
+              <div className="flex items-center gap-2 p-1.5 rounded-full border border-slate-200 bg-slate-50">
+                <Search className="w-4 h-4 text-slate-400 ml-2.5 shrink-0" />
+                <input
+                  value={trackQuery}
+                  onChange={(e) => setTrackQuery(e.target.value)}
+                  placeholder="Enter FG123456 or PO-2026-1041"
+                  className="flex-1 min-w-0 text-xs font-mono bg-transparent focus:outline-none text-[#172033]"
+                />
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-full bg-[#101D30] hover:bg-[#EA580C] text-white text-xs font-semibold transition-colors"
+                >
+                  Track →
                 </button>
               </div>
-              <InteractiveCylinder3D variant={cylinder3DVariant} autoRotate={autoRotate3D} />
-            </div>
+              <div className="flex items-center justify-between text-[11px] text-slate-500 px-1">
+                <span>Booked → Processing → Out for Delivery</span>
+                <span className="font-semibold text-[#16865C]">ETA ~25m</span>
+              </div>
+            </form>
+          </TiltCard3D>
 
-            <div className="lg:col-span-6 p-6 sm:p-10 space-y-6">
+          {/* Bento 3: Live State Price Sparkline */}
+          <TiltCard3D className="lg:col-span-5 bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 shadow-card flex flex-col justify-between">
+            <div className="flex items-start justify-between gap-3 mb-2">
               <div>
-                <span className="inline-block px-3 py-1 rounded-full bg-white/10 text-[11px] font-semibold text-orange-200 border border-white/10">
-                  {activeSpec.badge}
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#EA580C]">
+                  <TrendingUp className="w-3.5 h-3.5" /> 7-Day State Rate Index
                 </span>
-                <h2 className="font-heading font-extrabold text-2xl sm:text-3xl mt-3">
-                  {activeSpec.title}
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
-                  {activeSpec.useCase}
-                </p>
+                <h3 className="font-heading font-extrabold text-lg text-[#172033] mt-1">
+                  Transparent Daily Pricing
+                </h3>
               </div>
+              <Link to="/lpg-pricing" className="text-xs font-semibold text-[#EA580C] hover:underline shrink-0">
+                Explore Rates →
+              </Link>
+            </div>
 
-              <div>
-                <p className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-2">
-                  Switch Cylinder Grade in 3D
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {Object.keys(CYLINDER_SPECS).map((grade) => (
-                    <button
-                      key={grade}
-                      type="button"
-                      onClick={() => setCylinder3DVariant(grade)}
-                      className={`px-4 py-2 rounded-full text-xs font-semibold border transition-all ${
-                        cylinder3DVariant === grade
-                          ? 'bg-gradient-to-r from-[#FB923C] to-[#EA580C] border-[#EA580C] text-white shadow-md'
-                          : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'
-                      }`}
-                    >
-                      {grade}
-                    </button>
-                  ))}
-                </div>
-              </div>
+            <div className="h-36 w-full mt-2">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={priceHistory}>
+                  <defs>
+                    <linearGradient id="homePriceGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#F97316" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="#F97316" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#64748B' }} axisLine={false} tickLine={false} />
+                  <Tooltip formatter={(v) => formatINR(v)} />
+                  <Area type="monotone" dataKey="OdishaDom" name="Odisha 14.2kg" stroke="#EA580C" strokeWidth={2.5} fill="url(#homePriceGrad)" />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </TiltCard3D>
 
-              <div className="grid grid-cols-3 gap-3 pt-1">
-                <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                  <span className="text-[10px] text-slate-400 block">Tare Weight</span>
-                  <span className="text-sm font-bold tabular-nums">{activeSpec.tare}</span>
-                </div>
-                <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                  <span className="text-[10px] text-slate-400 block">Gross Weight</span>
-                  <span className="text-sm font-bold tabular-nums">{activeSpec.gross}</span>
-                </div>
-                <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                  <span className="text-[10px] text-slate-400 block">Valve</span>
-                  <span className="text-[11px] font-semibold leading-tight block mt-0.5">BIS Brass</span>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+          {/* Bento 4: Industrial Quality & Bottling Visual Card (Using crisp industrial photos, NO kitchen background!) */}
+          <TiltCard3D className="lg:col-span-7 bg-[#101D30] text-white border border-white/10 rounded-3xl p-6 sm:p-7 shadow-elevated grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
+            <div className="sm:col-span-6 space-y-3">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#FB923C]">
+                <Gauge className="w-3.5 h-3.5" /> Automated Bottling &amp; Safety
+              </span>
+              <h3 className="font-heading font-extrabold text-xl leading-snug">
+                Precision Valve Inspection &amp; C&amp;F Logistics
+              </h3>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                Every cylinder passes electronic weigh-scale filling, hydro-testing, and valve seal verification before reaching our C&amp;F depots.
+              </p>
+              <div className="flex flex-wrap gap-2 pt-1">
                 <Link
-                  to="/book-refill"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-xs sm:text-sm font-semibold shadow-md transition-all"
+                  to="/services"
+                  className="px-4 py-2 rounded-full bg-[#F97316] hover:bg-[#EA580C] text-white text-xs font-semibold transition-colors"
                 >
-                  Book This Cylinder <ArrowRight className="w-4 h-4" />
+                  Our Services →
                 </Link>
                 <Link
-                  to="/products"
-                  className="inline-flex items-center gap-1.5 px-5 py-3 rounded-full border border-white/20 text-white hover:bg-white/10 text-xs sm:text-sm font-semibold transition-colors"
+                  to="/register"
+                  className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 text-white text-xs font-semibold transition-colors"
                 >
-                  Full Specifications
+                  Become Distributor
                 </Link>
               </div>
             </div>
-          </div>
+
+            <div className="sm:col-span-6 grid grid-cols-2 gap-3">
+              <img
+                src="/images/bottling-plant.jpg"
+                alt="Automated LPG bottling plant carousel"
+                className="w-full h-36 object-cover rounded-2xl border border-white/15"
+              />
+              <img
+                src="/images/valves-inspection.jpg"
+                alt="Precision brass LPG cylinder valve inspection"
+                className="w-full h-36 object-cover rounded-2xl border border-white/15"
+              />
+            </div>
+          </TiltCard3D>
         </div>
       </section>
 
-      {/* Bottom Multi-Role Portal Switcher Strip */}
-      <section className="bg-[#101D30] text-white border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-9 flex flex-col lg:flex-row items-center justify-between gap-6">
-          <div>
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#FB923C] mb-1">
-              <Sparkles className="w-3.5 h-3.5" /> Connected 6-Role Platform
-            </div>
-            <h3 className="font-heading font-bold text-xl sm:text-2xl">
-              From Doorstep Booking to Enterprise LPG Supply Chain.
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              Explore the Customer portal or jump straight into any of the 5 connected ERP operations dashboards.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => handlePortalJump(ROLES.CUSTOMER)}
-              className="px-4 py-2 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] text-white text-xs font-semibold shadow-sm"
-            >
-              Customer Dashboard
-            </button>
-            <button
-              type="button"
-              onClick={() => handlePortalJump(ROLES.DISTRIBUTOR)}
-              className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-semibold"
-            >
-              Distributor ERP
-            </button>
-            <button
-              type="button"
-              onClick={() => handlePortalJump(ROLES.SUPER_ADMIN)}
-              className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-semibold"
-            >
-              Super Admin
-            </button>
-            <button
-              type="button"
-              onClick={() => handlePortalJump(ROLES.CNF_AGENT)}
-              className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-semibold"
-            >
-              C&amp;F Agent
-            </button>
-            <button
-              type="button"
-              onClick={() => handlePortalJump(ROLES.ACCOUNTS)}
-              className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-semibold"
-            >
-              Accounts Dept.
-            </button>
-          </div>
+      {/* ================= 6-ROLE ECOSYSTEM SECTION ================= */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 pb-16 space-y-6">
+        <div className="text-center max-w-2xl mx-auto space-y-1.5">
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-[#EA580C]">
+            <Sparkles className="w-3.5 h-3.5" /> Unified 6-Role Platform
+          </span>
+          <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#172033]">
+            Launch Any Live Portal in One Click
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-500">
+            Connected Zustand state links customer bookings, distributor POs, accounts verification, C&amp;F dispatch, and dealer POD.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {ROLE_PORTALS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <TiltCard3D
+                key={item.role}
+                as="button"
+                onClick={() => handlePortalJump(item.role)}
+                className="bg-white border border-slate-200 hover:border-[#F97316] rounded-2xl p-5 text-left shadow-card hover:shadow-elevated flex items-start gap-4 group"
+              >
+                <div className="w-11 h-11 rounded-xl bg-orange-50 border border-orange-100 text-[#EA580C] flex items-center justify-center shrink-0 group-hover:bg-[#F97316] group-hover:text-white transition-colors">
+                  <Icon className="w-5 h-5" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-heading font-bold text-sm text-[#172033]">{item.title}</h3>
+                    <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-[#EA580C] group-hover:translate-x-0.5 transition-all" />
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">{item.desc}</p>
+                </div>
+              </TiltCard3D>
+            );
+          })}
         </div>
       </section>
     </div>

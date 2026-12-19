@@ -4,27 +4,28 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 const VARIANT_CONFIG = {
   '14.2 kg': {
-    color: 0xd91e18,
+    color: 0xea3815,
     scaleY: 1.0,
     scaleXZ: 1.0,
   },
   '19 kg': {
-    color: 0x1d4ed8,
-    scaleY: 1.24,
+    color: 0x2563eb,
+    scaleY: 1.2,
     scaleXZ: 1.03,
   },
   '5 kg': {
-    color: 0xea580c,
-    scaleY: 0.72,
-    scaleXZ: 0.84,
+    color: 0xf97316,
+    scaleY: 0.74,
+    scaleXZ: 0.85,
   },
 };
 
-export function InteractiveCylinder3D({ variant = '14.2 kg', autoRotate = true }) {
+export function InteractiveCylinder3D({ variant = '14.2 kg', autoRotate = true, heightClass = 'h-[380px] sm:h-[440px]' }) {
   const containerRef = useRef(null);
   const shellMatRef = useRef(null);
   const groupRef = useRef(null);
   const controlsRef = useRef(null);
+  const targetScaleRef = useRef(new THREE.Vector3(1, 1, 1));
   const [webglError, setWebglError] = useState(false);
 
   useEffect(() => {
@@ -35,57 +36,56 @@ export function InteractiveCylinder3D({ variant = '14.2 kg', autoRotate = true }
     let frameId;
 
     try {
-      const width = container.clientWidth || 420;
-      const height = container.clientHeight || 380;
+      const width = container.clientWidth || 440;
+      const height = container.clientHeight || 420;
 
       const scene = new THREE.Scene();
 
-      const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
-      camera.position.set(0, 1.35, 5.1);
+      const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 100);
+      camera.position.set(0, 1.35, 5.15);
 
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.setSize(width, height);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.15;
+      renderer.toneMappingExposure = 1.2;
 
       container.innerHTML = '';
       container.appendChild(renderer.domElement);
 
-      // Studio lighting setup
-      const ambient = new THREE.AmbientLight(0xffffff, 0.9);
+      // High-contrast studio lighting
+      const ambient = new THREE.AmbientLight(0xffffff, 0.75);
       scene.add(ambient);
 
-      const keyLight = new THREE.DirectionalLight(0xfff5ea, 2.4);
-      keyLight.position.set(4, 6, 5);
+      const keyLight = new THREE.DirectionalLight(0xfff4e6, 2.8);
+      keyLight.position.set(4.5, 6.5, 5);
       scene.add(keyLight);
 
-      const rimLight = new THREE.DirectionalLight(0xf97316, 1.5);
-      rimLight.position.set(-5, 3, -4);
-      scene.add(rimLight);
+      const warmRim = new THREE.DirectionalLight(0xf97316, 2.2);
+      warmRim.position.set(-5.5, 3, -4);
+      scene.add(warmRim);
 
-      const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.9);
-      fillLight.position.set(-4, -1, 4);
-      scene.add(fillLight);
+      const coolFill = new THREE.DirectionalLight(0x60a5fa, 1.2);
+      coolFill.position.set(-4, 0, 4.5);
+      scene.add(coolFill);
 
-      // Cylinder group
+      // Cylinder assembly group
       const cylGroup = new THREE.Group();
       groupRef.current = cylGroup;
       scene.add(cylGroup);
 
       const cfg = VARIANT_CONFIG[variant] || VARIANT_CONFIG['14.2 kg'];
 
-      // Glossy metallic clearcoat paint material
       const shellMat = new THREE.MeshPhysicalMaterial({
         color: cfg.color,
-        metalness: 0.35,
-        roughness: 0.22,
+        metalness: 0.42,
+        roughness: 0.18,
         clearcoat: 1.0,
-        clearcoatRoughness: 0.1,
+        clearcoatRoughness: 0.08,
       });
       shellMatRef.current = shellMat;
 
-      // Lathe profile for authentic LPG steel tank body
+      // Domed LPG tank profile
       const profile = [
         new THREE.Vector2(0.0, -1.05),
         new THREE.Vector2(0.62, -1.05),
@@ -98,51 +98,45 @@ export function InteractiveCylinder3D({ variant = '14.2 kg', autoRotate = true }
         new THREE.Vector2(0.24, 1.15),
         new THREE.Vector2(0.0, 1.15),
       ];
-      const bodyGeo = new THREE.LatheGeometry(profile, 64);
-      const bodyMesh = new THREE.Mesh(bodyGeo, shellMat);
+      const bodyMesh = new THREE.Mesh(new THREE.LatheGeometry(profile, 64), shellMat);
       cylGroup.add(bodyMesh);
 
-      // Welded center seam ring
-      const seamGeo = new THREE.TorusGeometry(0.863, 0.014, 12, 64);
-      const seamMesh = new THREE.Mesh(seamGeo, shellMat);
+      // Center welded seam
+      const seamMesh = new THREE.Mesh(new THREE.TorusGeometry(0.864, 0.014, 12, 64), shellMat);
       seamMesh.rotation.x = Math.PI / 2;
       seamMesh.position.y = -0.08;
       cylGroup.add(seamMesh);
 
-      // Bottom base foot ring
-      const footGeo = new THREE.CylinderGeometry(0.71, 0.74, 0.22, 48, 1, true);
+      // Base foot ring
       const footMat = new THREE.MeshPhysicalMaterial({
         color: cfg.color,
-        metalness: 0.4,
-        roughness: 0.28,
-        clearcoat: 0.85,
+        metalness: 0.45,
+        roughness: 0.25,
+        clearcoat: 0.9,
         side: THREE.DoubleSide,
       });
-      const footMesh = new THREE.Mesh(footGeo, footMat);
+      const footMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.71, 0.74, 0.22, 48, 1, true), footMat);
       footMesh.position.y = -1.12;
       cylGroup.add(footMesh);
 
-      // Top collar handle ring
-      const handleRingGeo = new THREE.TorusGeometry(0.56, 0.045, 16, 64);
-      const handleRing = new THREE.Mesh(handleRingGeo, shellMat);
+      // Top collar handle ring + 3 pillars
+      const handleRing = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.045, 16, 64), shellMat);
       handleRing.rotation.x = Math.PI / 2;
       handleRing.position.y = 1.56;
       cylGroup.add(handleRing);
 
-      // 3 shroud guard pillars connecting dome to top handle ring
       for (let i = 0; i < 3; i++) {
         const angle = (i * Math.PI * 2) / 3;
-        const pillarGeo = new THREE.CylinderGeometry(0.042, 0.048, 0.56, 16);
-        const pillar = new THREE.Mesh(pillarGeo, shellMat);
+        const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.048, 0.56, 16), shellMat);
         pillar.position.set(Math.cos(angle) * 0.53, 1.28, Math.sin(angle) * 0.53);
         cylGroup.add(pillar);
       }
 
-      // Brass Valve Assembly
+      // Polished Brass Valve Assembly
       const brassMat = new THREE.MeshStandardMaterial({
-        color: 0xd4a438,
-        metalness: 0.88,
-        roughness: 0.24,
+        color: 0xe5b84b,
+        metalness: 0.92,
+        roughness: 0.18,
       });
       const valveStem = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.26, 24), brassMat);
       valveStem.position.y = 1.26;
@@ -157,36 +151,55 @@ export function InteractiveCylinder3D({ variant = '14.2 kg', autoRotate = true }
       valveCap.position.y = 1.4;
       cylGroup.add(valveCap);
 
-      // Subtle glossy floor reflection ring
-      const shadowGeo = new THREE.CircleGeometry(1.15, 48);
-      const shadowMat = new THREE.MeshBasicMaterial({
-        color: 0x000000,
-        transparent: true,
-        opacity: 0.22,
+      // Architectural brushed dark slate pedestal + glowing orbital rings
+      const pedestalMat = new THREE.MeshStandardMaterial({
+        color: 0x162238,
+        metalness: 0.7,
+        roughness: 0.35,
       });
-      const shadowDisc = new THREE.Mesh(shadowGeo, shadowMat);
-      shadowDisc.rotation.x = -Math.PI / 2;
-      shadowDisc.position.y = -1.26;
-      scene.add(shadowDisc);
+      const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.28, 0.12, 64), pedestalMat);
+      pedestal.position.y = -1.32;
+      scene.add(pedestal);
 
-      cylGroup.scale.set(cfg.scaleXZ, cfg.scaleY, cfg.scaleXZ);
-      cylGroup.position.y = 0.05;
+      const glowRingMat = new THREE.MeshBasicMaterial({
+        color: 0xf97316,
+        transparent: true,
+        opacity: 0.7,
+      });
+      const orbitRing1 = new THREE.Mesh(new THREE.TorusGeometry(1.36, 0.012, 12, 80), glowRingMat);
+      orbitRing1.rotation.x = Math.PI / 2;
+      orbitRing1.position.y = -1.26;
+      scene.add(orbitRing1);
+
+      const orbitRing2Mat = new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.32,
+      });
+      const orbitRing2 = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.008, 12, 80), orbitRing2Mat);
+      orbitRing2.rotation.x = Math.PI / 2 + 0.16;
+      orbitRing2.position.y = -0.35;
+      scene.add(orbitRing2);
+
+      targetScaleRef.current.set(cfg.scaleXZ, cfg.scaleY, cfg.scaleXZ);
+      cylGroup.scale.copy(targetScaleRef.current);
+      cylGroup.position.y = 0.06;
 
       const controls = new OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
       controls.dampingFactor = 0.06;
       controls.enableZoom = false;
       controls.enablePan = false;
-      controls.minPolarAngle = Math.PI / 3.2;
+      controls.minPolarAngle = Math.PI / 3.4;
       controls.maxPolarAngle = Math.PI / 1.85;
       controls.autoRotate = autoRotate;
-      controls.autoRotateSpeed = 2.0;
+      controls.autoRotateSpeed = 2.2;
       controlsRef.current = controls;
 
       const handleResize = () => {
         if (!container) return;
-        const w = container.clientWidth || 420;
-        const h = container.clientHeight || 380;
+        const w = container.clientWidth || 440;
+        const h = container.clientHeight || 420;
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
@@ -194,8 +207,13 @@ export function InteractiveCylinder3D({ variant = '14.2 kg', autoRotate = true }
 
       window.addEventListener('resize', handleResize);
 
+      const clock = new THREE.Clock();
       const animate = () => {
         frameId = requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+        cylGroup.position.y = 0.05 + Math.sin(t * 1.6) * 0.035;
+        cylGroup.scale.lerp(targetScaleRef.current, 0.12);
+        orbitRing2.rotation.z = t * 0.35;
         controls.update();
         renderer.render(scene, camera);
       };
@@ -212,15 +230,12 @@ export function InteractiveCylinder3D({ variant = '14.2 kg', autoRotate = true }
     }
   }, []);
 
-  // Update variant color & scale live without recreating WebGL scene
   useEffect(() => {
     const cfg = VARIANT_CONFIG[variant] || VARIANT_CONFIG['14.2 kg'];
     if (shellMatRef.current) {
       shellMatRef.current.color.setHex(cfg.color);
     }
-    if (groupRef.current) {
-      groupRef.current.scale.set(cfg.scaleXZ, cfg.scaleY, cfg.scaleXZ);
-    }
+    targetScaleRef.current.set(cfg.scaleXZ, cfg.scaleY, cfg.scaleXZ);
   }, [variant]);
 
   useEffect(() => {
@@ -231,11 +246,11 @@ export function InteractiveCylinder3D({ variant = '14.2 kg', autoRotate = true }
 
   if (webglError) {
     return (
-      <div className="w-full h-[360px] flex items-center justify-center">
+      <div className="w-full h-[380px] flex items-center justify-center">
         <img
-          src="/images/flamego-cylinder-studio.jpg"
-          alt="LPG cylinder studio preview"
-          className="h-72 object-contain rounded-2xl"
+          src="/images/valves-inspection.jpg"
+          alt="LPG cylinder inspection preview"
+          className="h-72 object-cover rounded-2xl"
         />
       </div>
     );
@@ -245,8 +260,7 @@ export function InteractiveCylinder3D({ variant = '14.2 kg', autoRotate = true }
     <div
       ref={containerRef}
       aria-label="Interactive 3D LPG Cylinder Model — drag to rotate"
-      className="w-full h-[350px] sm:h-[400px] cursor-grab active:cursor-grabbing select-none"
+      className={`w-full ${heightClass} cursor-grab active:cursor-grabbing select-none`}
     />
   );
 }
-

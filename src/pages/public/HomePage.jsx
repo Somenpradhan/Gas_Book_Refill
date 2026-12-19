@@ -415,23 +415,7 @@ export function HomePage() {
         <div className="rounded-3xl bg-gradient-to-br from-[#101D30] via-[#16253C] to-[#1F1A1C] text-white border border-white/10 shadow-elevated overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
             <div className="lg:col-span-6 relative p-4 sm:p-6 bg-[radial-gradient(circle_at_center,rgba(249,115,22,0.20),transparent_68%)]">
-              <div className="flex items-center justify-between px-2">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-orange-200">
-                  <Box className="w-3.5 h-3.5 text-[#F97316]" /> Interactive 3D Cylinder (Drag 360°)
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setAutoRotate3D(!autoRotate3D)}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors ${
-                    autoRotate3D
-                      ? 'bg-[#EA580C] border-[#EA580C] text-white'
-                      : 'bg-white/5 border-white/15 text-slate-300'
-                  }`}
-                >
-                  <RotateCw className="w-3 h-3" /> {autoRotate3D ? 'Auto-Spin On' : 'Auto-Spin Off'}
-                </button>
-              </div>
-              <InteractiveCylinder3D variant={cylinder3DVariant} autoRotate={autoRotate3D} />
+              <InteractiveCylinder3D variant={cylinder3DVariant} autoRotate />
             </div>
 
             <div className="lg:col-span-6 p-6 sm:p-10 space-y-6">

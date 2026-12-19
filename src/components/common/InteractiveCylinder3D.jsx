@@ -93,8 +93,7 @@ function createCylinderTextures(variantKey) {
 export function InteractiveCylinder3D({
   variant = '14.2 kg',
   autoRotate = true,
-  heightClass = 'h-[360px] sm:h-[420px]',
-  showAngleBar = true,
+  heightClass = 'h-[380px] sm:h-[440px]',
 }) {
   const containerRef = useRef(null);
   const bodyMatRef = useRef(null);
@@ -103,8 +102,6 @@ export function InteractiveCylinder3D({
   const controlsRef = useRef(null);
   const autoRotateRef = useRef(autoRotate);
   const targetScaleRef = useRef(new THREE.Vector3(1, 1, 1));
-  const [angleDeg, setAngleDeg] = useState(0);
-  const [viewPhoto, setViewPhoto] = useState(false);
   const [webglError, setWebglError] = useState(false);
 
   useEffect(() => {
@@ -112,7 +109,6 @@ export function InteractiveCylinder3D({
   }, [autoRotate]);
 
   useEffect(() => {
-    if (viewPhoto) return;
     const container = containerRef.current;
     if (!container) return;
 
@@ -315,7 +311,6 @@ export function InteractiveCylinder3D({
       window.addEventListener('resize', handleResize);
 
       const clock = new THREE.Clock();
-      let lastReported = 0;
 
       const animate = () => {
         frameId = requestAnimationFrame(animate);
@@ -328,13 +323,6 @@ export function InteractiveCylinder3D({
 
         if (groupRef.current) {
           groupRef.current.scale.lerp(targetScaleRef.current, 0.14);
-          const now = performance.now();
-          if (now - lastReported > 90) {
-            lastReported = now;
-            const totalAngle = ((groupRef.current.rotation.y + controls.getAzimuthalAngle()) * 180) / Math.PI;
-            const normalized = ((Math.round(totalAngle) % 360) + 360) % 360;
-            setAngleDeg(normalized);
-          }
         }
 
         controls.update();
@@ -353,7 +341,7 @@ export function InteractiveCylinder3D({
     } catch {
       setWebglError(true);
     }
-  }, [viewPhoto]);
+  }, []);
 
   useEffect(() => {
     const cfg = VARIANT_CONFIG[variant] || VARIANT_CONFIG['14.2 kg'];
@@ -370,70 +358,23 @@ export function InteractiveCylinder3D({
     }
   }, [variant]);
 
-  const handleManualAngle = (deg) => {
-    const num = Number(deg);
-    setAngleDeg(num);
-    if (groupRef.current) {
-      groupRef.current.rotation.y = (num * Math.PI) / 180;
-    }
-  };
-
-  if (webglError || viewPhoto) {
+  if (webglError) {
     return (
-      <div className="w-full space-y-3">
-        <div className={`w-full ${heightClass} flex items-center justify-center p-2`}>
-          <img
-            src="/images/flamego-cylinder-ref.jpg"
-            alt="14.2 kg LPG cylinder studio photo"
-            className="h-full max-h-[370px] object-contain rounded-2xl shadow-lg"
-          />
-        </div>
-        {showAngleBar && !webglError && (
-          <div className="flex items-center justify-center">
-            <button
-              type="button"
-              onClick={() => setViewPhoto(false)}
-              className="px-4 py-1.5 rounded-full bg-[#EA580C] text-white text-xs font-semibold"
-            >
-              Switch Back to 360° Interactive 3D
-            </button>
-          </div>
-        )}
+      <div className={`w-full ${heightClass} flex items-center justify-center p-2`}>
+        <img
+          src="/images/flamego-cylinder-ref.jpg"
+          alt="14.2 kg LPG cylinder studio photo"
+          className="h-full max-h-[390px] object-contain rounded-2xl shadow-lg"
+        />
       </div>
     );
   }
 
   return (
-    <div className="w-full space-y-2">
-      <div
-        ref={containerRef}
-        aria-label="Interactive 360 degree 3D LPG Cylinder — drag to rotate"
-        className={`w-full ${heightClass} cursor-grab active:cursor-grabbing select-none`}
-      />
-
-      {showAngleBar && (
-        <div className="px-3 pb-1 flex flex-wrap items-center gap-3 text-[11px] text-slate-300">
-          <span className="font-mono font-bold text-orange-300 tabular-nums w-16">
-            {angleDeg}° / 360°
-          </span>
-          <input
-            type="range"
-            min="0"
-            max="360"
-            value={angleDeg}
-            aria-label="Rotate cylinder 360 degrees"
-            onChange={(e) => handleManualAngle(e.target.value)}
-            className="flex-1 min-w-[120px] accent-[#F97316] cursor-pointer"
-          />
-          <button
-            type="button"
-            onClick={() => setViewPhoto(true)}
-            className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold"
-          >
-            Ref Photo
-          </button>
-        </div>
-      )}
-    </div>
+    <div
+      ref={containerRef}
+      aria-label="Interactive 360 degree 3D LPG Cylinder — drag to rotate"
+      className={`w-full ${heightClass} cursor-grab active:cursor-grabbing select-none`}
+    />
   );
 }

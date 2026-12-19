@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
   Box,
@@ -82,20 +82,53 @@ export function HomePage() {
   const navigate = useNavigate();
   const { pricing, switchDemoRole } = useAppStore();
   const [selectedState, setSelectedState] = useState('Odisha');
+  const [autoCycleRates, setAutoCycleRates] = useState(true);
+  const [isRateHovered, setIsRateHovered] = useState(false);
   const [cylinder3DVariant, setCylinder3DVariant] = useState('14.2 kg');
   const [autoRotate3D, setAutoRotate3D] = useState(true);
   const [heroParallax, setHeroParallax] = useState({ x: 0, y: 0 });
 
   const statesList = useMemo(() => [...new Set(pricing.map((p) => p.state))], [pricing]);
 
+  const stateTickerRows = useMemo(() => {
+    return statesList.map((st) => {
+      const dom14 = pricing.find((p) => p.state === st && p.category === 'Domestic' && p.capacity === '14.2 kg');
+      const fallback = pricing.find((p) => p.state === st);
+      const chosen = dom14 || fallback;
+      return {
+        state: st,
+        capacity: chosen?.capacity || '14.2 kg',
+        price: chosen?.referencePrice ?? 950,
+        previousPrice: chosen?.previousPrice ?? chosen?.referencePrice ?? 950,
+      };
+    });
+  }, [pricing, statesList]);
+
+  useEffect(() => {
+    if (!autoCycleRates || isRateHovered || stateTickerRows.length <= 1) return undefined;
+    const timer = setInterval(() => {
+      setSelectedState((prev) => {
+        const idx = stateTickerRows.findIndex((r) => r.state === prev);
+        const nextIdx = idx === -1 ? 0 : (idx + 1) % stateTickerRows.length;
+        return stateTickerRows[nextIdx].state;
+      });
+    }, 2800);
+    return () => clearInterval(timer);
+  }, [autoCycleRates, isRateHovered, stateTickerRows]);
+
+  const currentTicker = useMemo(
+    () => stateTickerRows.find((r) => r.state === selectedState) || stateTickerRows[0],
+    [stateTickerRows, selectedState]
+  );
+
   const activeRate = useMemo(() => {
     const dom = pricing.find((p) => p.state === selectedState && p.category === 'Domestic' && p.capacity === '14.2 kg');
     const com = pricing.find((p) => p.state === selectedState && p.category === 'Commercial' && p.capacity === '19 kg');
     return {
-      domestic: dom?.referencePrice ?? 950,
+      domestic: dom?.referencePrice ?? currentTicker?.price ?? 950,
       commercial: com?.referencePrice ?? 1850,
     };
-  }, [pricing, selectedState]);
+  }, [pricing, selectedState, currentTicker]);
 
   const activeSpec = CYLINDER_SPECS[cylinder3DVariant];
 
@@ -200,10 +233,30 @@ export function HomePage() {
 
                 <Link
                   to="/lpg-pricing"
-                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white/95 border border-orange-200 text-sm sm:text-base font-semibold text-[#172033] hover:border-[#EA580C] shadow-sm"
+                  onMouseEnter={() => setIsRateHovered(true)}
+                  onMouseLeave={() => setIsRateHovered(false)}
+                  title="Auto-cycling state-wise LPG rates — click to view all states"
+                  className="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-white/95 border border-orange-200 text-sm sm:text-base font-semibold text-[#172033] hover:border-[#EA580C] shadow-sm min-w-[230px] justify-center overflow-hidden"
                 >
-                  <span>Today ({selectedState}):</span>
-                  <strong className="text-[#EA580C] tabular-nums">{formatINR(activeRate.domestic)}</strong>
+                  <span className="w-2 h-2 rounded-full bg-[#16865C] animate-pulse shrink-0" />
+                  <AnimatePresence mode="wait">
+                    <motion.span
+                      key={currentTicker?.state}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{ duration: 0.28 }}
+                      className="inline-flex items-center gap-1.5 whitespace-nowrap"
+                    >
+                      <span>
+                        Today ({currentTicker?.state}
+                        {currentTicker?.capacity !== '14.2 kg' ? ` • ${currentTicker?.capacity}` : ''}):
+                      </span>
+                      <strong className="text-[#EA580C] tabular-nums">
+                        {formatINR(currentTicker?.price)}
+                      </strong>
+                    </motion.span>
+                  </AnimatePresence>
                 </Link>
               </div>
             </motion.div>
@@ -300,7 +353,10 @@ export function HomePage() {
             <span className="text-slate-500">State Rate:</span>
             <select
               value={selectedState}
-              onChange={(e) => setSelectedState(e.target.value)}
+              onChange={(e) => {
+                setSelectedState(e.target.value);
+                setAutoCycleRates(false);
+              }}
               className="font-semibold text-[#172033] bg-transparent focus:outline-none"
             >
               {statesList.map((s) => (
@@ -308,6 +364,15 @@ export function HomePage() {
               ))}
             </select>
             <span className="font-bold text-[#EA580C] tabular-nums">{formatINR(activeRate.domestic)}</span>
+            {!autoCycleRates && (
+              <button
+                type="button"
+                onClick={() => setAutoCycleRates(true)}
+                className="ml-1 px-2 py-0.5 rounded-full bg-orange-50 text-[#EA580C] font-semibold hover:bg-orange-100"
+              >
+                Auto
+              </button>
+            )}
           </div>
         </div>
 

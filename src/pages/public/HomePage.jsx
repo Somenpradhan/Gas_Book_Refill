@@ -157,96 +157,94 @@ export function HomePage() {
       <section
         onMouseMove={handleHeroMouseMove}
         onMouseLeave={() => setHeroParallax({ x: 0, y: 0 })}
-        className="relative overflow-hidden bg-[#FAF5EE]"
+        className="relative overflow-hidden bg-[#F3ECE4]"
       >
-        {/* Top Hero Stage: Clean 2-Column Layout — Text Left, Full Uncropped Cylinder Photo Right */}
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-8 pt-6 sm:pt-8 lg:pt-10 pb-6 sm:pb-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-10">
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45 }}
-              className="lg:col-span-6 space-y-4 sm:space-y-5"
-            >
-              {/* Pill Badge matching Concept 1 */}
-              <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white border border-slate-200/80 shadow-sm text-xs sm:text-sm font-semibold text-[#172033]">
-                <ShieldCheck className="w-4 h-4 text-[#16865C]" />
-                <span>India&apos;s Trusted LPG Service</span>
-              </div>
+        {/* Full-Page Seamless Hero Stage (Unboxed, Uncropped Cylinder) */}
+        <div className="relative lg:min-h-[calc(100vh-148px)] lg:max-h-[640px] flex flex-col justify-between">
+          {/* Seamless Full-Height Right-Anchored Background Photo (scales cleanly by height so cylinder is NEVER cropped) */}
+          <div
+            aria-hidden="true"
+            style={{
+              transform: `translate3d(${(-heroParallax.x * 0.4).toFixed(1)}px, ${(-heroParallax.y * 0.4).toFixed(1)}px, 0)`,
+              transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
+            }}
+            className="absolute inset-0 pointer-events-none overflow-hidden"
+          >
+            <img
+              src="/images/flamego-hero-marble.jpg"
+              alt="Glossy red domestic LPG cylinder with brass valve on sunlit marble kitchen counter"
+              className="h-full w-full object-cover object-[75%_center] lg:w-auto lg:min-w-[78%] lg:ml-auto lg:object-cover lg:object-right"
+            />
+            {/* Silky seamless left wall blend so left typography reads crisply with zero box edge */}
+            <div className="absolute inset-y-0 left-0 w-full lg:w-[56%] bg-gradient-to-r from-[#F3ECE4] via-[#F3ECE4]/90 via-48% to-transparent" />
+          </div>
 
-              {/* Fluid Viewport-Scaled Headline */}
-              <h1 className="font-heading font-extrabold text-[clamp(2.25rem,4.3vw,3.9rem)] leading-[1.06] tracking-tight text-[#172033]">
-                Refill your kitchen.
-                <br />
-                <span className="text-[#EA580C]">Reclaim</span> your time.
-              </h1>
-
-              {/* Fluid Viewport-Scaled Subtitle */}
-              <p className="text-[clamp(1rem,1.25vw,1.18rem)] text-slate-700 leading-relaxed max-w-lg">
-                Book your LPG cylinder refill in just a few clicks and get it delivered at your doorstep.
-              </p>
-
-              {/* Scaled CTA Pill */}
-              <div className="pt-1 flex flex-wrap items-center gap-3.5">
-                <Link
-                  to="/book-refill"
-                  className="inline-flex items-center gap-2.5 px-7 sm:px-8 py-3.5 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white font-semibold text-sm sm:text-base shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all"
-                >
-                  <span>Book a Refill</span>
-                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
-                </Link>
-
-                <Link
-                  to="/lpg-pricing"
-                  onMouseEnter={() => setIsRateHovered(true)}
-                  onMouseLeave={() => setIsRateHovered(false)}
-                  title="Auto-cycling state-wise LPG rates — click to view all states"
-                  className="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-white border border-orange-200 text-sm sm:text-base font-semibold text-[#172033] hover:border-[#EA580C] shadow-sm min-w-[225px] justify-center overflow-hidden"
-                >
-                  <span className="w-2 h-2 rounded-full bg-[#16865C] animate-pulse shrink-0" />
-                  <AnimatePresence mode="wait">
-                    <motion.span
-                      key={currentTicker?.state}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -8 }}
-                      transition={{ duration: 0.28 }}
-                      className="inline-flex items-center gap-1.5 whitespace-nowrap"
-                    >
-                      <span>
-                        Today ({currentTicker?.state}
-                        {currentTicker?.capacity !== '14.2 kg' ? ` • ${currentTicker?.capacity}` : ''}):
-                      </span>
-                      <strong className="text-[#EA580C] tabular-nums">
-                        {formatINR(currentTicker?.price)}
-                      </strong>
-                    </motion.span>
-                  </AnimatePresence>
-                </Link>
-              </div>
-            </motion.div>
-
-            {/* Right Column: Contained, Uncropped, Crystal-Clear Gas Cylinder Image */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.97 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.45, delay: 0.08 }}
-              className="lg:col-span-6 flex justify-center lg:justify-end"
-            >
-              <div
-                style={{
-                  transform: `translate3d(${(-heroParallax.x * 0.5).toFixed(1)}px, ${(-heroParallax.y * 0.5).toFixed(1)}px, 0)`,
-                  transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
-                }}
-                className="w-full max-w-[580px] rounded-3xl overflow-hidden shadow-elevated border border-orange-100 bg-white"
+          <div className="relative max-w-7xl mx-auto w-full px-4 sm:px-8 pt-6 sm:pt-8 lg:pt-10 pb-8 sm:pb-10 flex-1 flex items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 items-start w-full">
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4 }}
+                className="lg:col-span-6 space-y-4 sm:space-y-5 max-w-2xl"
               >
-                <img
-                  src="/images/flamego-hero-marble.jpg"
-                  alt="Glossy red domestic LPG cylinder with brass valve on sunlit marble kitchen counter"
-                  className="w-full h-auto max-h-[410px] object-contain block"
-                />
-              </div>
-            </motion.div>
+                {/* Pill Badge matching Concept 1 */}
+                <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/95 border border-slate-200/80 shadow-sm text-xs sm:text-sm font-semibold text-[#172033]">
+                  <ShieldCheck className="w-4 h-4 text-[#16865C]" />
+                  <span>India&apos;s Trusted LPG Service</span>
+                </div>
+
+                {/* Fluid Viewport-Scaled Headline */}
+                <h1 className="font-heading font-extrabold text-[clamp(2.35rem,4.4vw,4rem)] leading-[1.06] tracking-tight text-[#172033]">
+                  Refill your kitchen.
+                  <br />
+                  <span className="text-[#EA580C]">Reclaim</span> your time.
+                </h1>
+
+                {/* Fluid Viewport-Scaled Subtitle */}
+                <p className="text-[clamp(1rem,1.28vw,1.2rem)] text-slate-700 leading-relaxed max-w-lg">
+                  Book your LPG cylinder refill in just a few clicks and get it delivered at your doorstep.
+                </p>
+
+                {/* Scaled CTA Pill */}
+                <div className="pt-1 flex flex-wrap items-center gap-3.5">
+                  <Link
+                    to="/book-refill"
+                    className="inline-flex items-center gap-2.5 px-7 sm:px-8 py-3.5 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white font-semibold text-sm sm:text-base shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all"
+                  >
+                    <span>Book a Refill</span>
+                    <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                  </Link>
+
+                  <Link
+                    to="/lpg-pricing"
+                    onMouseEnter={() => setIsRateHovered(true)}
+                    onMouseLeave={() => setIsRateHovered(false)}
+                    title="Auto-cycling state-wise LPG rates — click to view all states"
+                    className="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-white/95 border border-orange-200 text-sm sm:text-base font-semibold text-[#172033] hover:border-[#EA580C] shadow-sm min-w-[225px] justify-center overflow-hidden"
+                  >
+                    <span className="w-2 h-2 rounded-full bg-[#16865C] animate-pulse shrink-0" />
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.span
+                        key={currentTicker?.state}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.16 }}
+                        className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#172033]"
+                      >
+                        <span>
+                          Today ({currentTicker?.state}
+                          {currentTicker?.capacity !== '14.2 kg' ? ` • ${currentTicker?.capacity}` : ''}):
+                        </span>
+                        <strong className="text-[#EA580C] tabular-nums">
+                          {formatINR(currentTicker?.price)}
+                        </strong>
+                      </motion.span>
+                    </AnimatePresence>
+                  </Link>
+                </div>
+              </motion.div>
+            </div>
           </div>
         </div>
 

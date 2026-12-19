@@ -159,9 +159,9 @@ export function HomePage() {
         onMouseLeave={() => setHeroParallax({ x: 0, y: 0 })}
         className="relative overflow-hidden bg-[#F3ECE4]"
       >
-        {/* Full-Page Seamless Hero Stage (Unboxed, Uncropped Cylinder) */}
-        <div className="relative lg:min-h-[calc(100vh-148px)] lg:max-h-[640px] flex flex-col justify-between">
-          {/* Seamless Full-Height Right-Anchored Background Photo (scales cleanly by height so cylinder is NEVER cropped) */}
+        {/* Full-Page Seamless Hero Stage */}
+        <div className="relative lg:min-h-[calc(100vh-140px)] lg:max-h-[620px] flex flex-col justify-between">
+          {/* Seamless Full-Height Right-Anchored Background Photo (masked left edge = zero vertical seam) */}
           <div
             aria-hidden="true"
             style={{
@@ -173,19 +173,22 @@ export function HomePage() {
             <img
               src="/images/flamego-hero-marble.jpg"
               alt="Glossy red domestic LPG cylinder with brass valve on sunlit marble kitchen counter"
+              style={{
+                WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 28%, black 100%)',
+                maskImage: 'linear-gradient(to right, transparent 0%, black 28%, black 100%)',
+              }}
               className="h-full w-full object-cover object-[75%_center] lg:w-auto lg:min-w-[78%] lg:ml-auto lg:object-cover lg:object-right"
             />
-            {/* Silky seamless left wall blend so left typography reads crisply with zero box edge */}
-            <div className="absolute inset-y-0 left-0 w-full lg:w-[56%] bg-gradient-to-r from-[#F3ECE4] via-[#F3ECE4]/90 via-48% to-transparent" />
+            <div className="absolute inset-y-0 left-0 w-full lg:w-[54%] bg-gradient-to-r from-[#F3ECE4] via-[#F3ECE4]/90 via-46% to-transparent" />
           </div>
 
-          <div className="relative max-w-7xl mx-auto w-full px-4 sm:px-8 pt-6 sm:pt-8 lg:pt-10 pb-8 sm:pb-10 flex-1 flex items-start">
+          <div className="relative max-w-7xl mx-auto w-full px-4 sm:px-8 pt-6 sm:pt-8 lg:pt-10 pb-10 sm:pb-12 flex-1 flex items-center">
             <div className="grid grid-cols-1 lg:grid-cols-12 items-start w-full">
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4 }}
-                className="lg:col-span-6 space-y-4 sm:space-y-5 max-w-2xl"
+                className="lg:col-span-7 space-y-4 sm:space-y-5 max-w-2xl"
               >
                 {/* Pill Badge matching Concept 1 */}
                 <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/95 border border-slate-200/80 shadow-sm text-xs sm:text-sm font-semibold text-[#172033]">
@@ -243,76 +246,75 @@ export function HomePage() {
                     </AnimatePresence>
                   </Link>
                 </div>
+
+                {/* 3-Step Horizontal Process Pill Bar placed cleanly below the Hero CTAs */}
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45, delay: 0.1 }}
+                  className="pt-3"
+                >
+                  <div className="bg-white/95 backdrop-blur-md rounded-2xl sm:rounded-full shadow-elevated border border-orange-100/90 px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-2">
+                    <Link to="/book-refill" className="flex items-center gap-2.5 group">
+                      <span className="w-6 h-6 rounded-full bg-[#EA580C] text-white text-xs font-bold flex items-center justify-center shrink-0 tabular-nums">
+                        1
+                      </span>
+                      <PhoneCall className="w-4 h-4 text-slate-700 shrink-0 group-hover:text-[#EA580C] transition-colors" />
+                      <div className="text-xs font-semibold text-[#172033] leading-tight">
+                        Choose Your
+                        <br className="hidden xl:block" /> Provider
+                      </div>
+                    </Link>
+
+                    <ArrowRight className="hidden sm:block w-4 h-4 text-[#EA580C] shrink-0" />
+
+                    <Link to="/book-refill" className="flex items-center gap-2.5 group">
+                      <span className="w-6 h-6 rounded-full bg-[#EA580C] text-white text-xs font-bold flex items-center justify-center shrink-0 tabular-nums">
+                        2
+                      </span>
+                      <CalendarCheck2 className="w-4 h-4 text-slate-700 shrink-0 group-hover:text-[#EA580C] transition-colors" />
+                      <div className="text-xs font-semibold text-[#172033] leading-tight">
+                        Book Your
+                        <br className="hidden xl:block" /> Refill
+                      </div>
+                    </Link>
+
+                    <ArrowRight className="hidden sm:block w-4 h-4 text-[#EA580C] shrink-0" />
+
+                    <Link to="/track-order" className="flex items-center gap-2.5 group">
+                      <span className="w-6 h-6 rounded-full bg-[#EA580C] text-white text-xs font-bold flex items-center justify-center shrink-0 tabular-nums">
+                        3
+                      </span>
+                      <Truck className="w-4 h-4 text-slate-700 shrink-0 group-hover:text-[#EA580C] transition-colors" />
+                      <div className="text-xs font-semibold text-[#172033] leading-tight">
+                        Get It Delivered
+                        <br className="hidden xl:block" /> at Your Doorstep
+                      </div>
+                    </Link>
+                  </div>
+                </motion.div>
               </motion.div>
             </div>
           </div>
-        </div>
 
-        {/* Dedicated Bottom Wave + 3-Step Pill Bar BELOW the Cylinder (zero overlap on the gas cylinder!) */}
-        <div className="relative bg-[#FAF5EE] pt-3 pb-5">
+          {/* Subtle Bottom Orange Ribbon Wave */}
           <svg
             aria-hidden="true"
-            viewBox="0 0 1440 90"
+            viewBox="0 0 1440 70"
             preserveAspectRatio="none"
-            className="absolute bottom-0 inset-x-0 w-full h-16 sm:h-20 pointer-events-none"
+            className="relative w-full h-10 sm:h-12 pointer-events-none block"
           >
             <path
-              d="M0,90 L0,35 C220,78 460,68 720,40 C1000,12 1240,36 1440,58 L1440,90 Z"
+              d="M0,70 L0,25 C240,60 480,52 740,30 C1020,8 1250,28 1440,44 L1440,70 Z"
               fill="#FDBA74"
-              fillOpacity="0.4"
+              fillOpacity="0.45"
             />
             <path
-              d="M0,90 L0,52 C210,82 430,74 680,50 C960,24 1220,48 1440,70 L1440,90 Z"
+              d="M0,70 L0,40 C220,65 440,58 700,38 C980,18 1230,38 1440,54 L1440,70 Z"
               fill="#F97316"
-              fillOpacity="0.82"
+              fillOpacity="0.88"
             />
           </svg>
-
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.12 }}
-            className="relative max-w-4xl mx-auto px-4 sm:px-8 w-full"
-          >
-            <div className="bg-white/95 backdrop-blur-md rounded-2xl lg:rounded-full shadow-elevated border border-orange-100/90 px-5 sm:px-8 py-3 flex flex-col lg:flex-row items-center justify-between gap-4 lg:gap-3">
-              <Link to="/book-refill" className="flex items-center gap-3 group">
-                <span className="w-6 h-6 rounded-full bg-[#EA580C] text-white text-xs font-bold flex items-center justify-center shrink-0 tabular-nums">
-                  1
-                </span>
-                <PhoneCall className="w-5 h-5 text-slate-700 shrink-0 group-hover:text-[#EA580C] transition-colors" />
-                <div className="text-xs sm:text-sm font-semibold text-[#172033] leading-tight">
-                  Choose Your
-                  <br className="hidden lg:block" /> Provider
-                </div>
-              </Link>
-
-              <ArrowRight className="hidden lg:block w-5 h-5 text-[#EA580C] shrink-0" />
-
-              <Link to="/book-refill" className="flex items-center gap-3 group">
-                <span className="w-6 h-6 rounded-full bg-[#EA580C] text-white text-xs font-bold flex items-center justify-center shrink-0 tabular-nums">
-                  2
-                </span>
-                <CalendarCheck2 className="w-5 h-5 text-slate-700 shrink-0 group-hover:text-[#EA580C] transition-colors" />
-                <div className="text-xs sm:text-sm font-semibold text-[#172033] leading-tight">
-                  Book Your
-                  <br className="hidden lg:block" /> Refill
-                </div>
-              </Link>
-
-              <ArrowRight className="hidden lg:block w-5 h-5 text-[#EA580C] shrink-0" />
-
-              <Link to="/track-order" className="flex items-center gap-3 group">
-                <span className="w-6 h-6 rounded-full bg-[#EA580C] text-white text-xs font-bold flex items-center justify-center shrink-0 tabular-nums">
-                  3
-                </span>
-                <Truck className="w-5 h-5 text-slate-700 shrink-0 group-hover:text-[#EA580C] transition-colors" />
-                <div className="text-xs sm:text-sm font-semibold text-[#172033] leading-tight">
-                  Get It Delivered
-                  <br className="hidden lg:block" /> at Your Doorstep
-                </div>
-              </Link>
-            </div>
-          </motion.div>
         </div>
       </section>
 

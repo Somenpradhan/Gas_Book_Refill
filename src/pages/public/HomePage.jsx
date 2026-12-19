@@ -138,9 +138,9 @@ export function HomePage() {
           <img
             src="/images/flamego-hero-premium.jpg"
             alt="Full-height glossy red domestic LPG cylinder with white flame emblem on walnut kitchen counter"
-            className="w-full h-full object-cover object-center lg:object-[75%_35%]"
+            className="w-full h-full object-cover object-center lg:object-[72%_bottom]"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#FDF7F1] via-[#FDF7F1]/82 via-38% to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#FDF7F1] via-[#FDF7F1]/75 via-42% to-transparent" />
         </div>
 
         {/* Concept 1 Bottom Curved Warm Orange Ribbon Waves */}
@@ -162,37 +162,37 @@ export function HomePage() {
           />
         </svg>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-8 pt-10 sm:pt-14 pb-8 sm:pb-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center min-h-[410px] sm:min-h-[470px]">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-8 pt-12 sm:pt-16 pb-10 sm:pb-14">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-center min-h-[500px] sm:min-h-[570px] lg:min-h-[620px]">
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45 }}
-              className="lg:col-span-7 space-y-6 max-w-xl"
+              className="lg:col-span-7 space-y-6 max-w-2xl"
             >
               {/* Pill Badge matching Concept 1 */}
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/95 border border-slate-200/80 shadow-sm text-xs font-semibold text-[#172033]">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/95 border border-slate-200/80 shadow-sm text-xs sm:text-sm font-semibold text-[#172033]">
                 <ShieldCheck className="w-4 h-4 text-[#16865C]" />
                 <span>India&apos;s Trusted LPG Service</span>
               </div>
 
-              {/* Headline matching Concept 1 */}
-              <h1 className="font-heading font-extrabold text-4xl sm:text-5xl lg:text-[56px] leading-[1.08] tracking-tight text-[#172033]">
+              {/* Headline matching Concept 1 — larger & bolder */}
+              <h1 className="font-heading font-extrabold text-4xl sm:text-5xl lg:text-[62px] leading-[1.06] tracking-tight text-[#172033]">
                 Refill your kitchen.
                 <br />
                 <span className="text-[#EA580C]">Reclaim</span> your time.
               </h1>
 
               {/* Subtitle matching Concept 1 */}
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-md">
+              <p className="text-base sm:text-xl text-slate-600 leading-relaxed max-w-lg">
                 Book your LPG cylinder refill in just a few clicks and get it delivered at your doorstep.
               </p>
 
               {/* CTA Pill matching Concept 1 */}
-              <div className="pt-1 flex flex-wrap items-center gap-4">
+              <div className="pt-2 flex flex-wrap items-center gap-4">
                 <Link
                   to="/book-refill"
-                  className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white font-semibold text-sm sm:text-base shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all"
+                  className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white font-semibold text-base shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all"
                 >
                   <span>Book a Refill</span>
                   <ArrowRight className="w-4 h-4" />
@@ -200,7 +200,7 @@ export function HomePage() {
 
                 <Link
                   to="/lpg-pricing"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/90 border border-orange-200 text-xs font-semibold text-[#172033] hover:border-[#EA580C] shadow-sm"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/95 border border-orange-200 text-xs sm:text-sm font-semibold text-[#172033] hover:border-[#EA580C] shadow-sm"
                 >
                   <span>Today ({selectedState}):</span>
                   <strong className="text-[#EA580C] tabular-nums">{formatINR(activeRate.domestic)}</strong>
@@ -214,7 +214,7 @@ export function HomePage() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.12 }}
-            className="mt-6 sm:mt-8 max-w-4xl mx-auto"
+            className="mt-8 sm:mt-10 max-w-4xl mx-auto"
           >
             <div className="bg-white/95 backdrop-blur-md rounded-2xl lg:rounded-full shadow-elevated border border-orange-100/90 px-5 sm:px-8 py-4 flex flex-col lg:flex-row items-center justify-between gap-4 lg:gap-3">
               <Link to="/book-refill" className="flex items-center gap-3 group">

@@ -22,6 +22,7 @@ import { useAppStore } from '../../store/useAppStore';
 import { formatDateTime, formatINR } from '../../utils/formatters';
 import { Button, Card, StatusBadge } from '../../components/ui/Primitives';
 import { useToast } from '../../components/ui/ToastProvider';
+import { InteractiveCylinder3D } from '../../components/common/InteractiveCylinder3D';
 
 const BOOKING_PROVIDERS = [
   { id: 'Indane', name: 'Indane', sub: 'Indane', color: 'text-[#DC2626]' },
@@ -42,6 +43,13 @@ export function BookRefillPage() {
   const [selectedState, setSelectedState] = useState('Odisha');
   const [address, setAddress] = useState('Flat 402, Sai Enclave, Patia, Bhubaneswar, Odisha 751024');
   const [bookedOrder, setBookedOrder] = useState(null);
+  const [viewMode, setViewMode] = useState('3d');
+
+  const selected3DVariant = cylinderType.includes('19 kg')
+    ? '19 kg'
+    : cylinderType.includes('5 kg')
+    ? '5 kg'
+    : '14.2 kg';
 
   const unitPrice = useMemo(() => {
     const category = cylinderType.includes('Commercial') ? 'Commercial' : 'Domestic';
@@ -222,13 +230,45 @@ export function BookRefillPage() {
               </form>
             </div>
 
-            {/* Right Studio Cylinder Photo */}
-            <div className="lg:col-span-5 h-full bg-[#FFF7F7] flex items-center justify-center p-6">
-              <img
-                src="/images/flamego-cylinder-studio.jpg"
-                alt="Red 14.2 kg LPG Cylinder"
-                className="w-full max-w-sm rounded-2xl object-cover"
-              />
+            {/* Right Interactive 3D / Studio Cylinder Showcase */}
+            <div className="lg:col-span-5 h-full bg-gradient-to-b from-[#16181F] to-[#241619] text-white flex flex-col items-center justify-between p-6">
+              <div className="w-full flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-rose-200">
+                  {selected3DVariant} Preview
+                </span>
+                <div className="inline-flex rounded-full bg-white/10 p-0.5 text-[11px] font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('3d')}
+                    className={`px-3 py-1 rounded-full transition-colors ${viewMode === '3d' ? 'bg-[#DC2626] text-white' : 'text-slate-300'}`}
+                  >
+                    3D Model
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('studio')}
+                    className={`px-3 py-1 rounded-full transition-colors ${viewMode === 'studio' ? 'bg-[#DC2626] text-white' : 'text-slate-300'}`}
+                  >
+                    Photo
+                  </button>
+                </div>
+              </div>
+
+              {viewMode === '3d' ? (
+                <div className="w-full">
+                  <InteractiveCylinder3D variant={selected3DVariant} autoRotate />
+                </div>
+              ) : (
+                <img
+                  src="/images/flamego-cylinder-studio.jpg"
+                  alt="Red 14.2 kg LPG Cylinder"
+                  className="w-full max-w-sm rounded-2xl object-cover my-4"
+                />
+              )}
+
+              <p className="text-[11px] text-slate-400 text-center">
+                {viewMode === '3d' ? 'Drag cylinder to inspect 360°' : 'Studio cylinder reference view'}
+              </p>
             </div>
           </div>
         </div>

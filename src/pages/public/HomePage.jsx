@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
+  Box,
   Building2,
   CalendarCheck2,
   CheckCircle2,
@@ -12,6 +13,7 @@ import {
   LayoutDashboard,
   MapPin,
   PlayCircle,
+  RotateCw,
   Search,
   ShieldCheck,
   Sparkles,
@@ -22,6 +24,8 @@ import { useAppStore } from '../../store/useAppStore';
 import { ROLES } from '../../config/brand';
 import { formatINR } from '../../utils/formatters';
 import { Button, Modal } from '../../components/ui/Primitives';
+import { TiltCard3D } from '../../components/ui/TiltCard3D';
+import { InteractiveCylinder3D } from '../../components/common/InteractiveCylinder3D';
 
 const PROVIDERS = [
   {
@@ -56,12 +60,42 @@ const PROVIDERS = [
   },
 ];
 
+const CYLINDER_SPECS = {
+  '14.2 kg': {
+    title: '14.2 kg Domestic Steel Cylinder',
+    badge: 'Household Standard',
+    tare: '15.3 kg',
+    gross: '29.5 kg',
+    valve: 'IS 8737 Self-Closing Brass Valve',
+    useCase: 'Home kitchens, apartments, and daily residential cooking.',
+  },
+  '19 kg': {
+    title: '19 kg Commercial Cylinder',
+    badge: 'Hospitality & Retail',
+    tare: '19.2 kg',
+    gross: '38.2 kg',
+    valve: 'High-Flow Commercial Pin-Index Valve',
+    useCase: 'Restaurants, hotels, bakeries, and commercial cloud kitchens.',
+  },
+  '5 kg': {
+    title: '5 kg Compact Cylinder',
+    badge: 'Portable & Compact',
+    tare: '7.4 kg',
+    gross: '12.4 kg',
+    valve: 'IS 8737 Compact Safety Valve',
+    useCase: 'Studio apartments, outdoor catering, and emergency backup.',
+  },
+};
+
 export function HomePage() {
   const navigate = useNavigate();
   const { pricing, switchDemoRole } = useAppStore();
   const [watchOpen, setWatchOpen] = useState(false);
   const [quickTrackId, setQuickTrackId] = useState('FG123456');
   const [selectedState, setSelectedState] = useState('Odisha');
+  const [cylinder3DVariant, setCylinder3DVariant] = useState('14.2 kg');
+  const [autoRotate3D, setAutoRotate3D] = useState(true);
+  const [heroParallax, setHeroParallax] = useState({ x: 0, y: 0 });
 
   const statesList = useMemo(() => [...new Set(pricing.map((p) => p.state))], [pricing]);
 
@@ -73,6 +107,15 @@ export function HomePage() {
       commercial: com?.referencePrice ?? 1850,
     };
   }, [pricing, selectedState]);
+
+  const activeSpec = CYLINDER_SPECS[cylinder3DVariant];
+
+  const handleHeroMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    setHeroParallax({ x: nx * 12, y: ny * 8 });
+  };
 
   const handlePortalJump = (role) => {
     const user = switchDemoRole(role);
@@ -88,47 +131,42 @@ export function HomePage() {
 
   return (
     <div className="bg-[#FDF8F7]">
-      {/* Screen 1: Concept 1 FlameGo Hero */}
-      <section className="relative overflow-hidden bg-white border-b border-rose-100/70">
-        {/* Vibrant Right-aligned Kitchen & Cylinder Hero Photo */}
-        <div className="absolute inset-0 pointer-events-none">
+      {/* Screen 1: Concept 1 FlameGo Hero featuring User's Sunlit Marble Kitchen Photo + 3D Parallax */}
+      <section
+        onMouseMove={handleHeroMouseMove}
+        onMouseLeave={() => setHeroParallax({ x: 0, y: 0 })}
+        className="relative overflow-hidden bg-[#F7F1EB] border-b border-rose-100/70"
+      >
+        {/* User's Uploaded Kitchen & Glossy Red LPG Cylinder Image with subtle 3D depth parallax */}
+        <div
+          aria-hidden="true"
+          style={{
+            transform: `translate3d(${(-heroParallax.x).toFixed(1)}px, ${(-heroParallax.y).toFixed(1)}px, 0) scale(1.03)`,
+            transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
+          className="absolute inset-0 pointer-events-none"
+        >
           <img
             src="/images/flamego-hero-kitchen.jpg"
-            alt="Glossy red domestic LPG cylinder in sunlit modern kitchen"
+            alt="Glossy red domestic LPG cylinder on sunlit marble kitchen counter"
             className="w-full h-full object-cover object-right"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#FDF8F7] via-[#FDF8F7]/95 sm:via-[#FDF8F7]/85 via-45% to-transparent" />
+          {/* Clean left-only warm fade so the right-side red cylinder & brass valve stay 100% sharp */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#F9F4EE] via-[#F9F4EE]/85 via-42% to-transparent" />
         </div>
 
-        {/* Subtle decorative warm crimson arc at bottom-left */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 600 140"
-          className="absolute bottom-0 left-0 w-[340px] sm:w-[480px] h-auto pointer-events-none opacity-80"
-        >
-          <path
-            d="M0,140 L0,96 C125,130 250,115 390,85 C475,68 540,95 600,140 Z"
-            fill="#FECDD3"
-            fillOpacity="0.45"
-          />
-          <path
-            d="M0,140 L0,118 C135,136 270,122 415,102 C495,90 545,112 600,140 Z"
-            fill="#DC2626"
-            fillOpacity="0.16"
-          />
-        </svg>
-
         <div className="relative max-w-7xl mx-auto px-4 sm:px-8 pt-10 sm:pt-14 pb-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 min-h-[410px] sm:min-h-[450px]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-end gap-8 min-h-[430px] sm:min-h-[480px]">
+            {/* Left Hero Content */}
             <motion.div
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45 }}
-              className="lg:col-span-6 space-y-5"
+              className="lg:col-span-6 space-y-5 self-center"
             >
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 border border-rose-200/80 shadow-sm text-xs font-semibold text-[#111827]">
                 <span className="w-2 h-2 rounded-full bg-[#16865C] animate-pulse" />
-                <span>India&apos;s Trusted LPG Refill &amp; Distribution Platform</span>
+                <span>India&apos;s Trusted LPG Refill &amp; 3D Supply Platform</span>
               </div>
 
               <h1 className="font-heading font-extrabold text-4xl sm:text-5xl lg:text-[54px] leading-[1.08] tracking-tight text-[#111827]">
@@ -139,14 +177,14 @@ export function HomePage() {
                 <span className="text-[#DC2626]">in Just a Few Clicks</span>
               </h1>
 
-              <p className="text-base sm:text-lg font-medium text-slate-600 max-w-md">
-                Safe. Fast. Reliable — doorstep LPG delivery and enterprise distributor supply in one place.
+              <p className="text-base sm:text-lg font-medium text-slate-700 max-w-md">
+                Safe. Fast. Reliable — doorstep LPG delivery and multi-role enterprise distribution.
               </p>
 
               <div className="flex flex-wrap items-center gap-3.5 pt-1">
                 <Link
                   to="/book-refill"
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#DC2626] hover:bg-[#B91C1C] text-white font-semibold text-sm shadow-md hover:shadow-lg transition-all"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#DC2626] hover:bg-[#B91C1C] text-white font-semibold text-sm shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all"
                 >
                   <span>Book a Refill</span>
                   <ArrowRight className="w-4 h-4" />
@@ -163,7 +201,7 @@ export function HomePage() {
 
                 <Link
                   to="/customer/dashboard"
-                  className="inline-flex items-center gap-1.5 px-4 py-3 text-xs sm:text-sm font-semibold text-slate-700 hover:text-[#DC2626]"
+                  className="inline-flex items-center gap-1.5 px-4 py-3 text-xs sm:text-sm font-semibold text-[#111827] hover:text-[#DC2626]"
                 >
                   <LayoutDashboard className="w-4 h-4" />
                   <span>My Dashboard</span>
@@ -171,23 +209,23 @@ export function HomePage() {
               </div>
             </motion.div>
 
-            {/* Right-side Floating Interactive Mini-Widget over kitchen backdrop */}
+            {/* Right Floating 3D-Depth Live Rate Card (placed low-center-left of the cylinder so cylinder remains unobstructed!) */}
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.12 }}
-              className="lg:col-span-6 flex lg:justify-end items-end"
+              transition={{ duration: 0.5, delay: 0.14 }}
+              className="lg:col-span-6 flex justify-start lg:justify-center items-end"
             >
-              <div className="bg-white/95 backdrop-blur-md border border-rose-100 rounded-2xl p-4 shadow-elevated w-full max-w-xs space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#DC2626]">
-                    <Zap className="w-3.5 h-3.5" /> Today&apos;s Live Rate
+              <TiltCard3D className="bg-white/92 backdrop-blur-md border border-white/80 rounded-2xl p-4 shadow-elevated w-full max-w-[270px] space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#DC2626]">
+                    <Zap className="w-3.5 h-3.5" /> Live Rate
                   </span>
                   <select
                     value={selectedState}
                     onChange={(e) => setSelectedState(e.target.value)}
                     aria-label="Select state for live LPG rate"
-                    className="text-xs font-semibold bg-rose-50/70 border border-rose-200 rounded-full px-2.5 py-0.5 text-[#111827]"
+                    className="text-xs font-semibold bg-rose-50 border border-rose-200 rounded-full px-2.5 py-0.5 text-[#111827]"
                   >
                     {statesList.map((s) => (
                       <option key={s} value={s}>{s}</option>
@@ -195,36 +233,36 @@ export function HomePage() {
                   </select>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                    <span className="text-[11px] text-slate-500 block">14.2 kg Domestic</span>
-                    <span className="text-lg font-extrabold font-heading text-[#111827] tabular-nums">
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                    <span className="text-[10px] text-slate-500 block">14.2 kg</span>
+                    <span className="text-base font-extrabold font-heading text-[#111827] tabular-nums">
                       {formatINR(activeRate.domestic)}
                     </span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                    <span className="text-[11px] text-slate-500 block">19 kg Commercial</span>
-                    <span className="text-lg font-extrabold font-heading text-[#111827] tabular-nums">
+                  <div className="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                    <span className="text-[10px] text-slate-500 block">19 kg</span>
+                    <span className="text-base font-extrabold font-heading text-[#111827] tabular-nums">
                       {formatINR(activeRate.commercial)}
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-1 text-[11px]">
+                <div className="flex items-center justify-between text-[11px]">
                   <span className="inline-flex items-center gap-1 text-[#16865C] font-semibold">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> Express Slot Open
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Express Slot
                   </span>
                   <Link to="/lpg-pricing" className="font-semibold text-[#DC2626] hover:underline">
-                    Full Rate Card →
+                    All States →
                   </Link>
                 </div>
-              </div>
+              </TiltCard3D>
             </motion.div>
           </div>
 
-          {/* Interactive 3-Column Feature + Quick-Track Bar */}
+          {/* 3-Column Feature + Quick-Track Bar */}
           <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white/95 backdrop-blur-sm border border-rose-100 rounded-2xl p-4 shadow-card">
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white/95 backdrop-blur-md border border-rose-100 rounded-2xl p-4 shadow-card">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-rose-50 text-[#DC2626] flex items-center justify-center shrink-0">
                   <Truck className="w-5 h-5" />
@@ -256,13 +294,12 @@ export function HomePage() {
               </div>
             </div>
 
-            {/* Instant Order Tracker Bar */}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 navigate(`/track-order?id=${encodeURIComponent(quickTrackId)}`);
               }}
-              className="lg:col-span-5 bg-white/95 backdrop-blur-sm border border-rose-100 rounded-2xl p-3 shadow-card flex items-center gap-2"
+              className="lg:col-span-5 bg-white/95 backdrop-blur-md border border-rose-100 rounded-2xl p-3 shadow-card flex items-center gap-2"
             >
               <Search className="w-4 h-4 text-slate-400 ml-2 shrink-0" />
               <input
@@ -282,8 +319,8 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Choose Your Provider Section */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-8 py-12 space-y-6">
+      {/* Choose Your Provider with 3D Perspective Tilt Cards */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-8 py-12 space-y-6">
         <div className="text-center space-y-1">
           <span className="text-[11px] font-bold uppercase tracking-widest text-[#DC2626]">
             Instant Selection
@@ -292,19 +329,17 @@ export function HomePage() {
             Choose Your Provider
           </h2>
           <p className="text-xs sm:text-sm text-slate-500">
-            Click any provider below to jump directly into refill booking with pre-selected rates.
+            Hover &amp; select any LPG provider below to jump directly into booking.
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
           {PROVIDERS.map((p) => (
-            <motion.button
+            <TiltCard3D
               key={p.id}
-              type="button"
-              whileHover={{ y: -4 }}
-              transition={{ duration: 0.18 }}
+              as="button"
               onClick={() => navigate(`/book-refill?provider=${encodeURIComponent(p.id)}`)}
-              className={`relative overflow-hidden bg-white border border-slate-200 ${p.ring} rounded-2xl p-6 shadow-card hover:shadow-elevated transition-all flex flex-col items-center justify-center gap-2.5 group`}
+              className={`bg-white border border-slate-200 ${p.ring} rounded-2xl p-6 shadow-card hover:shadow-elevated flex flex-col items-center justify-center gap-2.5 group text-center`}
             >
               <span className={`absolute top-0 inset-x-0 h-1 ${p.bar}`} />
               <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
@@ -320,65 +355,157 @@ export function HomePage() {
               <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#111827] group-hover:text-[#DC2626]">
                 Book Now <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </span>
-            </motion.button>
+            </TiltCard3D>
           ))}
         </div>
       </section>
 
-      {/* Quick Interactive Action Tiles (Consumer + ERP Access) */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-8 pb-12">
+      {/* Interactive WebGL 3D Cylinder Studio Section */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-8 pb-12">
+        <div className="rounded-3xl bg-gradient-to-br from-[#111318] via-[#191C24] to-[#231518] text-white border border-white/10 shadow-elevated overflow-hidden">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
+            {/* 3D WebGL Canvas */}
+            <div className="lg:col-span-6 relative p-4 sm:p-6 bg-[radial-gradient(circle_at_center,rgba(220,38,38,0.18),transparent_68%)]">
+              <div className="flex items-center justify-between px-2">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#FCA5A5]">
+                  <Box className="w-3.5 h-3.5 text-[#EF4444]" /> Interactive 3D Model (Drag to Rotate 360°)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setAutoRotate3D(!autoRotate3D)}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors ${
+                    autoRotate3D
+                      ? 'bg-[#DC2626] border-[#DC2626] text-white'
+                      : 'bg-white/5 border-white/15 text-slate-300'
+                  }`}
+                >
+                  <RotateCw className="w-3 h-3" /> {autoRotate3D ? 'Auto-Spin On' : 'Auto-Spin Off'}
+                </button>
+              </div>
+              <InteractiveCylinder3D variant={cylinder3DVariant} autoRotate={autoRotate3D} />
+            </div>
+
+            {/* 3D Variant Controls & Specs */}
+            <div className="lg:col-span-6 p-6 sm:p-10 space-y-6">
+              <div>
+                <span className="inline-block px-3 py-1 rounded-full bg-white/10 text-[11px] font-semibold text-[#FCA5A5] border border-white/10">
+                  {activeSpec.badge}
+                </span>
+                <h2 className="font-heading font-extrabold text-2xl sm:text-3xl mt-3">
+                  {activeSpec.title}
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+                  {activeSpec.useCase}
+                </p>
+              </div>
+
+              {/* Cylinder Grade Switcher */}
+              <div>
+                <p className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-2">
+                  Inspect Cylinder Grade in 3D
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {Object.keys(CYLINDER_SPECS).map((grade) => (
+                    <button
+                      key={grade}
+                      type="button"
+                      onClick={() => setCylinder3DVariant(grade)}
+                      className={`px-4 py-2 rounded-full text-xs font-semibold border transition-all ${
+                        cylinder3DVariant === grade
+                          ? 'bg-[#DC2626] border-[#DC2626] text-white shadow-md'
+                          : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'
+                      }`}
+                    >
+                      {grade}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3 pt-1">
+                <div className="p-3 rounded-xl bg-white/5 border border-white/10">
+                  <span className="text-[10px] text-slate-400 block">Tare Weight</span>
+                  <span className="text-sm font-bold tabular-nums">{activeSpec.tare}</span>
+                </div>
+                <div className="p-3 rounded-xl bg-white/5 border border-white/10">
+                  <span className="text-[10px] text-slate-400 block">Gross Weight</span>
+                  <span className="text-sm font-bold tabular-nums">{activeSpec.gross}</span>
+                </div>
+                <div className="p-3 rounded-xl bg-white/5 border border-white/10">
+                  <span className="text-[10px] text-slate-400 block">Valve</span>
+                  <span className="text-[11px] font-semibold leading-tight block mt-0.5">BIS Brass</span>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link
+                  to="/book-refill"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs sm:text-sm font-semibold shadow-md transition-colors"
+                >
+                  Book This Cylinder <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  to="/products"
+                  className="inline-flex items-center gap-1.5 px-5 py-3 rounded-full border border-white/20 text-white hover:bg-white/10 text-xs sm:text-sm font-semibold transition-colors"
+                >
+                  Full Specifications
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Quick Interactive Action Tiles */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-8 pb-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Link
-            to="/book-refill"
-            className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-[#DC2626] transition-all flex items-center gap-3 group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-rose-50 text-[#DC2626] flex items-center justify-center shrink-0">
-              <CalendarCheck2 className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-xs font-bold text-[#111827] group-hover:text-[#DC2626]">Book Refill</p>
-              <p className="text-[11px] text-slate-500">14.2 kg &amp; 19 kg slots</p>
-            </div>
-          </Link>
+          <TiltCard3D className="rounded-2xl bg-white border border-slate-200 hover:border-[#DC2626]">
+            <Link to="/book-refill" className="p-4 flex items-center gap-3 group">
+              <div className="w-10 h-10 rounded-xl bg-rose-50 text-[#DC2626] flex items-center justify-center shrink-0">
+                <CalendarCheck2 className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-[#111827] group-hover:text-[#DC2626]">Book Refill</p>
+                <p className="text-[11px] text-slate-500">14.2 kg &amp; 19 kg slots</p>
+              </div>
+            </Link>
+          </TiltCard3D>
 
-          <Link
-            to="/track-order"
-            className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-[#DC2626] transition-all flex items-center gap-3 group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-rose-50 text-[#DC2626] flex items-center justify-center shrink-0">
-              <Clock className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-xs font-bold text-[#111827] group-hover:text-[#DC2626]">Track Delivery</p>
-              <p className="text-[11px] text-slate-500">Live 4-stage timeline</p>
-            </div>
-          </Link>
+          <TiltCard3D className="rounded-2xl bg-white border border-slate-200 hover:border-[#DC2626]">
+            <Link to="/track-order" className="p-4 flex items-center gap-3 group">
+              <div className="w-10 h-10 rounded-xl bg-rose-50 text-[#DC2626] flex items-center justify-center shrink-0">
+                <Clock className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-[#111827] group-hover:text-[#DC2626]">Track Delivery</p>
+                <p className="text-[11px] text-slate-500">Live 4-stage timeline</p>
+              </div>
+            </Link>
+          </TiltCard3D>
 
-          <Link
-            to="/register"
-            className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-[#DC2626] transition-all flex items-center gap-3 group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-rose-50 text-[#DC2626] flex items-center justify-center shrink-0">
-              <Building2 className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-xs font-bold text-[#111827] group-hover:text-[#DC2626]">Become Distributor</p>
-              <p className="text-[11px] text-slate-500">Apply &amp; get DIST ID</p>
-            </div>
-          </Link>
+          <TiltCard3D className="rounded-2xl bg-white border border-slate-200 hover:border-[#DC2626]">
+            <Link to="/register" className="p-4 flex items-center gap-3 group">
+              <div className="w-10 h-10 rounded-xl bg-rose-50 text-[#DC2626] flex items-center justify-center shrink-0">
+                <Building2 className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-[#111827] group-hover:text-[#DC2626]">Become Distributor</p>
+                <p className="text-[11px] text-slate-500">Apply &amp; get DIST ID</p>
+              </div>
+            </Link>
+          </TiltCard3D>
 
-          <Link
-            to="/lpg-pricing"
-            className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-[#DC2626] transition-all flex items-center gap-3 group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-rose-50 text-[#DC2626] flex items-center justify-center shrink-0">
-              <MapPin className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-xs font-bold text-[#111827] group-hover:text-[#DC2626]">State LPG Rates</p>
-              <p className="text-[11px] text-slate-500">Daily price &amp; trends</p>
-            </div>
-          </Link>
+          <TiltCard3D className="rounded-2xl bg-white border border-slate-200 hover:border-[#DC2626]">
+            <Link to="/lpg-pricing" className="p-4 flex items-center gap-3 group">
+              <div className="w-10 h-10 rounded-xl bg-rose-50 text-[#DC2626] flex items-center justify-center shrink-0">
+                <MapPin className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-[#111827] group-hover:text-[#DC2626]">State LPG Rates</p>
+                <p className="text-[11px] text-slate-500">Daily price &amp; trends</p>
+              </div>
+            </Link>
+          </TiltCard3D>
         </div>
       </section>
 

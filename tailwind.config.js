@@ -5,27 +5,27 @@ export default {
     extend: {
       colors: {
         navy: {
-          DEFAULT: '#101D30',
-          50: '#F1F5F9',
-          100: '#E2E8F0',
-          700: '#1D2F4A',
-          800: '#16253C',
-          900: '#101D30',
-          950: '#0A1320',
+          DEFAULT: '#14213A',
+          50: '#F3F7FC',
+          100: '#E7EEF8',
+          700: '#243D63',
+          800: '#1B2F4E',
+          900: '#14213A',
+          950: '#0B1424',
         },
         industrial: {
-          orange: '#F97316',
-          'orange-hover': '#EA580C',
-          'orange-light': '#FFF7ED',
+          orange: '#EA580C',
+          'orange-hover': '#C2410C',
+          'orange-light': '#FFF3E8',
         },
         surface: {
-          bg: '#F5F7FA',
+          bg: '#F6F8FC',
           card: '#FFFFFF',
-          border: '#E2E8F0',
+          border: '#DEE7F2',
         },
         ink: {
-          primary: '#172033',
-          secondary: '#64748B',
+          primary: '#16243A',
+          secondary: '#5E6F86',
         },
         status: {
           success: '#16865C',
@@ -39,12 +39,12 @@ export default {
         },
       },
       fontFamily: {
-        heading: ['Manrope', 'sans-serif'],
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        heading: ['Outfit', 'system-ui', 'sans-serif'],
+        sans: ['Work Sans', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
-        card: '0 1px 2px 0 rgba(16, 29, 48, 0.04)',
-        elevated: '0 4px 12px -2px rgba(16, 29, 48, 0.08)',
+        card: '0 1px 2px rgba(20, 33, 58, 0.03), 0 10px 24px -18px rgba(20, 33, 58, 0.32)',
+        elevated: '0 18px 45px -24px rgba(20, 33, 58, 0.38), 0 3px 12px rgba(20, 33, 58, 0.06)',
       },
     },
   },

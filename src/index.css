@@ -3,15 +3,82 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    color-scheme: light;
+    --app-ink: #16243A;
+    --app-muted: #5E6F86;
+    --app-line: #DEE7F2;
+    --app-surface: #F6F8FC;
+    --app-blue: #2563EB;
+    --app-energy: #EA580C;
+    --app-success: #16865C;
+  }
+
+  * {
+    border-color: var(--app-line);
+  }
+
   html {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    color: #172033;
-    background-color: #F5F7FA;
+    min-width: 320px;
+    font-family: 'Work Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--app-ink);
+    background-color: var(--app-surface);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 8% -14%, rgba(37, 99, 235, 0.10), transparent 26rem),
+      radial-gradient(circle at 96% 3%, rgba(234, 88, 12, 0.08), transparent 28rem),
+      var(--app-surface);
+    color: var(--app-ink);
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Manrope', 'Inter', sans-serif;
-    letter-spacing: -0.015em;
+    font-family: 'Outfit', 'Work Sans', sans-serif;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  button, a, input, select, textarea, summary {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button, [role='button'], a, select {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.42);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    color: #ffffff;
+    background: #2563EB;
+  }
+}
+
+@layer components {
+  .app-shell {
+    background:
+      radial-gradient(circle at 96% 0%, rgba(37, 99, 235, 0.07), transparent 25rem),
+      var(--app-surface);
+  }
+
+  .app-panel {
+    @apply bg-white border border-surface-border shadow-card;
+    border-radius: 1rem;
+  }
+
+  .app-kicker {
+    @apply text-[11px] font-bold uppercase tracking-[0.14em] text-industrial-orange;
+  }
+
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 focus-visible:ring-offset-2;
   }
 }
 
@@ -30,12 +97,23 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
+  background: #B9C6D9;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+  background: #8CA0BB;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @media print {

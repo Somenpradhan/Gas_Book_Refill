@@ -32,13 +32,13 @@ export function ToastProvider({ children }) {
       {children}
       <div
         aria-live="polite"
-        className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 w-full max-w-sm pointer-events-none px-4 sm:px-0"
+        className="fixed bottom-4 right-4 z-50 flex flex-col gap-3 w-full max-w-sm pointer-events-none px-4 sm:px-0"
       >
         {toasts.map((t) => {
           const styles = {
             success: 'border-emerald-200 bg-white text-ink-primary',
             error: 'border-red-200 bg-white text-ink-primary',
-            info: 'border-slate-200 bg-white text-ink-primary',
+            info: 'border-blue-200 bg-white text-ink-primary',
           }[t.type];
           const Icon = t.type === 'success' ? CheckCircle2 : t.type === 'error' ? AlertTriangle : Info;
           const iconColor =
@@ -51,7 +51,7 @@ export function ToastProvider({ children }) {
           return (
             <div
               key={t.id}
-              className={`pointer-events-auto flex items-start gap-3 rounded-lg border p-3.5 shadow-elevated ${styles}`}
+              className={`pointer-events-auto flex items-start gap-3 rounded-2xl border p-4 shadow-elevated ${styles}`}
             >
               <Icon className={`w-5 h-5 mt-0.5 shrink-0 ${iconColor}`} />
               <div className="flex-1 min-w-0">
@@ -62,7 +62,7 @@ export function ToastProvider({ children }) {
                 type="button"
                 onClick={() => removeToast(t.id)}
                 aria-label="Dismiss notification"
-                className="text-slate-400 hover:text-slate-700 p-0.5 rounded"
+                className="focus-ring -mr-1 -mt-1 min-w-10 min-h-10 inline-flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-50 rounded-xl"
               >
                 <X className="w-4 h-4" />
               </button>

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 import {
   useReactTable,
   getCoreRowModel,
@@ -24,6 +24,7 @@ export function DataTable({
 }) {
   const [sorting, setSorting] = useState([]);
   const [globalFilter, setGlobalFilter] = useState('');
+  const searchId = useId();
 
   const tableData = useMemo(() => data || [], [data]);
 
@@ -54,16 +55,18 @@ export function DataTable({
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-sm">
+          <label htmlFor={searchId} className="sr-only">{searchPlaceholder}</label>
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
+            id={searchId}
             type="text"
             value={globalFilter ?? ''}
             onChange={(e) => setGlobalFilter(e.target.value)}
             placeholder={searchPlaceholder}
-            className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-surface-border rounded-md focus:outline-none focus:ring-2 focus:ring-industrial-orange/30 focus:border-industrial-orange"
+            className="focus-ring w-full min-h-11 pl-9 pr-3 py-2.5 text-sm bg-white border border-surface-border rounded-xl shadow-sm placeholder:text-slate-400 focus:border-blue-500"
           />
         </div>
         <div className="flex items-center gap-2 flex-wrap">
@@ -80,21 +83,28 @@ export function DataTable({
       {table.getRowModel().rows.length === 0 ? (
         <EmptyState title={emptyTitle} description={emptyDescription} />
       ) : (
-        <div className="overflow-x-auto border border-surface-border rounded-lg bg-white">
+        <div className="overflow-x-auto border border-surface-border rounded-2xl bg-white shadow-card">
           <table className="w-full text-left border-collapse">
             <thead>
               {table.getHeaderGroups().map((headerGroup) => (
-                <tr key={headerGroup.id} className="bg-slate-50 border-b border-surface-border">
+                <tr key={headerGroup.id} className="bg-slate-50/80 border-b border-surface-border">
                   {headerGroup.headers.map((header) => (
                     <th
                       key={header.id}
-                      className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-ink-secondary whitespace-nowrap"
+                      className="px-4 py-3.5 text-[11px] font-bold uppercase tracking-[0.12em] text-ink-secondary whitespace-nowrap"
+                      aria-sort={
+                        header.column.getIsSorted() === 'asc'
+                          ? 'ascending'
+                          : header.column.getIsSorted() === 'desc'
+                          ? 'descending'
+                          : 'none'
+                      }
                     >
                       {header.isPlaceholder ? null : (
                         <button
                           type="button"
                           onClick={header.column.getToggleSortingHandler()}
-                          className={`inline-flex items-center gap-1 ${
+                          className={`focus-ring inline-flex items-center gap-1 rounded-md ${
                             header.column.getCanSort() ? 'cursor-pointer hover:text-navy-900' : 'cursor-default'
                           }`}
                         >
@@ -109,9 +119,9 @@ export function DataTable({
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm">
               {table.getRowModel().rows.map((row) => (
-                <tr key={row.id} className="hover:bg-slate-50/70 transition-colors">
+                <tr key={row.id} className="hover:bg-blue-50/40 transition-colors duration-150">
                   {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className="px-4 py-3 text-ink-primary whitespace-nowrap">
+                    <td key={cell.id} className="px-4 py-3.5 text-ink-primary whitespace-nowrap">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>
                   ))}

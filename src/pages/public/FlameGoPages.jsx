@@ -25,9 +25,9 @@ import { useToast } from '../../components/ui/ToastProvider';
 import { InteractiveCylinder3D } from '../../components/common/InteractiveCylinder3D';
 
 const BOOKING_PROVIDERS = [
-  { id: 'Indane', name: 'Indane', sub: 'Indane', color: 'text-[#DC2626]' },
+  { id: 'Indane', name: 'Indane', sub: 'IndianOil', color: 'text-[#EA580C]' },
   { id: 'Bharatgas', name: 'Bharatgas', sub: 'BPCL', color: 'text-[#1D4ED8]' },
-  { id: 'HP GAS', name: 'HP GAS', sub: 'HPCL', color: 'text-[#1E3A8A]' },
+  { id: 'HP GAS', name: 'HP GAS', sub: 'HPCL', color: 'text-[#16865C]' },
 ];
 
 export function BookRefillPage() {
@@ -84,33 +84,33 @@ export function BookRefillPage() {
   if (bookedOrder) {
     return (
       <div className="max-w-xl mx-auto px-4 py-12">
-        <Card className="p-8 text-center space-y-4 rounded-2xl border-rose-100">
+        <Card className="p-8 text-center space-y-4 rounded-2xl border-orange-100">
           <div className="w-14 h-14 rounded-full bg-emerald-50 text-[#16865C] border border-emerald-200 flex items-center justify-center mx-auto">
             <CheckCircle2 className="w-7 h-7" />
           </div>
-          <h1 className="text-2xl font-extrabold text-[#111827] font-heading">
+          <h1 className="text-2xl font-extrabold text-[#172033] font-heading">
             Refill Payment &amp; Booking Confirmed
           </h1>
           <p className="text-sm text-slate-600">
             Your <strong>{bookedOrder.provider}</strong> ({bookedOrder.cylinderType}) refill has been assigned to{' '}
             <strong>{bookedOrder.assignedDealer}</strong>.
           </p>
-          <div className="bg-[#FDF8F7] border border-rose-200 rounded-xl p-4 max-w-xs mx-auto">
+          <div className="bg-[#FDF7F1] border border-orange-200 rounded-xl p-4 max-w-xs mx-auto">
             <p className="text-xs text-slate-500 uppercase tracking-wider">Order ID</p>
-            <p className="text-2xl font-bold font-mono text-[#DC2626] mt-1">#{bookedOrder.id}</p>
-            <p className="text-xs font-semibold text-[#111827] mt-1">Paid: {formatINR(bookedOrder.amount)}</p>
+            <p className="text-2xl font-bold font-mono text-[#EA580C] mt-1">#{bookedOrder.id}</p>
+            <p className="text-xs font-semibold text-[#172033] mt-1">Paid: {formatINR(bookedOrder.amount)}</p>
           </div>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Link
               to={`/track-order?id=${bookedOrder.id}`}
-              className="px-6 py-2.5 rounded-full bg-[#DC2626] text-white text-sm font-semibold"
+              className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] text-white text-sm font-semibold"
             >
               Track Live Order →
             </Link>
             <button
               type="button"
               onClick={() => navigate('/customer/dashboard')}
-              className="px-6 py-2.5 rounded-full border border-slate-200 bg-white text-sm font-semibold text-[#111827]"
+              className="px-6 py-2.5 rounded-full border border-slate-200 bg-white text-sm font-semibold text-[#172033]"
             >
               Open Dashboard
             </button>
@@ -121,15 +121,15 @@ export function BookRefillPage() {
   }
 
   return (
-    <div className="bg-gradient-to-b from-[#FDF8F7] to-white py-10 sm:py-12">
+    <div className="bg-gradient-to-b from-[#FDF7F1] to-white py-10 sm:py-12">
       <div className="max-w-5xl mx-auto px-4 sm:px-8 space-y-10">
         {/* Concept 1 Screen 2 Card */}
-        <div className="bg-white border border-rose-100 rounded-3xl shadow-elevated overflow-hidden">
+        <div className="bg-white border border-orange-100 rounded-3xl shadow-elevated overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
             {/* Form Column */}
             <div className="lg:col-span-7 p-6 sm:p-10 space-y-6">
               <div>
-                <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#111827]">
+                <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#172033]">
                   Book Your LPG Refill
                 </h1>
                 <p className="text-sm text-slate-500 mt-1">
@@ -149,11 +149,11 @@ export function BookRefillPage() {
                         onClick={() => setProvider(p.id)}
                         className={`p-3.5 rounded-xl border text-center transition-all flex flex-col items-center justify-center gap-1 ${
                           active
-                            ? 'border-[#DC2626] bg-rose-50/60 ring-2 ring-[#DC2626]/20'
+                            ? 'border-[#EA580C] bg-orange-50/70 ring-2 ring-[#EA580C]/20'
                             : 'border-slate-200 bg-white hover:border-slate-300'
                         }`}
                       >
-                        <Flame className={`w-5 h-5 ${active ? 'text-[#DC2626]' : 'text-slate-400'}`} />
+                        <Flame className={`w-5 h-5 ${active ? 'text-[#EA580C]' : 'text-slate-400'}`} />
                         <span className={`font-heading font-extrabold text-sm ${p.color}`}>{p.name}</span>
                         <span className="text-[10px] text-slate-400">{p.sub}</span>
                       </button>
@@ -164,11 +164,11 @@ export function BookRefillPage() {
                 {/* Consumer Number */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-bold text-[#111827]">Consumer Number</label>
+                    <label className="text-xs font-bold text-[#172033]">Consumer Number</label>
                     <button
                       type="button"
                       onClick={() => setConsumerNumber('17000482910451283')}
-                      className="text-[11px] font-semibold text-[#DC2626] hover:underline"
+                      className="text-[11px] font-semibold text-[#EA580C] hover:underline"
                     >
                       Fill Demo 17-Digit ID
                     </button>
@@ -178,18 +178,18 @@ export function BookRefillPage() {
                     value={consumerNumber}
                     onChange={(e) => setConsumerNumber(e.target.value)}
                     placeholder="Enter 17 digit number"
-                    className="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#DC2626]/25 focus:border-[#DC2626] font-mono"
+                    className="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#EA580C]/25 focus:border-[#EA580C] font-mono"
                   />
                 </div>
 
                 {/* Cylinder Type + State */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs font-bold text-[#111827] block mb-1.5">Cylinder Type</label>
+                    <label className="text-xs font-bold text-[#172033] block mb-1.5">Cylinder Type</label>
                     <select
                       value={cylinderType}
                       onChange={(e) => setCylinderType(e.target.value)}
-                      className="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#DC2626]/25 focus:border-[#DC2626]"
+                      className="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#EA580C]/25 focus:border-[#EA580C]"
                     >
                       <option value="14.2 kg (Domestic)">14.2 kg (Domestic)</option>
                       <option value="19 kg (Commercial)">19 kg (Commercial)</option>
@@ -197,7 +197,7 @@ export function BookRefillPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-[#111827] block mb-1.5">State Pricing Zone</label>
+                    <label className="text-xs font-bold text-[#172033] block mb-1.5">State Pricing Zone</label>
                     <select
                       value={selectedState}
                       onChange={(e) => setSelectedState(e.target.value)}
@@ -211,7 +211,7 @@ export function BookRefillPage() {
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-[#111827] block mb-1.5">Delivery Address</label>
+                  <label className="text-xs font-bold text-[#172033] block mb-1.5">Delivery Address</label>
                   <input
                     required
                     value={address}
@@ -222,7 +222,7 @@ export function BookRefillPage() {
 
                 <button
                   type="submit"
-                  className="w-full py-3.5 rounded-full bg-[#DC2626] hover:bg-[#B91C1C] text-white font-semibold text-sm shadow-md transition-colors inline-flex items-center justify-center gap-2"
+                  className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white font-semibold text-sm shadow-md transition-all inline-flex items-center justify-center gap-2"
                 >
                   <span>Proceed to Pay ({formatINR(unitPrice)})</span>
                   <ArrowRight className="w-4 h-4" />
@@ -231,23 +231,23 @@ export function BookRefillPage() {
             </div>
 
             {/* Right Interactive 3D / Studio Cylinder Showcase */}
-            <div className="lg:col-span-5 h-full bg-gradient-to-b from-[#16181F] to-[#241619] text-white flex flex-col items-center justify-between p-6">
+            <div className="lg:col-span-5 h-full bg-gradient-to-b from-[#101D30] to-[#1F1A1C] text-white flex flex-col items-center justify-between p-6">
               <div className="w-full flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-rose-200">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-orange-200">
                   {selected3DVariant} Preview
                 </span>
                 <div className="inline-flex rounded-full bg-white/10 p-0.5 text-[11px] font-semibold">
                   <button
                     type="button"
                     onClick={() => setViewMode('3d')}
-                    className={`px-3 py-1 rounded-full transition-colors ${viewMode === '3d' ? 'bg-[#DC2626] text-white' : 'text-slate-300'}`}
+                    className={`px-3 py-1 rounded-full transition-colors ${viewMode === '3d' ? 'bg-[#EA580C] text-white' : 'text-slate-300'}`}
                   >
                     3D Model
                   </button>
                   <button
                     type="button"
                     onClick={() => setViewMode('studio')}
-                    className={`px-3 py-1 rounded-full transition-colors ${viewMode === 'studio' ? 'bg-[#DC2626] text-white' : 'text-slate-300'}`}
+                    className={`px-3 py-1 rounded-full transition-colors ${viewMode === 'studio' ? 'bg-[#EA580C] text-white' : 'text-slate-300'}`}
                   >
                     Photo
                   </button>
@@ -275,21 +275,21 @@ export function BookRefillPage() {
 
         {/* Bottom "Why Choose FlameGo?" Strip matching Screen 2 */}
         <div className="text-center space-y-6">
-          <h2 className="font-heading font-bold text-lg text-[#111827]">
+          <h2 className="font-heading font-bold text-lg text-[#172033]">
             Why Choose FlameGo?
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 max-w-3xl mx-auto">
             <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col items-center gap-2 shadow-card">
-              <CalendarCheck2 className="w-6 h-6 text-[#DC2626]" />
-              <span className="text-xs font-bold text-[#111827]">Instant Booking</span>
+              <CalendarCheck2 className="w-6 h-6 text-[#EA580C]" />
+              <span className="text-xs font-bold text-[#172033]">Instant Booking</span>
             </div>
             <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col items-center gap-2 shadow-card">
-              <Radar className="w-6 h-6 text-[#DC2626]" />
-              <span className="text-xs font-bold text-[#111827]">Real-Time Tracking</span>
+              <Radar className="w-6 h-6 text-[#EA580C]" />
+              <span className="text-xs font-bold text-[#172033]">Real-Time Tracking</span>
             </div>
             <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col items-center gap-2 shadow-card">
-              <ShieldCheck className="w-6 h-6 text-[#DC2626]" />
-              <span className="text-xs font-bold text-[#111827]">Trusted &amp; Safe</span>
+              <ShieldCheck className="w-6 h-6 text-[#EA580C]" />
+              <span className="text-xs font-bold text-[#172033]">Trusted &amp; Safe</span>
             </div>
           </div>
         </div>
@@ -313,14 +313,13 @@ export function TrackOrderPage() {
   const regMatch = registrations.find((r) => r.referenceId.toLowerCase() === cleanId);
 
   return (
-    <div className="bg-gradient-to-b from-[#FDF8F7] to-white py-10 sm:py-12">
+    <div className="bg-gradient-to-b from-[#FDF7F1] to-white py-10 sm:py-12">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-6">
         <div className="text-center space-y-1.5">
-          <h1 className="font-heading font-extrabold text-3xl text-[#111827]">Track Your Order</h1>
+          <h1 className="font-heading font-extrabold text-3xl text-[#172033]">Track Your Order</h1>
           <p className="text-sm text-slate-500">Get real-time updates on your refill</p>
         </div>
 
-        {/* Search Input */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -339,8 +338,8 @@ export function TrackOrderPage() {
           </div>
           <Button
             type="submit"
-            variant="primary"
-            className="rounded-full bg-[#DC2626] border-[#DC2626] hover:bg-[#B91C1C] px-5"
+            variant="accent"
+            className="rounded-full px-5"
           >
             Track
           </Button>
@@ -355,7 +354,7 @@ export function TrackOrderPage() {
                 setQuery(id);
                 setActiveId(id);
               }}
-              className="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 hover:border-[#DC2626] font-mono text-slate-700"
+              className="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 hover:border-[#EA580C] font-mono text-slate-700"
             >
               #{id}
             </button>
@@ -363,8 +362,7 @@ export function TrackOrderPage() {
         </div>
 
         {refillMatch && (
-          <div className="bg-white border border-rose-100 rounded-3xl shadow-elevated p-6 sm:p-8 space-y-8">
-            {/* 4-Stage Crimson Progress Stepper */}
+          <div className="bg-white border border-orange-100 rounded-3xl shadow-elevated p-6 sm:p-8 space-y-8">
             <div className="relative flex items-center justify-between max-w-xl mx-auto">
               <div className="absolute left-6 right-6 top-3.5 h-0.5 bg-slate-200 -z-0" />
               {refillMatch.timeline.map((step, idx) => (
@@ -372,42 +370,41 @@ export function TrackOrderPage() {
                   <div
                     className={`w-7 h-7 rounded-full flex items-center justify-center border-2 text-xs font-bold ${
                       step.done
-                        ? 'bg-[#DC2626] border-[#DC2626] text-white'
+                        ? 'bg-[#EA580C] border-[#EA580C] text-white'
                         : 'bg-white border-slate-300 text-slate-400'
                     }`}
                   >
                     {step.done && !step.current ? <Check className="w-3.5 h-3.5" /> : <span className="w-2 h-2 rounded-full bg-current" />}
                   </div>
-                  <span className={`text-[11px] sm:text-xs font-semibold ${step.done ? 'text-[#111827]' : 'text-slate-400'}`}>
+                  <span className={`text-[11px] sm:text-xs font-semibold ${step.done ? 'text-[#172033]' : 'text-slate-400'}`}>
                     {step.label}
                   </span>
                 </div>
               ))}
             </div>
 
-            {/* Scooter Highlight Card matching Concept 1 Screen 3 */}
-            <div className="bg-[#FDF8F7] border border-rose-100 rounded-2xl p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
+            <div className="bg-[#FDF7F1] border border-orange-100 rounded-2xl p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
               <div className="sm:col-span-5 flex justify-center">
                 <img
                   src="/images/flamego-scooter.jpg"
-                  alt="Delivery partner on red scooter with LPG cylinder"
-                  className="w-52 h-40 object-contain rounded-xl bg-white p-2 border border-rose-100"
+                  alt="Delivery partner on scooter with LPG cylinder"
+                  className="w-52 h-40 object-contain rounded-xl bg-white p-2 border border-orange-100"
                 />
               </div>
               <div className="sm:col-span-7 space-y-3">
-                <h2 className="font-heading font-extrabold text-xl sm:text-2xl text-[#111827]">
+                <h2 className="font-heading font-extrabold text-xl sm:text-2xl text-[#172033]">
                   {refillMatch.status === 'Delivered'
                     ? 'Your cylinder has been Delivered!'
                     : 'Your cylinder is Out for Delivery!'}
                 </h2>
                 <div className="text-xs sm:text-sm text-slate-600">
                   <p className="text-slate-500">Expected Delivery</p>
-                  <p className="font-bold text-[#111827]">{refillMatch.expectedWindow}</p>
+                  <p className="font-bold text-[#172033]">{refillMatch.expectedWindow}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowLiveMap(!showLiveMap)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors"
                 >
                   <span>{showLiveMap ? 'Hide Live Dispatch' : 'Track Live Location'}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -416,9 +413,9 @@ export function TrackOrderPage() {
             </div>
 
             {showLiveMap && (
-              <div className="p-4 rounded-xl bg-rose-50/60 border border-rose-200 text-xs flex flex-wrap items-center justify-between gap-3">
+              <div className="p-4 rounded-xl bg-orange-50/70 border border-orange-200 text-xs flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <MapPin className="w-4 h-4 text-[#DC2626]" />
+                  <MapPin className="w-4 h-4 text-[#EA580C]" />
                   <span>
                     Dispatched by <strong>{refillMatch.assignedDealer}</strong> • Delivery Address: {refillMatch.address}
                   </span>
@@ -427,21 +424,20 @@ export function TrackOrderPage() {
               </div>
             )}
 
-            {/* Order Details Footer Row matching Screen 3 */}
             <div className="pt-4 border-t border-slate-100">
-              <p className="font-heading font-bold text-sm text-[#111827] mb-3">Order Details</p>
+              <p className="font-heading font-bold text-sm text-[#172033] mb-3">Order Details</p>
               <div className="grid grid-cols-3 gap-4 text-xs">
                 <div>
                   <span className="text-slate-400 block">Order ID</span>
-                  <span className="font-bold font-mono text-[#111827] mt-0.5 block">#{refillMatch.id}</span>
+                  <span className="font-bold font-mono text-[#172033] mt-0.5 block">#{refillMatch.id}</span>
                 </div>
                 <div>
                   <span className="text-slate-400 block">Booking Time</span>
-                  <span className="font-semibold text-[#111827] mt-0.5 block">{refillMatch.bookingTime}</span>
+                  <span className="font-semibold text-[#172033] mt-0.5 block">{refillMatch.bookingTime}</span>
                 </div>
                 <div>
                   <span className="text-slate-400 block">Provider</span>
-                  <span className="font-semibold text-[#111827] mt-0.5 block">{refillMatch.provider}</span>
+                  <span className="font-semibold text-[#172033] mt-0.5 block">{refillMatch.provider}</span>
                 </div>
               </div>
             </div>
@@ -498,10 +494,10 @@ export function ServicesOverviewPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-8 py-12 space-y-12">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-6 space-y-4">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#DC2626]">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#EA580C]">
             Our Services &amp; Enterprise Network
           </span>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#111827] font-heading">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#172033] font-heading">
             Household Refills to Multi-State Industrial LPG Distribution
           </h1>
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
@@ -510,19 +506,19 @@ export function ServicesOverviewPage() {
           <div className="flex flex-wrap gap-3 pt-1">
             <Link
               to="/lpg-pricing"
-              className="px-5 py-2.5 rounded-full bg-[#DC2626] text-white text-sm font-semibold inline-flex items-center gap-1.5"
+              className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] text-white text-sm font-semibold inline-flex items-center gap-1.5"
             >
               State-Wise LPG Pricing <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               to="/become-distributor"
-              className="px-5 py-2.5 rounded-full border border-slate-300 bg-white text-[#111827] text-sm font-semibold"
+              className="px-5 py-2.5 rounded-full border border-slate-300 bg-white text-[#172033] text-sm font-semibold"
             >
               Become a Distributor
             </Link>
             <Link
               to="/login"
-              className="px-5 py-2.5 rounded-full bg-[#111318] text-white text-sm font-semibold"
+              className="px-5 py-2.5 rounded-full bg-[#101D30] text-white text-sm font-semibold"
             >
               Open 6-Role Portal
             </Link>
@@ -538,23 +534,23 @@ export function ServicesOverviewPage() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <Card className="p-5">
-          <Factory className="w-6 h-6 text-[#DC2626] mb-3" />
-          <h3 className="font-heading font-bold text-[#111827]">Domestic &amp; Commercial Refills</h3>
+          <Factory className="w-6 h-6 text-[#EA580C] mb-3" />
+          <h3 className="font-heading font-bold text-[#172033]">Domestic &amp; Commercial Refills</h3>
           <p className="text-xs text-slate-600 mt-1.5">5 kg, 14.2 kg, 19 kg, and 47.5 kg BIS-certified cylinders.</p>
         </Card>
         <Card className="p-5">
-          <Warehouse className="w-6 h-6 text-[#DC2626] mb-3" />
-          <h3 className="font-heading font-bold text-[#111827]">{cnfAgents.length} Regional C&amp;F Hubs</h3>
+          <Warehouse className="w-6 h-6 text-[#EA580C] mb-3" />
+          <h3 className="font-heading font-bold text-[#172033]">{cnfAgents.length} Regional C&amp;F Hubs</h3>
           <p className="text-xs text-slate-600 mt-1.5">Automated depot allocation, fleet tracking &amp; delivery challans.</p>
         </Card>
         <Card className="p-5">
-          <Cylinder className="w-6 h-6 text-[#DC2626] mb-3" />
-          <h3 className="font-heading font-bold text-[#111827]">Empty Cylinder Bulk Tiers</h3>
+          <Cylinder className="w-6 h-6 text-[#EA580C] mb-3" />
+          <h3 className="font-heading font-bold text-[#172033]">Empty Cylinder Bulk Tiers</h3>
           <p className="text-xs text-slate-600 mt-1.5">Volume slabs from 1–49 up to 500+ custom enterprise quotes.</p>
         </Card>
         <Card className="p-5">
-          <Building2 className="w-6 h-6 text-[#DC2626] mb-3" />
-          <h3 className="font-heading font-bold text-[#111827]">{distributors.length} Active Distributors</h3>
+          <Building2 className="w-6 h-6 text-[#EA580C] mb-3" />
+          <h3 className="font-heading font-bold text-[#172033]">{distributors.length} Active Distributors</h3>
           <p className="text-xs text-slate-600 mt-1.5">Locked PO pricing, Accounts reconciliation &amp; instant GST PDFs.</p>
         </Card>
       </div>

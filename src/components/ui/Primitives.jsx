@@ -1,10 +1,10 @@
-import React from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { AlertCircle, CheckCircle2, Info, Loader2, X } from 'lucide-react';
 import { getStatusBadgeStyle } from '../../utils/formatters';
 
 export function Card({ children, className = '' }) {
   return (
-    <div className={`bg-white border border-surface-border rounded-lg shadow-card ${className}`}>
+    <div className={`bg-white border border-surface-border rounded-2xl shadow-card ${className}`}>
       {children}
     </div>
   );
@@ -15,7 +15,7 @@ export function PageHeader({ title, subtitle, actions, badge }) {
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
       <div>
         <div className="flex items-center gap-2.5 flex-wrap">
-          <h1 className="text-xl sm:text-2xl font-bold text-navy-900 font-heading">{title}</h1>
+          <h1 className="text-2xl sm:text-[1.75rem] font-bold text-navy-900 font-heading leading-tight">{title}</h1>
           {badge}
         </div>
         {subtitle && <p className="text-sm text-ink-secondary mt-1">{subtitle}</p>}
@@ -35,7 +35,7 @@ export function MetricCard({ title, value, subtitle, icon: Icon, trend, trendPos
         </div>
         {Icon && (
           <div
-            className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
+            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
               accent
                 ? 'bg-orange-50 text-industrial-orange border border-orange-100'
                 : 'bg-slate-50 text-navy-900 border border-slate-200'
@@ -70,7 +70,7 @@ export function MetricCard({ title, value, subtitle, icon: Icon, trend, trendPos
 export function StatusBadge({ status, className = '' }) {
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded text-xs font-semibold border whitespace-nowrap ${getStatusBadgeStyle(
+      className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border whitespace-nowrap ${getStatusBadgeStyle(
         status
       )} ${className}`}
     >
@@ -90,25 +90,25 @@ export function Button({
   ...props
 }) {
   const variants = {
-    primary: 'bg-navy-900 text-white hover:bg-navy-800 border border-navy-900',
-    accent: 'bg-industrial-orange text-white hover:bg-industrial-orange-hover border border-industrial-orange',
-    secondary: 'bg-white text-ink-primary hover:bg-slate-50 border border-surface-border',
-    danger: 'bg-status-danger text-white hover:bg-red-700 border border-status-danger',
-    success: 'bg-status-success text-white hover:bg-emerald-700 border border-status-success',
-    ghost: 'bg-transparent text-ink-secondary hover:bg-slate-100 border border-transparent',
+    primary: 'bg-blue-600 text-white hover:bg-blue-700 border border-blue-600 shadow-sm',
+    accent: 'bg-industrial-orange text-white hover:bg-industrial-orange-hover border border-industrial-orange shadow-sm',
+    secondary: 'bg-white text-ink-primary hover:bg-slate-50 border border-surface-border shadow-sm',
+    danger: 'bg-status-danger text-white hover:bg-red-700 border border-status-danger shadow-sm',
+    success: 'bg-status-success text-white hover:bg-emerald-700 border border-status-success shadow-sm',
+    ghost: 'bg-transparent text-ink-secondary hover:bg-blue-50 hover:text-blue-700 border border-transparent',
   };
 
   const sizes = {
-    sm: 'px-3 py-1.5 text-xs',
-    md: 'px-4 py-2 text-sm',
-    lg: 'px-5 py-2.5 text-sm',
+    sm: 'min-h-10 px-3 py-2 text-xs',
+    md: 'min-h-11 px-4 py-2.5 text-sm',
+    lg: 'min-h-12 px-5 py-3 text-sm',
   };
 
   return (
     <button
       type={type}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center gap-2 font-semibold rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-industrial-orange/40 disabled:opacity-55 disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`focus-ring inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all duration-200 disabled:opacity-55 disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${className}`}
       {...props}
     >
       {loading && <Loader2 className="w-4 h-4 animate-spin" />}
@@ -118,6 +118,49 @@ export function Button({
 }
 
 export function Modal({ open, onClose, title, subtitle, children, size = 'lg', footer }) {
+  const titleId = useId();
+  const dialogRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const previouslyFocused = document.activeElement;
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleEscape);
+    const frame = window.requestAnimationFrame(() => {
+      const focusable = dialogRef.current?.querySelector(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      (focusable || dialogRef.current)?.focus();
+    });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('keydown', handleEscape);
+      previouslyFocused?.focus?.();
+    };
+  }, [open, onClose]);
+
+  const handleKeyDown = (event) => {
+    if (event.key !== 'Tab' || !dialogRef.current) return;
+    const focusable = [...dialogRef.current.querySelectorAll(
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )];
+    if (!focusable.length) {
+      event.preventDefault();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
   if (!open) return null;
   const maxWidths = {
     sm: 'max-w-md',
@@ -128,28 +171,32 @@ export function Modal({ open, onClose, title, subtitle, children, size = 'lg', f
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/60 p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/55 p-4 overflow-y-auto backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
+      aria-labelledby={title ? titleId : undefined}
+      tabIndex={-1}
+      ref={dialogRef}
+      onKeyDown={handleKeyDown}
     >
-      <div className={`bg-white border border-surface-border rounded-lg shadow-elevated w-full ${maxWidths[size]} my-auto`}>
+      <div className={`bg-white border border-surface-border rounded-2xl shadow-elevated w-full ${maxWidths[size]} my-auto`}>
         <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-surface-border">
           <div>
-            <h2 className="text-lg font-bold text-navy-900 font-heading">{title}</h2>
+            <h2 id={titleId} className="text-xl font-bold text-navy-900 font-heading">{title}</h2>
             {subtitle && <p className="text-xs text-ink-secondary mt-0.5">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="text-slate-400 hover:text-navy-900 p-1 rounded"
+            className="focus-ring min-w-11 min-h-11 inline-flex items-center justify-center text-slate-400 hover:text-navy-900 hover:bg-slate-50 rounded-xl"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
         <div className="p-5 max-h-[75vh] overflow-y-auto">{children}</div>
         {footer && (
-          <div className="px-5 py-3.5 bg-slate-50 border-t border-surface-border flex items-center justify-end gap-2.5 rounded-b-lg">
+          <div className="px-5 py-3.5 bg-slate-50/80 border-t border-surface-border flex items-center justify-end gap-2.5 rounded-b-2xl">
             {footer}
           </div>
         )}
@@ -197,8 +244,8 @@ export function ConfirmDialog({
 
 export function EmptyState({ icon: Icon = AlertCircle, title, description, action }) {
   return (
-    <div className="flex flex-col items-center justify-center text-center py-12 px-4 border border-dashed border-slate-200 rounded-lg bg-slate-50/50">
-      <div className="w-11 h-11 rounded-full bg-white border border-slate-200 flex items-center justify-center text-ink-secondary mb-3">
+    <div className="flex flex-col items-center justify-center text-center py-12 px-4 border border-dashed border-slate-300 rounded-2xl bg-slate-50/70">
+      <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-blue-600 mb-3 shadow-sm">
         <Icon className="w-5 h-5" />
       </div>
       <h3 className="text-sm font-semibold text-navy-900">{title}</h3>
@@ -219,7 +266,7 @@ export function LoadingState({ label = 'Loading operational data...' }) {
 
 export function DisclaimerBanner({ text }) {
   return (
-    <div className="flex items-start gap-2.5 rounded-md border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-900 mb-5">
+    <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-3 text-xs text-amber-900 mb-5">
       <Info className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
       <p className="leading-relaxed">{text}</p>
     </div>
@@ -234,7 +281,7 @@ export function FeedbackAlert({ type = 'success', title, message }) {
   const Icon = type === 'error' ? AlertCircle : CheckCircle2;
 
   return (
-    <div className={`flex items-start gap-2.5 rounded-md border px-3.5 py-3 text-sm ${styles}`}>
+    <div className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm ${styles}`}>
       <Icon className="w-4 h-4 shrink-0 mt-0.5" />
       <div>
         <p className="font-semibold text-xs sm:text-sm">{title}</p>

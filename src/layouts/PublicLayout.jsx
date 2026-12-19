@@ -20,30 +20,32 @@ export function PublicLayout() {
   const portalPath = currentUser ? ROLE_META[currentUser.role]?.homePath : '/login';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F7FB] text-[#172033]">
-      {/* Sleek Obsidian-Glass Top Navigation */}
-      <header className="sticky top-0 z-40 bg-[#080F1D]/92 backdrop-blur-xl border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-[72px] flex items-center justify-between gap-4">
-          <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#FB923C] to-[#EA580C] flex items-center justify-center text-white shadow-lg shadow-orange-500/25 group-hover:scale-105 transition-transform">
+    <div className="min-h-screen flex flex-col bg-[#FDF7F1] text-[#172033]">
+      {/* Concept 1: FlameGo Seamless Warm Cream Header */}
+      <header className="sticky top-0 z-40 bg-[#FDF7F1]/95 backdrop-blur-md border-b border-orange-100/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-4">
+          {/* FlameGo Logo */}
+          <Link to="/" className="flex items-center gap-2.5 shrink-0">
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#FB923C] to-[#EA580C] flex items-center justify-center text-white shadow-sm">
               <Flame className="w-5 h-5 fill-current" />
             </div>
-            <span className="font-heading font-extrabold text-xl tracking-tight text-white">
-              Flame<span className="text-[#FB923C]">Go</span>
+            <span className="font-heading font-extrabold text-xl sm:text-2xl tracking-tight text-[#172033]">
+              Flame<span className="text-[#EA580C]">Go</span>
             </span>
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-1 bg-white/5 border border-white/10 rounded-full p-1">
+          {/* Center Navigation Links matching Concept 1 */}
+          <nav className="hidden lg:flex items-center gap-7">
             {NAV_LINKS.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.to === '/'}
                 className={({ isActive }) =>
-                  `px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${
+                  `relative py-1.5 text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-[#F97316] text-white font-semibold shadow-sm'
-                      : 'text-slate-300 hover:text-white hover:bg-white/5'
+                      ? 'text-[#EA580C] font-semibold after:absolute after:left-0 after:right-0 after:-bottom-1 after:h-0.5 after:bg-[#EA580C] after:rounded-full'
+                      : 'text-slate-700 hover:text-[#EA580C]'
                   }`
                 }
               >
@@ -52,12 +54,13 @@ export function PublicLayout() {
             ))}
           </nav>
 
-          <div className="hidden lg:flex items-center gap-2.5">
+          {/* Right User Circle + Outlined Login/Sign Up Pill matching Concept 1 */}
+          <div className="hidden lg:flex items-center gap-3">
             <Link
               to="/customer/dashboard"
               aria-label="Customer Dashboard"
               title="Open Customer Dashboard"
-              className="w-9 h-9 rounded-full border border-white/15 bg-white/5 flex items-center justify-center text-slate-200 hover:border-[#FB923C] hover:text-[#FB923C] transition-colors"
+              className="w-9 h-9 rounded-full border border-slate-300 bg-white flex items-center justify-center text-slate-700 hover:border-[#EA580C] hover:text-[#EA580C] transition-colors shadow-sm"
             >
               <User className="w-4 h-4" />
             </Link>
@@ -66,7 +69,7 @@ export function PublicLayout() {
               <button
                 type="button"
                 onClick={() => navigate(portalPath)}
-                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-xs sm:text-sm font-semibold shadow-lg shadow-orange-500/20 transition-all"
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full border border-[#FDBA74] bg-white text-[#EA580C] hover:bg-orange-50 text-sm font-semibold transition-colors shadow-sm"
               >
                 <span>{ROLE_META[currentUser.role]?.shortLabel} Portal</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -74,7 +77,7 @@ export function PublicLayout() {
             ) : (
               <Link
                 to="/login"
-                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-xs sm:text-sm font-semibold shadow-lg shadow-orange-500/20 transition-all"
+                className="px-5 py-2 rounded-full border border-[#FDBA74] bg-white text-[#EA580C] hover:bg-orange-50 text-sm font-semibold transition-colors shadow-sm"
               >
                 Login / Sign Up
               </Link>
@@ -85,14 +88,14 @@ export function PublicLayout() {
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle navigation menu"
-            className="lg:hidden p-2 rounded-lg text-slate-200 hover:bg-white/10"
+            className="lg:hidden p-2 rounded-lg text-slate-700 hover:bg-orange-100/60"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
 
         {mobileOpen && (
-          <div className="lg:hidden border-t border-white/10 bg-[#0B1320] px-4 py-4 space-y-1">
+          <div className="lg:hidden border-t border-orange-100 bg-white px-4 py-4 space-y-1">
             {NAV_LINKS.map((item) => (
               <NavLink
                 key={item.to}
@@ -100,26 +103,26 @@ export function PublicLayout() {
                 end={item.to === '/'}
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
-                  `block px-3.5 py-2.5 rounded-xl text-sm font-medium ${
-                    isActive ? 'bg-[#F97316] text-white font-semibold' : 'text-slate-300 hover:bg-white/5'
+                  `block px-3.5 py-2.5 rounded-lg text-sm font-medium ${
+                    isActive ? 'bg-orange-50 text-[#EA580C] font-semibold' : 'text-slate-700 hover:bg-slate-50'
                   }`
                 }
               >
                 {item.label}
               </NavLink>
             ))}
-            <div className="pt-3 mt-3 border-t border-white/10 flex flex-col gap-2">
+            <div className="pt-3 mt-3 border-t border-slate-100 flex flex-col gap-2">
               <Link
                 to="/customer/dashboard"
                 onClick={() => setMobileOpen(false)}
-                className="w-full text-center px-4 py-2.5 rounded-full bg-white/10 text-white text-sm font-semibold"
+                className="w-full text-center px-4 py-2.5 rounded-full bg-orange-50 text-[#EA580C] text-sm font-semibold"
               >
                 My Dashboard
               </Link>
               <Link
                 to="/login"
                 onClick={() => setMobileOpen(false)}
-                className="w-full text-center px-4 py-2.5 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] text-white text-sm font-semibold"
+                className="w-full text-center px-4 py-2.5 rounded-full border border-[#FDBA74] text-[#EA580C] text-sm font-semibold"
               >
                 Login / Sign Up
               </Link>
@@ -132,11 +135,12 @@ export function PublicLayout() {
         <Outlet />
       </main>
 
-      <footer className="bg-[#080F1D] text-slate-300 border-t border-white/10">
+      {/* Clean Warm Enterprise Footer */}
+      <footer className="bg-[#101D30] text-slate-300 border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#FB923C] to-[#EA580C] flex items-center justify-center text-white">
+              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#FB923C] to-[#EA580C] flex items-center justify-center text-white">
                 <Flame className="w-4 h-4 fill-current" />
               </div>
               <span className="font-heading font-extrabold text-white text-base">
@@ -144,7 +148,7 @@ export function PublicLayout() {
               </span>
             </div>
             <p className="text-xs leading-relaxed text-slate-400">
-              Next-generation 3D LPG refill booking, real-time fleet tracking, and multi-role C&amp;F distribution ERP.
+              India&apos;s trusted LPG refill booking, 3D product showcase, and multi-role C&amp;F distribution ERP platform.
             </p>
           </div>
 

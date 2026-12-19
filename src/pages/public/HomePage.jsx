@@ -126,21 +126,21 @@ export function HomePage() {
         onMouseLeave={() => setHeroParallax({ x: 0, y: 0 })}
         className="relative overflow-hidden bg-[#FDF7F1]"
       >
-        {/* New Premium Uncropped Walnut Counter & Glossy Red LPG Cylinder Photo */}
+        {/* User's Uploaded Sunlit Marble Counter & Glossy Red LPG Cylinder Photo */}
         <div
           aria-hidden="true"
           style={{
-            transform: `translate3d(${(-heroParallax.x).toFixed(1)}px, ${(-heroParallax.y).toFixed(1)}px, 0) scale(1.015)`,
+            transform: `translate3d(${(-heroParallax.x).toFixed(1)}px, ${(-heroParallax.y).toFixed(1)}px, 0) scale(1.01)`,
             transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
           }}
           className="absolute inset-0 pointer-events-none"
         >
           <img
-            src="/images/flamego-hero-premium.jpg"
-            alt="Full-height glossy red domestic LPG cylinder with white flame emblem on walnut kitchen counter"
-            className="w-full h-full object-cover object-center lg:object-[72%_bottom]"
+            src="/images/flamego-hero-marble.jpg"
+            alt="Glossy red domestic LPG cylinder with brass valve on sunlit marble kitchen counter"
+            className="w-full h-full object-cover object-center lg:object-right"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#FDF7F1] via-[#FDF7F1]/75 via-42% to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#FAF5EE] via-[#FAF5EE]/80 via-40% to-transparent" />
         </div>
 
         {/* Concept 1 Bottom Curved Warm Orange Ribbon Waves */}
@@ -163,44 +163,44 @@ export function HomePage() {
         </svg>
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-8 pt-12 sm:pt-16 pb-10 sm:pb-14">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center min-h-[500px] sm:min-h-[570px] lg:min-h-[620px]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-center min-h-[500px] sm:min-h-[580px] lg:min-h-[640px]">
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45 }}
-              className="lg:col-span-7 space-y-6 max-w-2xl"
+              className="lg:col-span-7 space-y-7 max-w-3xl"
             >
               {/* Pill Badge matching Concept 1 */}
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/95 border border-slate-200/80 shadow-sm text-xs sm:text-sm font-semibold text-[#172033]">
-                <ShieldCheck className="w-4 h-4 text-[#16865C]" />
+              <div className="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-white/95 border border-slate-200/80 shadow-sm text-sm sm:text-base font-semibold text-[#172033]">
+                <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-[#16865C]" />
                 <span>India&apos;s Trusted LPG Service</span>
               </div>
 
-              {/* Headline matching Concept 1 — larger & bolder */}
-              <h1 className="font-heading font-extrabold text-4xl sm:text-5xl lg:text-[62px] leading-[1.06] tracking-tight text-[#172033]">
+              {/* Fluid Viewport-Scaled Headline */}
+              <h1 className="font-heading font-extrabold text-[clamp(2.5rem,5.2vw,4.65rem)] leading-[1.05] tracking-tight text-[#172033]">
                 Refill your kitchen.
                 <br />
                 <span className="text-[#EA580C]">Reclaim</span> your time.
               </h1>
 
-              {/* Subtitle matching Concept 1 */}
-              <p className="text-base sm:text-xl text-slate-600 leading-relaxed max-w-lg">
+              {/* Fluid Viewport-Scaled Subtitle */}
+              <p className="text-[clamp(1.05rem,1.45vw,1.38rem)] text-slate-700 leading-relaxed max-w-xl">
                 Book your LPG cylinder refill in just a few clicks and get it delivered at your doorstep.
               </p>
 
-              {/* CTA Pill matching Concept 1 */}
+              {/* Scaled CTA Pill */}
               <div className="pt-2 flex flex-wrap items-center gap-4">
                 <Link
                   to="/book-refill"
-                  className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white font-semibold text-base shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all"
+                  className="inline-flex items-center gap-3 px-8 sm:px-9 py-4 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white font-semibold text-base sm:text-lg shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all"
                 >
                   <span>Book a Refill</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-5 h-5" />
                 </Link>
 
                 <Link
                   to="/lpg-pricing"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/95 border border-orange-200 text-xs sm:text-sm font-semibold text-[#172033] hover:border-[#EA580C] shadow-sm"
+                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white/95 border border-orange-200 text-sm sm:text-base font-semibold text-[#172033] hover:border-[#EA580C] shadow-sm"
                 >
                   <span>Today ({selectedState}):</span>
                   <strong className="text-[#EA580C] tabular-nums">{formatINR(activeRate.domestic)}</strong>

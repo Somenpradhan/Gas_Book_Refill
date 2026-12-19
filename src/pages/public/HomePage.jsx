@@ -171,7 +171,7 @@ export function HomePage() {
           <img
             src="/images/flamego-hero-marble.jpg"
             alt="Glossy red domestic LPG cylinder with brass valve on sunlit marble kitchen counter"
-            className="w-full h-full object-cover object-center lg:object-right"
+            className="w-full h-full object-cover object-center lg:object-[76%_bottom]"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#FAF5EE] via-[#FAF5EE]/80 via-40% to-transparent" />
         </div>
@@ -181,7 +181,7 @@ export function HomePage() {
           aria-hidden="true"
           viewBox="0 0 1440 160"
           preserveAspectRatio="none"
-          className="absolute bottom-0 inset-x-0 w-full h-24 sm:h-32 pointer-events-none"
+          className="absolute bottom-0 inset-x-0 w-full h-20 sm:h-24 pointer-events-none"
         >
           <path
             d="M0,160 L0,90 C220,145 430,130 690,95 C980,55 1230,85 1440,120 L1440,160 Z"
@@ -195,40 +195,40 @@ export function HomePage() {
           />
         </svg>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-8 pt-12 sm:pt-16 pb-10 sm:pb-14">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center min-h-[500px] sm:min-h-[580px] lg:min-h-[640px]">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-8 pt-6 sm:pt-8 lg:pt-10 pb-5 sm:pb-7 lg:min-h-[calc(100vh-80px)] lg:max-h-[700px] flex flex-col justify-between">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-start flex-1 pt-1 sm:pt-3 pb-4">
             <motion.div
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45 }}
-              className="lg:col-span-7 space-y-7 max-w-3xl"
+              className="lg:col-span-7 space-y-4 sm:space-y-5 max-w-3xl"
             >
               {/* Pill Badge matching Concept 1 */}
-              <div className="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-white/95 border border-slate-200/80 shadow-sm text-sm sm:text-base font-semibold text-[#172033]">
-                <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-[#16865C]" />
+              <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/95 border border-slate-200/80 shadow-sm text-xs sm:text-sm font-semibold text-[#172033]">
+                <ShieldCheck className="w-4 h-4 text-[#16865C]" />
                 <span>India&apos;s Trusted LPG Service</span>
               </div>
 
               {/* Fluid Viewport-Scaled Headline */}
-              <h1 className="font-heading font-extrabold text-[clamp(2.5rem,5.2vw,4.65rem)] leading-[1.05] tracking-tight text-[#172033]">
+              <h1 className="font-heading font-extrabold text-[clamp(2.4rem,4.8vw,4.35rem)] leading-[1.05] tracking-tight text-[#172033]">
                 Refill your kitchen.
                 <br />
                 <span className="text-[#EA580C]">Reclaim</span> your time.
               </h1>
 
               {/* Fluid Viewport-Scaled Subtitle */}
-              <p className="text-[clamp(1.05rem,1.45vw,1.38rem)] text-slate-700 leading-relaxed max-w-xl">
+              <p className="text-[clamp(1rem,1.35vw,1.25rem)] text-slate-700 leading-relaxed max-w-xl">
                 Book your LPG cylinder refill in just a few clicks and get it delivered at your doorstep.
               </p>
 
               {/* Scaled CTA Pill */}
-              <div className="pt-2 flex flex-wrap items-center gap-4">
+              <div className="pt-1 flex flex-wrap items-center gap-3.5">
                 <Link
                   to="/book-refill"
-                  className="inline-flex items-center gap-3 px-8 sm:px-9 py-4 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white font-semibold text-base sm:text-lg shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all"
+                  className="inline-flex items-center gap-2.5 px-7 sm:px-8 py-3.5 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white font-semibold text-sm sm:text-base shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all"
                 >
                   <span>Book a Refill</span>
-                  <ArrowRight className="w-5 h-5" />
+                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
                 </Link>
 
                 <Link
@@ -236,7 +236,7 @@ export function HomePage() {
                   onMouseEnter={() => setIsRateHovered(true)}
                   onMouseLeave={() => setIsRateHovered(false)}
                   title="Auto-cycling state-wise LPG rates — click to view all states"
-                  className="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-white/95 border border-orange-200 text-sm sm:text-base font-semibold text-[#172033] hover:border-[#EA580C] shadow-sm min-w-[230px] justify-center overflow-hidden"
+                  className="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-white/95 border border-orange-200 text-sm sm:text-base font-semibold text-[#172033] hover:border-[#EA580C] shadow-sm min-w-[225px] justify-center overflow-hidden"
                 >
                   <span className="w-2 h-2 rounded-full bg-[#16865C] animate-pulse shrink-0" />
                   <AnimatePresence mode="wait">
@@ -267,9 +267,9 @@ export function HomePage() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.12 }}
-            className="mt-8 sm:mt-10 max-w-4xl mx-auto"
+            className="mt-4 sm:mt-6 max-w-4xl mx-auto w-full"
           >
-            <div className="bg-white/95 backdrop-blur-md rounded-2xl lg:rounded-full shadow-elevated border border-orange-100/90 px-5 sm:px-8 py-4 flex flex-col lg:flex-row items-center justify-between gap-4 lg:gap-3">
+            <div className="bg-white/95 backdrop-blur-md rounded-2xl lg:rounded-full shadow-elevated border border-orange-100/90 px-5 sm:px-8 py-3 flex flex-col lg:flex-row items-center justify-between gap-4 lg:gap-3">
               <Link to="/book-refill" className="flex items-center gap-3 group">
                 <span className="w-6 h-6 rounded-full bg-[#EA580C] text-white text-xs font-bold flex items-center justify-center shrink-0 tabular-nums">
                   1

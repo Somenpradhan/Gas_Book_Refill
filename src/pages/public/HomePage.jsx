@@ -126,21 +126,21 @@ export function HomePage() {
         onMouseLeave={() => setHeroParallax({ x: 0, y: 0 })}
         className="relative overflow-hidden bg-[#FDF7F1]"
       >
-        {/* User's Sunlit Marble Kitchen + Glossy Red Cylinder Photo with 3D depth parallax */}
+        {/* New Premium Uncropped Walnut Counter & Glossy Red LPG Cylinder Photo */}
         <div
           aria-hidden="true"
           style={{
-            transform: `translate3d(${(-heroParallax.x).toFixed(1)}px, ${(-heroParallax.y).toFixed(1)}px, 0) scale(1.03)`,
+            transform: `translate3d(${(-heroParallax.x).toFixed(1)}px, ${(-heroParallax.y).toFixed(1)}px, 0) scale(1.015)`,
             transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
           }}
           className="absolute inset-0 pointer-events-none"
         >
           <img
-            src="/images/flamego-hero-kitchen.jpg"
-            alt="Glossy red domestic LPG cylinder on sunlit marble kitchen counter"
-            className="w-full h-full object-cover object-right"
+            src="/images/flamego-hero-premium.jpg"
+            alt="Full-height glossy red domestic LPG cylinder with white flame emblem on walnut kitchen counter"
+            className="w-full h-full object-cover object-center lg:object-[75%_35%]"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#FDF7F1] via-[#FDF7F1]/90 via-42% to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#FDF7F1] via-[#FDF7F1]/82 via-38% to-transparent" />
         </div>
 
         {/* Concept 1 Bottom Curved Warm Orange Ribbon Waves */}
@@ -163,7 +163,7 @@ export function HomePage() {
         </svg>
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-8 pt-10 sm:pt-14 pb-8 sm:pb-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center min-h-[390px] sm:min-h-[450px]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-center min-h-[410px] sm:min-h-[470px]">
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}

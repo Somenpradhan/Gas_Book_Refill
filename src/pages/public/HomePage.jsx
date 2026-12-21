@@ -160,7 +160,7 @@ export function HomePage() {
         className="relative overflow-hidden bg-[#F3ECE4]"
       >
         {/* Full-Page Seamless Hero Stage */}
-        <div className="relative min-h-[600px] sm:min-h-[540px] lg:min-h-[calc(100vh-140px)] lg:max-h-[620px] flex flex-col justify-between">
+        <div className="relative lg:min-h-[calc(100vh-140px)] lg:max-h-[620px] flex flex-col justify-between">
           {/* Seamless Full-Height Right-Anchored Background Photo (unified across mobile + desktop) */}
           <div
             aria-hidden="true"
@@ -183,13 +183,13 @@ export function HomePage() {
             <div className="hidden md:block absolute inset-y-0 left-0 w-full lg:w-[54%] bg-gradient-to-r from-[#F3ECE4] via-[#F3ECE4]/90 via-46% to-transparent" />
           </div>
 
-          <div className="relative max-w-7xl mx-auto w-full px-4 sm:px-8 pt-6 sm:pt-8 lg:pt-10 pb-8 sm:pb-12 flex-1 flex items-center">
+          <div className="relative max-w-7xl mx-auto w-full px-4 sm:px-8 pt-4 sm:pt-8 lg:pt-10 pb-5 sm:pb-12 flex-1 flex items-center">
             <div className="grid grid-cols-1 lg:grid-cols-12 items-start w-full">
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4 }}
-                className="lg:col-span-7 space-y-4 sm:space-y-5 max-w-2xl"
+                className="lg:col-span-7 space-y-3.5 sm:space-y-5 max-w-2xl"
               >
                 {/* Pill Badge matching Concept 1 */}
                 <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/95 border border-slate-200/80 shadow-sm text-xs sm:text-sm font-semibold text-[#172033]">
@@ -253,7 +253,7 @@ export function HomePage() {
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.45, delay: 0.1 }}
-                  className="pt-32 sm:pt-24 lg:pt-3"
+                  className="pt-2 sm:pt-3"
                 >
                   <div className="bg-white/95 backdrop-blur-md rounded-2xl sm:rounded-full shadow-elevated border border-orange-100/90 px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-2">
                     <Link to="/book-refill" className="flex items-center gap-2.5 group">

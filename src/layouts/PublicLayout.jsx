@@ -208,10 +208,10 @@ export function PublicLayout() {
         </div>
       </footer>
 
-      {/* Mobile Bottom Navigation Bar (< lg) */}
+      {/* Mobile Bottom Navigation Bar (< lg) matching FlameGo Warm Cream UI */}
       <nav
         aria-label="Mobile quick navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#101D30]/95 backdrop-blur-lg border-t border-white/10 px-2 py-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(16,29,48,0.22)]"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-orange-100 px-2 py-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(23,32,51,0.08)]"
       >
         <div className="grid grid-cols-4 gap-1 max-w-md mx-auto">
           {[
@@ -233,14 +233,14 @@ export function PublicLayout() {
                 className={({ isActive }) =>
                   `flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 px-2 text-[11px] font-semibold transition-all ${
                     isActive
-                      ? 'bg-[#1B2B44] text-white shadow-[inset_0_0_0_1px_rgba(251,146,60,0.35)]'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-orange-50 text-[#EA580C]'
+                      : 'text-slate-600 hover:text-[#EA580C]'
                   }`
                 }
               >
                 {({ isActive }) => (
                   <>
-                    <Icon className={`w-4 h-4 ${isActive ? 'text-[#FB923C]' : ''}`} />
+                    <Icon className={`w-4 h-4 ${isActive ? 'text-[#EA580C]' : 'text-slate-500'}`} />
                     <span className="truncate max-w-full">{item.label}</span>
                   </>
                 )}

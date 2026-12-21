@@ -160,15 +160,15 @@ export function HomePage() {
         className="relative overflow-hidden bg-[#F3ECE4]"
       >
         {/* Full-Page Seamless Hero Stage */}
-        <div className="relative lg:min-h-[calc(100vh-140px)] lg:max-h-[620px] flex flex-col justify-between">
-          {/* Desktop / Tablet Seamless Full-Height Right-Anchored Background Photo */}
+        <div className="relative min-h-[600px] sm:min-h-[540px] lg:min-h-[calc(100vh-140px)] lg:max-h-[620px] flex flex-col justify-between">
+          {/* Seamless Full-Height Right-Anchored Background Photo (unified across mobile + desktop) */}
           <div
             aria-hidden="true"
             style={{
               transform: `translate3d(${(-heroParallax.x * 0.4).toFixed(1)}px, ${(-heroParallax.y * 0.4).toFixed(1)}px, 0)`,
               transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
             }}
-            className="hidden md:block absolute inset-0 pointer-events-none overflow-hidden"
+            className="absolute inset-0 pointer-events-none overflow-hidden"
           >
             <img
               src="/images/flamego-hero-marble.jpg"
@@ -177,9 +177,10 @@ export function HomePage() {
                 WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 28%, black 100%)',
                 maskImage: 'linear-gradient(to right, transparent 0%, black 28%, black 100%)',
               }}
-              className="h-full w-full object-cover object-[75%_center] lg:w-auto lg:min-w-[78%] lg:ml-auto lg:object-cover lg:object-right"
+              className="h-full w-full object-cover object-[78%_bottom] md:object-[75%_center] lg:w-auto lg:min-w-[78%] lg:ml-auto lg:object-cover lg:object-right"
             />
-            <div className="absolute inset-y-0 left-0 w-full lg:w-[54%] bg-gradient-to-r from-[#F3ECE4] via-[#F3ECE4]/90 via-46% to-transparent" />
+            <div className="md:hidden absolute inset-0 bg-gradient-to-b from-[#F3ECE4]/95 via-[#F3ECE4]/75 via-45% to-transparent" />
+            <div className="hidden md:block absolute inset-y-0 left-0 w-full lg:w-[54%] bg-gradient-to-r from-[#F3ECE4] via-[#F3ECE4]/90 via-46% to-transparent" />
           </div>
 
           <div className="relative max-w-7xl mx-auto w-full px-4 sm:px-8 pt-6 sm:pt-8 lg:pt-10 pb-8 sm:pb-12 flex-1 flex items-center">
@@ -209,10 +210,10 @@ export function HomePage() {
                 </p>
 
                 {/* Scaled CTA Pill */}
-                <div className="pt-1 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 sm:gap-3.5">
+                <div className="pt-1 flex flex-wrap items-center gap-3 sm:gap-3.5">
                   <Link
                     to="/book-refill"
-                    className="w-full sm:w-auto justify-center inline-flex items-center gap-2.5 px-7 sm:px-8 py-3.5 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white font-semibold text-sm sm:text-base shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all"
+                    className="inline-flex items-center gap-2.5 px-6 sm:px-8 py-3.5 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white font-semibold text-sm sm:text-base shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all"
                   >
                     <span>Book a Refill</span>
                     <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -223,7 +224,7 @@ export function HomePage() {
                     onMouseEnter={() => setIsRateHovered(true)}
                     onMouseLeave={() => setIsRateHovered(false)}
                     title="Auto-cycling state-wise LPG rates — click to view all states"
-                    className="w-full sm:w-auto inline-flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-white/95 border border-orange-200 text-sm sm:text-base font-semibold text-[#172033] hover:border-[#EA580C] shadow-sm min-w-[225px] justify-center overflow-hidden"
+                    className="inline-flex items-center gap-2 px-4 sm:px-5 py-3.5 rounded-full bg-white/95 border border-orange-200 text-xs sm:text-base font-semibold text-[#172033] hover:border-[#EA580C] shadow-sm min-w-[200px] sm:min-w-[225px] justify-center overflow-hidden"
                   >
                     <span className="w-2 h-2 rounded-full bg-[#16865C] animate-pulse shrink-0" />
                     <AnimatePresence mode="wait" initial={false}>
@@ -247,23 +248,12 @@ export function HomePage() {
                   </Link>
                 </div>
 
-                {/* Mobile-only clean visual framing of the exact FlameGo Kitchen Cylinder photo */}
-                <div className="md:hidden pt-1">
-                  <div className="relative rounded-2xl overflow-hidden border border-orange-200/70 shadow-elevated bg-white">
-                    <img
-                      src="/images/flamego-hero-marble.jpg"
-                      alt="Glossy red domestic LPG cylinder with brass valve on sunlit marble kitchen counter"
-                      className="w-full h-56 object-cover object-[80%_center]"
-                    />
-                  </div>
-                </div>
-
                 {/* 3-Step Horizontal Process Pill Bar placed cleanly below the Hero CTAs */}
                 <motion.div
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.45, delay: 0.1 }}
-                  className="pt-3"
+                  className="pt-32 sm:pt-24 lg:pt-3"
                 >
                   <div className="bg-white/95 backdrop-blur-md rounded-2xl sm:rounded-full shadow-elevated border border-orange-100/90 px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-2">
                     <Link to="/book-refill" className="flex items-center gap-2.5 group">

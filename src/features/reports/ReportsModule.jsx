@@ -81,8 +81,9 @@ export function ReportsModule() {
   const pendingPayReport = useMemo(() => {
     return filteredPOs.filter(
       (p) =>
-        ['Approved', 'Awaiting Payment', 'Payment Under Verification'].includes(p.status) ||
-        p.paymentStatus !== 'Approved'
+        !['Cancelled', 'Rejected', 'Draft', 'Completed'].includes(p.status) &&
+        (['Approved', 'Awaiting Payment', 'Payment Under Verification'].includes(p.status) ||
+          p.paymentStatus !== 'Approved')
     );
   }, [filteredPOs]);
 
@@ -177,7 +178,7 @@ export function ReportsModule() {
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie data={categorySplitData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={85} label>
+                <Pie data={categorySplitData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={68}>
                   {categorySplitData.map((entry, idx) => (
                     <Cell key={entry.name} fill={PIE_COLORS[idx % PIE_COLORS.length]} />
                   ))}

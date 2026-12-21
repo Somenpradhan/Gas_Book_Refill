@@ -119,8 +119,11 @@ const getInitialState = () => ({
   ],
 });
 
+let idCounter = 100;
+
 function makeId(prefix) {
-  return `${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
+  idCounter = (idCounter + 1) % 900;
+  return `${prefix}-${Date.now().toString(36).slice(-4).toUpperCase()}${idCounter}`;
 }
 
 function nowIso() {
@@ -531,10 +534,9 @@ export const useAppStore = create(
       updatePurchaseOrderStatus: (poId, nextStatus, note, extraFields = {}) => {
         const state = get();
         const po = state.purchaseOrders.find((p) => p.id === poId);
-        if (!po) return null;
-
         const actor = state.currentUser?.name || 'System User';
         const effectiveStatus = nextStatus === 'Approved' ? 'Awaiting Payment' : nextStatus;
+        if (!po || po.status === effectiveStatus) return null;
 
         const updatedPOs = state.purchaseOrders.map((p) =>
           p.id === poId
@@ -738,7 +740,7 @@ export const useAppStore = create(
       verifyPayment: (paymentId, decision, rejectionReason) => {
         const state = get();
         const payment = state.payments.find((p) => p.id === paymentId);
-        if (!payment) return null;
+        if (!payment || payment.accountsStatus !== 'Pending Verification') return null;
         const po = state.purchaseOrders.find((p) => p.id === payment.poId);
         const reviewer = state.currentUser?.name || 'Priya Nair';
 
@@ -966,7 +968,7 @@ export const useAppStore = create(
       confirmDealerDelivery: (poId, note) => {
         const state = get();
         const po = state.purchaseOrders.find((p) => p.id === poId);
-        if (!po) return null;
+        if (!po || po.status === 'Completed') return null;
         const actor = state.currentUser?.name || 'Authorized Dealer';
 
         const updatedPOs = state.purchaseOrders.map((p) =>
@@ -1179,6 +1181,19 @@ export const useAppStore = create(
     }),
     {
       name: 'vanguard_lpg_erp_v1',
+      version: 2,
+      merge: (persisted, current) => ({
+        ...current,
+        ...(persisted || {}),
+        refillBookings:
+          Array.isArray(persisted?.refillBookings) && persisted.refillBookings.length > 0
+            ? persisted.refillBookings
+            : current.refillBookings,
+        taxConfig: {
+          ...current.taxConfig,
+          ...(persisted?.taxConfig || {}),
+        },
+      }),
     }
   )
 );

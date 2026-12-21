@@ -122,10 +122,10 @@ export function LoginPage() {
         <div className="lg:col-span-7 space-y-4">
           <div>
             <h2 className="text-lg font-bold text-navy-900 font-heading">
-              Instant Role-Based Demo Access (5 Connected Portals)
+              Instant Role-Based Demo Access (6 Connected Portals)
             </h2>
             <p className="text-xs text-ink-secondary mt-1">
-              Click any role below to enter its dashboard immediately. All 5 roles share live connected Zustand state.
+              Click any role below to enter its dashboard immediately. All 6 roles share live connected Zustand state.
             </p>
           </div>
 

@@ -187,14 +187,19 @@ export function CustomerLayout() {
               <button
                 type="button"
                 aria-label="Notifications"
-                className="relative grid h-11 w-11 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                onClick={() => toast.info('Active Delivery Alert', 'Order #FG123456 is Out for Delivery today.')}
+                className="relative grid h-11 w-11 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-orange-200 hover:bg-orange-50 hover:text-[#EA580C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C]"
               >
                 <Bell className="h-[18px] w-[18px]" />
                 <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-orange-500 ring-2 ring-white" />
               </button>
               <div className="flex items-center gap-2 border-l border-slate-200 pl-2 sm:gap-3 sm:pl-3">
                 <div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-[#FB923C] to-[#EA580C] text-xs font-extrabold text-white shadow-lg shadow-orange-950/15">
-                  SP
+                  {activeName
+                    .split(' ')
+                    .map((w) => w[0])
+                    .slice(0, 2)
+                    .join('')}
                 </div>
                 <div className="hidden text-left sm:block">
                   <p className="max-w-[150px] truncate text-sm font-bold text-slate-900 leading-tight">{activeName}</p>
@@ -205,10 +210,47 @@ export function CustomerLayout() {
           </div>
         </header>
 
-        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 outline-none sm:px-8 sm:py-8">
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 pb-24 outline-none sm:px-8 sm:py-8 sm:pb-24 lg:pb-8">
           <Outlet />
         </main>
       </div>
+
+      {/* Mobile Fixed 4-Tab Bottom Navigation Bar (< lg) */}
+      <nav
+        aria-label="Customer mobile navigation"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0B1220]/95 backdrop-blur-lg border-t border-white/10 px-2 py-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(11,18,32,0.28)]"
+      >
+        <div className="grid grid-cols-4 gap-1 max-w-md mx-auto">
+          {[
+            { to: '/customer/dashboard', label: 'Home', icon: LayoutDashboard },
+            { to: '/customer/bookings', label: 'Bookings', icon: Calendar },
+            { to: '/customer/payments', label: 'Payments', icon: CreditCard },
+            { to: '/customer/profile', label: 'Profile', icon: Settings },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  `flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 px-2 text-[11px] font-semibold transition-all ${
+                    isActive
+                      ? 'bg-[#17253B] text-white shadow-[inset_0_0_0_1px_rgba(251,146,60,0.4)]'
+                      : 'text-slate-400 hover:text-white'
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <Icon className={`w-4 h-4 ${isActive ? 'text-[#FB923C]' : ''}`} />
+                    <span className="truncate max-w-full">{item.label}</span>
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

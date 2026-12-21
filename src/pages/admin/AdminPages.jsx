@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Activity,
@@ -847,6 +847,10 @@ export function AdminSettingsPage() {
   const { taxConfig, updateTaxConfig, resetDemoData } = useAppStore();
   const toast = useToast();
   const [form, setForm] = useState(taxConfig);
+
+  useEffect(() => {
+    setForm(taxConfig);
+  }, [taxConfig]);
 
   const handleSave = (e) => {
     e.preventDefault();

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
@@ -31,7 +31,7 @@ const BOOKING_PROVIDERS = [
 ];
 
 export function BookRefillPage() {
-  const { states, pricing, createRefillBooking } = useAppStore();
+  const { states, pricing, currentUser, createRefillBooking } = useAppStore();
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -71,8 +71,8 @@ export function BookRefillPage() {
       consumerNumber: consumerNumber.trim(),
       cylinderType,
       state: selectedState,
-      customerName: 'Somen Pradhan',
-      phone: '+91 98610 22310',
+      customerName: currentUser?.name || 'Somen Pradhan',
+      phone: currentUser?.phone || '+91 98610 22310',
       address,
       paymentMethod: 'UPI',
       amount: unitPrice,
@@ -300,11 +300,19 @@ export function BookRefillPage() {
 
 export function TrackOrderPage() {
   const { refillBookings, purchaseOrders, registrations } = useAppStore();
-  const params = new URLSearchParams(window.location.search);
-  const initial = params.get('id') || 'FG123456';
+  const location = useLocation();
+  const initial = new URLSearchParams(location.search).get('id') || 'FG123456';
   const [query, setQuery] = useState(initial);
   const [activeId, setActiveId] = useState(initial);
   const [showLiveMap, setShowLiveMap] = useState(false);
+
+  useEffect(() => {
+    const idFromUrl = new URLSearchParams(location.search).get('id');
+    if (idFromUrl) {
+      setQuery(idFromUrl);
+      setActiveId(idFromUrl);
+    }
+  }, [location.search]);
 
   const cleanId = activeId.replace(/^#/, '').trim().toLowerCase();
 
@@ -363,10 +371,10 @@ export function TrackOrderPage() {
 
         {refillMatch && (
           <div className="bg-white border border-orange-100 rounded-3xl shadow-elevated p-6 sm:p-8 space-y-8">
-            <div className="relative flex items-center justify-between max-w-xl mx-auto">
-              <div className="absolute left-6 right-6 top-3.5 h-0.5 bg-slate-200 -z-0" />
+            <div className="relative grid grid-cols-4 gap-1 sm:gap-2 max-w-xl mx-auto">
+              <div className="absolute left-[12.5%] right-[12.5%] top-3.5 h-0.5 bg-slate-200 z-0" />
               {refillMatch.timeline.map((step, idx) => (
-                <div key={idx} className="relative z-10 flex flex-col items-center text-center gap-1.5 w-24">
+                <div key={idx} className="relative z-10 flex flex-col items-center text-center gap-1.5 min-w-0">
                   <div
                     className={`w-7 h-7 rounded-full flex items-center justify-center border-2 text-xs font-bold ${
                       step.done
@@ -426,7 +434,7 @@ export function TrackOrderPage() {
 
             <div className="pt-4 border-t border-slate-100">
               <p className="font-heading font-bold text-sm text-[#172033] mb-3">Order Details</p>
-              <div className="grid grid-cols-3 gap-4 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-xs">
                 <div>
                   <span className="text-slate-400 block">Order ID</span>
                   <span className="font-bold font-mono text-[#172033] mt-0.5 block">#{refillMatch.id}</span>

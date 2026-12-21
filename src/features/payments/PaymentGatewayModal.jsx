@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CheckCircle2, CreditCard, FileUp, Landmark, Smartphone, XCircle } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
 import { formatINR } from '../../utils/formatters';
@@ -22,6 +22,16 @@ export function PaymentGatewayModal({ po, open, onClose }) {
   const [proofName, setProofName] = useState('Payment_Receipt_Demo.pdf');
   const [simulateFailure, setSimulateFailure] = useState(false);
   const [result, setResult] = useState(null);
+
+  useEffect(() => {
+    if (open && po?.id) {
+      setMethod('UPI Corporate');
+      setTransactionRef(`TXN${Date.now().toString().slice(-8)}`);
+      setProofName('Payment_Receipt_Demo.pdf');
+      setSimulateFailure(false);
+      setResult(null);
+    }
+  }, [open, po?.id]);
 
   if (!po) return null;
 

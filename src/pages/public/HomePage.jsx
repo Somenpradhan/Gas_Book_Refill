@@ -153,7 +153,97 @@ export function HomePage() {
 
   return (
     <div className="bg-[#FDF7F1]">
-      {/* ================= CONCEPT 1: EXACT FLAMEGO HERO ================= */}
+      {/* ================= MOBILE ERGONOMIC HERO & QUICK ACTIONS (< md) ================= */}
+      <section className="md:hidden bg-gradient-to-b from-[#101D30] via-[#13233A] to-[#172842] text-white px-4 pt-5 pb-7 space-y-5">
+        {/* Greeting + Live Rate Pill */}
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs text-slate-300 font-medium">Instant Doorstep LPG</p>
+            <h1 className="font-heading font-extrabold text-2xl tracking-tight text-white">
+              FlameGo Express
+            </h1>
+          </div>
+          <Link
+            to="/customer/dashboard"
+            aria-label="Open Customer Dashboard"
+            className="flex items-center gap-2 rounded-full bg-white/10 border border-white/15 pl-3 pr-1.5 py-1 text-xs font-semibold text-white"
+          >
+            <span className="tabular-nums">{currentTicker?.state?.slice(0, 2).toUpperCase()} {formatINR(currentTicker?.price)}</span>
+            <span className="w-7 h-7 rounded-full bg-gradient-to-br from-[#FB923C] to-[#EA580C] flex items-center justify-center text-[11px] font-bold">
+              FG
+            </span>
+          </Link>
+        </div>
+
+        {/* Thumb-Friendly Refill Action Card matching mobile layout */}
+        <div className="rounded-3xl bg-white/[0.08] border border-white/15 p-5 shadow-xl space-y-4">
+          <div className="flex items-center justify-between gap-4">
+            <div className="space-y-1.5">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                Live Rate • {currentTicker?.state}
+              </span>
+              <h2 className="font-heading font-extrabold text-xl text-white leading-tight">
+                Need Gas?
+              </h2>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                Order a refill in seconds
+              </p>
+              <p className="text-sm font-bold text-[#FB923C] tabular-nums">
+                {formatINR(currentTicker?.price)} <span className="text-[11px] font-normal text-slate-300">/ {currentTicker?.capacity || '14.2 kg'}</span>
+              </p>
+            </div>
+            <div className="shrink-0 relative w-24 h-24 rounded-2xl bg-white/95 p-1.5 shadow-md overflow-hidden">
+              <img
+                src="/images/flamego-cylinder-studio.jpg"
+                alt="14.2 kg LPG Cylinder"
+                className="w-full h-full object-cover rounded-xl"
+              />
+              <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-[#101D30]/90 text-[9px] font-bold text-white">
+                14.2 kg
+              </span>
+            </div>
+          </div>
+
+          <Link
+            to="/book-refill"
+            className="w-full min-h-12 rounded-2xl bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition-all active:scale-[0.99]"
+          >
+            <span>Request Refill</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        {/* 4-Tile Quick Actions Row */}
+        <div className="space-y-3">
+          <p className="font-heading font-bold text-sm text-white">Quick Actions</p>
+          <div className="grid grid-cols-4 gap-2.5">
+            {[
+              { to: '/book-refill', label: 'Refill', icon: Flame },
+              { to: '/track-order', label: 'Track', icon: Truck },
+              { to: '/lpg-pricing', label: 'Prices', icon: Zap },
+              { to: '/support', label: 'Support', icon: Headphones },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className="flex flex-col items-center gap-1.5 group"
+                >
+                  <div className="w-full aspect-square max-w-[68px] rounded-2xl bg-white/[0.08] border border-white/10 group-hover:border-[#FB923C] flex items-center justify-center text-[#FB923C] transition-colors">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <span className="text-[11px] font-medium text-slate-200">{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ================= CONCEPT 1: EXACT FLAMEGO HERO (DESKTOP / TABLET PRESERVED) ================= */}
+      <div className="hidden md:block">
       <section
         onMouseMove={handleHeroMouseMove}
         onMouseLeave={() => setHeroParallax({ x: 0, y: 0 })}
@@ -342,6 +432,7 @@ export function HomePage() {
           </Link>
         </div>
       </section>
+      </div>
 
       {/* ================= OUT-OF-THE-BOX 3D SHOWCASE & PROVIDERS ================= */}
       {/* Choose Your Provider 3D Tilt Cards */}

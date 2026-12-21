@@ -219,6 +219,19 @@ export function DashboardLayout() {
           <Globe className="w-4 h-4 shrink-0" />
           {(!collapsed || isMobile) && <span>Public Website</span>}
         </Link>
+        {isMobile && (
+          <button
+            type="button"
+            onClick={() => {
+              handleReset();
+              setMobileOpen(false);
+            }}
+            className="flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 text-xs font-semibold text-slate-300 transition hover:bg-white/[0.07] hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-400/30"
+          >
+            <RefreshCw className="w-4 h-4 shrink-0" />
+            <span>Reset Demo Data</span>
+          </button>
+        )}
         <button
           type="button"
           onClick={handleLogout}
@@ -328,7 +341,15 @@ export function DashboardLayout() {
                     : role === ROLES.DEALER
                     ? '/dealer/notifications'
                     : null;
-                if (target) navigate(target);
+                if (target) {
+                  navigate(target);
+                } else {
+                  const latest = notifications.find((n) => !n.read && (n.role === 'all' || n.role === role));
+                  toast.info(
+                    unreadCount > 0 ? `${unreadCount} Unread Alert(s)` : 'Notifications Up to Date',
+                    latest?.title || 'No pending alerts for your workspace.'
+                  );
+                }
               }}
               aria-label="Notifications"
               className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-surface-border text-navy-900 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20"
@@ -357,10 +378,50 @@ export function DashboardLayout() {
           </div>
         </header>
 
-        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1680px] flex-1 p-4 outline-none sm:p-6 lg:p-8">
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1680px] flex-1 p-4 pb-24 outline-none sm:p-6 sm:pb-24 lg:p-8 lg:pb-8">
           <Outlet />
         </main>
       </div>
+
+      {/* Mobile Fixed Bottom Navigation Bar (< lg) */}
+      <nav
+        aria-label="Workspace mobile navigation"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#101D30]/95 backdrop-blur-lg border-t border-white/10 px-2 py-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(16,29,48,0.22)] no-print"
+      >
+        <div className="grid grid-cols-4 gap-1 max-w-md mx-auto">
+          {menuItems.slice(0, 3).map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  `flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 px-1.5 text-[11px] font-semibold transition-all ${
+                    isActive
+                      ? 'bg-[#1B2B44] text-white shadow-[inset_0_0_0_1px_rgba(251,146,60,0.35)]'
+                      : 'text-slate-400 hover:text-white'
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#FB923C]' : ''}`} />
+                    <span className="truncate max-w-full">{item.label.split(' ')[0]}</span>
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            className="flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 px-1.5 text-[11px] font-semibold text-slate-400 hover:text-white transition-all"
+          >
+            <Menu className="w-4 h-4 shrink-0" />
+            <span>Menu</span>
+          </button>
+        </div>
+      </nav>
     </div>
   );
 }

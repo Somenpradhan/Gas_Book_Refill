@@ -32,7 +32,7 @@ export function ToastProvider({ children }) {
       {children}
       <div
         aria-live="polite"
-        className="fixed bottom-4 right-4 z-50 flex flex-col gap-3 w-full max-w-sm pointer-events-none px-4 sm:px-0"
+        className="fixed bottom-20 lg:bottom-4 right-2 sm:right-4 z-50 flex flex-col gap-3 w-full max-w-sm pointer-events-none px-4 sm:px-0"
       >
         {toasts.map((t) => {
           const styles = {

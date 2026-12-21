@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { ArrowRight, Flame, Menu, User, X } from 'lucide-react';
+import { ArrowRight, Flame, Home, Menu, Truck, User, X } from 'lucide-react';
 import { BRAND, ROLE_META } from '../config/brand';
 import { useAppStore } from '../store/useAppStore';
 
@@ -117,15 +117,28 @@ export function PublicLayout() {
                 onClick={() => setMobileOpen(false)}
                 className="w-full text-center px-4 py-2.5 rounded-full bg-orange-50 text-[#EA580C] text-sm font-semibold"
               >
-                My Dashboard
+                Customer Dashboard
               </Link>
-              <Link
-                to="/login"
-                onClick={() => setMobileOpen(false)}
-                className="w-full text-center px-4 py-2.5 rounded-full border border-[#FDBA74] text-[#EA580C] text-sm font-semibold"
-              >
-                Login / Sign Up
-              </Link>
+              {isAuthenticated && currentUser ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    navigate(portalPath);
+                  }}
+                  className="w-full text-center px-4 py-2.5 rounded-full border border-[#FDBA74] text-[#EA580C] text-sm font-semibold"
+                >
+                  Open {ROLE_META[currentUser.role]?.shortLabel} Portal →
+                </button>
+              ) : (
+                <Link
+                  to="/login"
+                  onClick={() => setMobileOpen(false)}
+                  className="w-full text-center px-4 py-2.5 rounded-full border border-[#FDBA74] text-[#EA580C] text-sm font-semibold"
+                >
+                  Login / Sign Up
+                </Link>
+              )}
             </div>
           </div>
         )}
@@ -136,7 +149,7 @@ export function PublicLayout() {
       </main>
 
       {/* Clean Warm Enterprise Footer */}
-      <footer className="bg-[#101D30] text-slate-300 border-t border-white/10">
+      <footer className="bg-[#101D30] text-slate-300 border-t border-white/10 pb-20 lg:pb-0">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           <div>
             <div className="flex items-center gap-2 mb-3">
@@ -194,6 +207,48 @@ export function PublicLayout() {
           © {new Date().getFullYear()} {BRAND.name}. Illustrative demonstration pricing &amp; logistics data only.
         </div>
       </footer>
+
+      {/* Mobile Bottom Navigation Bar (< lg) */}
+      <nav
+        aria-label="Mobile quick navigation"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#101D30]/95 backdrop-blur-lg border-t border-white/10 px-2 py-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(16,29,48,0.22)]"
+      >
+        <div className="grid grid-cols-4 gap-1 max-w-md mx-auto">
+          {[
+            { to: '/', label: 'Home', icon: Home, end: true },
+            { to: '/book-refill', label: 'Refill', icon: Flame },
+            { to: '/track-order', label: 'Track', icon: Truck },
+            {
+              to: isAuthenticated && currentUser ? portalPath : '/customer/dashboard',
+              label: isAuthenticated && currentUser ? 'Portal' : 'Profile',
+              icon: User,
+            },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  `flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 px-2 text-[11px] font-semibold transition-all ${
+                    isActive
+                      ? 'bg-[#1B2B44] text-white shadow-[inset_0_0_0_1px_rgba(251,146,60,0.35)]'
+                      : 'text-slate-400 hover:text-white'
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <Icon className={`w-4 h-4 ${isActive ? 'text-[#FB923C]' : ''}`} />
+                    <span className="truncate max-w-full">{item.label}</span>
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

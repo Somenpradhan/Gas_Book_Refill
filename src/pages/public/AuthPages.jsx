@@ -280,11 +280,6 @@ export function LoginPage() {
             <p className="text-[11px] text-slate-500 leading-relaxed px-0.5">
               {activeRoleMeta?.description}
             </p>
-            <p className="text-[10px] font-semibold text-emerald-700 px-0.5">
-              {erpService.isSupabaseMode()
-                ? 'Auth Provider: Supabase JWT + Express Role Guard'
-                : 'Auth Provider: Express JWT + Role Guard (add Supabase keys in .env to enable Supabase Auth)'}
-            </p>
           </div>
 
           {authSuccess && (

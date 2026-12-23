@@ -132,10 +132,10 @@ export function LoginPage() {
 
   return (
     <div className="bg-gradient-to-b from-[#FDF7F1] to-white py-8 sm:py-12 px-4 sm:px-6">
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-[1240px] mx-auto">
         <div className="bg-white border border-orange-100/90 rounded-3xl shadow-elevated overflow-hidden grid grid-cols-1 lg:grid-cols-12">
           {/* Left Hand Side: Clean LPG Gas Refilling Image */}
-          <div className="lg:col-span-6 relative min-h-[220px] sm:min-h-[280px] lg:min-h-[640px] bg-slate-100">
+          <div className="lg:col-span-6 relative min-h-[240px] sm:min-h-[300px] lg:min-h-[680px] bg-slate-100">
             <img
               src="/images/bottling-plant.jpg"
               alt="Automated LPG cylinder gas refilling carousel plant"
@@ -145,22 +145,22 @@ export function LoginPage() {
 
           {/* Right Hand Side: Unified Login / Sign Up + Gas Refilling Cylinder Visual */}
           <div className="lg:col-span-6 p-6 sm:p-8 lg:p-10 flex flex-col justify-center">
-            {/* Compact Gas Refilling Header Card on Right Side */}
+            {/* Gas Refilling Header Card on Right Side */}
             <div className="relative rounded-2xl overflow-hidden border border-orange-100 mb-6 bg-[#FDF7F1]">
               <img
                 src="/images/flamego-hero-premium.jpg"
                 alt="FlameGo domestic LPG gas cylinder"
-                className="w-full h-24 sm:h-28 object-cover object-right"
+                className="w-full h-36 sm:h-44 object-cover object-[80%_center]"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#FDF7F1] via-[#FDF7F1]/90 via-55% to-transparent flex items-center px-4 sm:px-5">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#EA580C]">
+              <div className="absolute inset-0 bg-gradient-to-r from-[#FDF7F1] via-[#FDF7F1]/90 via-52% to-transparent flex items-center px-5 sm:px-6">
+                <div className="space-y-1">
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-[#EA580C]">
                     Unified Access Portal
                   </span>
-                  <h1 className="text-xl sm:text-2xl font-extrabold text-[#172033] font-heading leading-tight">
+                  <h1 className="text-2xl sm:text-[1.75rem] font-extrabold text-[#172033] font-heading leading-tight">
                     {mode === 'signin' ? `Sign in to ${BRAND.shortName}` : `Create ${BRAND.shortName} Account`}
                   </h1>
-                  <p className="text-[11px] sm:text-xs text-slate-600 mt-0.5">
+                  <p className="text-xs sm:text-sm text-slate-600">
                     Access all 6 connected gas refilling portals
                   </p>
                 </div>

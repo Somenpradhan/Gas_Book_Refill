@@ -7,12 +7,16 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  Eye,
+  EyeOff,
   FileUp,
+  Flame,
   KeyRound,
   Lock,
   Search,
   ShieldAlert,
   UserCheck,
+  UserPlus,
 } from 'lucide-react';
 import { BRAND, ROLE_META, ROLES } from '../../config/brand';
 import { DEMO_USERS } from '../../mocks/seedData';
@@ -22,139 +26,348 @@ import { Button, Card, FeedbackAlert, StatusBadge } from '../../components/ui/Pr
 import { useToast } from '../../components/ui/ToastProvider';
 
 const loginSchema = z.object({
+  role: z.string().min(1, 'Select a portal role'),
   email: z.string().email('Enter a valid email address'),
   password: z.string().min(4, 'Password must be at least 4 characters'),
+});
+
+const signupSchema = z.object({
+  role: z.string().min(1, 'Select an account role'),
+  fullName: z.string().min(2, 'Full name is required'),
+  email: z.string().email('Enter a valid email address'),
+  phone: z.string().min(10, 'Enter a valid 10-digit mobile number'),
+  state: z.string().min(2, 'Select a state'),
+  organization: z.string().optional(),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
 });
 
 export function LoginPage() {
   const navigate = useNavigate();
   const toast = useToast();
-  const { loginWithRole, loginWithCredentials } = useAppStore();
-  const [loginError, setLoginError] = useState('');
+  const { states, loginWithRole, loginWithCredentials, registerDemoAccount } = useAppStore();
+
+  const [mode, setMode] = useState('signin');
+  const [selectedRole, setSelectedRole] = useState(ROLES.CUSTOMER);
+  const [showPassword, setShowPassword] = useState(false);
+  const [authError, setAuthError] = useState('');
 
   const {
-    register,
-    handleSubmit,
-    formState: { errors },
+    register: registerSignIn,
+    handleSubmit: handleSignInSubmit,
+    setValue: setSignInValue,
+    formState: { errors: signInErrors },
   } = useForm({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: 'satyajit@odishaenergy.in',
+      role: ROLES.CUSTOMER,
+      email: DEMO_USERS.find((u) => u.role === ROLES.CUSTOMER)?.email || 'somen@flamego.in',
       password: 'demo-password',
     },
   });
 
-  const onSubmit = (values) => {
-    setLoginError('');
-    const user = loginWithCredentials(values.email);
-    if (!user) {
-      setLoginError('No active demo account matched that email. Use one of the instant role demo cards or an approved distributor email.');
+  const {
+    register: registerSignUp,
+    handleSubmit: handleSignUpSubmit,
+    setValue: setSignUpValue,
+    formState: { errors: signUpErrors },
+  } = useForm({
+    resolver: zodResolver(signupSchema),
+    defaultValues: {
+      role: ROLES.CUSTOMER,
+      fullName: '',
+      email: '',
+      phone: '',
+      state: 'Odisha',
+      organization: '',
+      password: '',
+    },
+  });
+
+  const handleRoleChange = (nextRole) => {
+    setSelectedRole(nextRole);
+    setAuthError('');
+    setSignInValue('role', nextRole);
+    setSignUpValue('role', nextRole);
+    const matchedDemo = DEMO_USERS.find((u) => u.role === nextRole);
+    if (matchedDemo) {
+      setSignInValue('email', matchedDemo.email, { shouldValidate: false });
+    }
+  };
+
+  const onSignIn = (values) => {
+    setAuthError('');
+    const matchedByEmail = loginWithCredentials(values.email);
+    if (matchedByEmail) {
+      toast.success(`Signed in as ${ROLE_META[matchedByEmail.role].label}`, `Welcome back, ${matchedByEmail.name}`);
+      navigate(ROLE_META[matchedByEmail.role].homePath);
       return;
     }
-    toast.success(`Signed in as ${ROLE_META[user.role].label}`, `Welcome back, ${user.name}`);
-    navigate(ROLE_META[user.role].homePath);
+    const roleUser = loginWithRole(values.role || selectedRole);
+    if (!roleUser) {
+      setAuthError('Unable to sign in with the selected role.');
+      return;
+    }
+    toast.success(`Signed in as ${ROLE_META[roleUser.role].label}`, `Welcome, ${roleUser.name}`);
+    navigate(ROLE_META[roleUser.role].homePath);
   };
 
-  const handleQuickRole = (role) => {
-    const user = loginWithRole(role);
-    toast.success(`Demo Session Active: ${ROLE_META[role].label}`, `Signed in as ${user.name}`);
-    navigate(ROLE_META[role].homePath);
+  const onSignUp = (values) => {
+    setAuthError('');
+    const created = registerDemoAccount({
+      name: values.fullName,
+      email: values.email,
+      phone: values.phone,
+      state: values.state,
+      role: values.role || selectedRole,
+      entityName: values.organization,
+    });
+    toast.success(
+      `${ROLE_META[created.role].label} Account Created`,
+      `Signed in as ${created.name}`
+    );
+    navigate(ROLE_META[created.role].homePath);
   };
+
+  const activeRoleMeta = ROLE_META[selectedRole];
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <Card className="lg:col-span-5 p-6 sm:p-8">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-industrial-orange mb-2">
-            <Lock className="w-4 h-4" />
-            Simulated ERP Authentication
-          </div>
-          <h1 className="text-2xl font-extrabold text-navy-900 font-heading">Sign in to {BRAND.shortName}</h1>
-          <p className="text-xs text-ink-secondary mt-1">
-            Frontend demonstration mode. Use credentials or choose any role profile on the right.
-          </p>
-
-          {loginError && (
-            <div className="mt-4">
-              <FeedbackAlert type="error" title="Authentication Failed" message={loginError} />
+    <div className="bg-gradient-to-b from-[#FDF7F1] to-white py-10 sm:py-14 px-4">
+      <div className="max-w-lg mx-auto">
+        <Card className="p-6 sm:p-8 rounded-3xl border-orange-100/90 shadow-elevated bg-white">
+          {/* Header & Brand */}
+          <div className="text-center space-y-2 mb-6">
+            <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-[#FB923C] to-[#EA580C] text-white shadow-md mx-auto">
+              <Flame className="w-6 h-6 fill-current" />
             </div>
-          )}
-
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 mt-6">
-            <div>
-              <label className="text-xs font-semibold text-ink-primary block mb-1">Work Email</label>
-              <input
-                {...register('email')}
-                className="w-full px-3 py-2.5 text-sm border border-surface-border rounded-md"
-                placeholder="name@company.in"
-              />
-              {errors.email && <p className="text-xs text-status-danger mt-1">{errors.email.message}</p>}
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-semibold text-ink-primary">Password</label>
-                <Link to="/forgot-password" className="text-xs font-semibold text-industrial-orange hover:underline">
-                  Forgot password?
-                </Link>
-              </div>
-              <input
-                type="password"
-                {...register('password')}
-                className="w-full px-3 py-2.5 text-sm border border-surface-border rounded-md"
-              />
-              {errors.password && <p className="text-xs text-status-danger mt-1">{errors.password.message}</p>}
-            </div>
-
-            <Button type="submit" variant="primary" className="w-full" size="lg">
-              Sign In to Dashboard
-            </Button>
-          </form>
-
-          <div className="mt-6 pt-5 border-t border-surface-border flex items-center justify-between text-xs">
-            <span className="text-ink-secondary">New distribution partner?</span>
-            <Link to="/register" className="font-semibold text-industrial-orange hover:underline">
-              Apply for Registration →
-            </Link>
-          </div>
-        </Card>
-
-        <div className="lg:col-span-7 space-y-4">
-          <div>
-            <h2 className="text-lg font-bold text-navy-900 font-heading">
-              Instant Role-Based Demo Access (6 Connected Portals)
-            </h2>
-            <p className="text-xs text-ink-secondary mt-1">
-              Click any role below to enter its dashboard immediately. All 6 roles share live connected Zustand state.
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#172033] font-heading">
+              {mode === 'signin' ? `Sign in to ${BRAND.shortName}` : `Create ${BRAND.shortName} Account`}
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500">
+              One unified portal for Customer bookings and all 5 ERP operations roles.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            {DEMO_USERS.map((u) => {
-              const meta = ROLE_META[u.role];
-              return (
-                <button
-                  key={u.id}
-                  type="button"
-                  onClick={() => handleQuickRole(u.role)}
-                  className="text-left bg-white border border-surface-border hover:border-industrial-orange rounded-lg p-4 transition-colors shadow-card group"
-                >
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className={`px-2 py-0.5 rounded text-[11px] font-semibold ${meta.badgeColor}`}>
-                      {meta.label}
-                    </span>
-                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-industrial-orange" />
-                  </div>
-                  <p className="text-sm font-bold text-navy-900">{u.entityName}</p>
-                  <p className="text-xs text-ink-secondary mt-0.5">
-                    {u.name} • {u.email}
-                  </p>
-                  <p className="text-[11px] text-ink-secondary mt-2 leading-relaxed">{meta.description}</p>
-                </button>
-              );
-            })}
+          {/* Mode Toggle: Sign In / Sign Up */}
+          <div className="grid grid-cols-2 p-1 rounded-full bg-[#FDF7F1] border border-orange-100 mb-6">
+            <button
+              type="button"
+              onClick={() => {
+                setMode('signin');
+                setAuthError('');
+              }}
+              className={`py-2 rounded-full text-xs sm:text-sm font-semibold transition-all inline-flex items-center justify-center gap-1.5 ${
+                mode === 'signin'
+                  ? 'bg-gradient-to-r from-[#FB923C] to-[#EA580C] text-white shadow-sm'
+                  : 'text-slate-600 hover:text-[#172033]'
+              }`}
+            >
+              <Lock className="w-3.5 h-3.5" />
+              <span>Sign In</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('signup');
+                setAuthError('');
+              }}
+              className={`py-2 rounded-full text-xs sm:text-sm font-semibold transition-all inline-flex items-center justify-center gap-1.5 ${
+                mode === 'signup'
+                  ? 'bg-gradient-to-r from-[#FB923C] to-[#EA580C] text-white shadow-sm'
+                  : 'text-slate-600 hover:text-[#172033]'
+              }`}
+            >
+              <UserPlus className="w-3.5 h-3.5" />
+              <span>Sign Up</span>
+            </button>
           </div>
-        </div>
+
+          {/* Role / Portal Selector (6 Connected Portals inside this single page) */}
+          <div className="mb-5 space-y-2">
+            <label htmlFor="portal-role-select" className="text-xs font-bold text-[#172033] block">
+              Select Portal / Role
+            </label>
+            <select
+              id="portal-role-select"
+              value={selectedRole}
+              onChange={(e) => handleRoleChange(e.target.value)}
+              className="w-full px-3.5 py-2.5 text-sm font-semibold text-[#172033] border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#EA580C]/25 focus:border-[#EA580C]"
+            >
+              {Object.entries(ROLE_META).map(([roleKey, meta]) => (
+                <option key={roleKey} value={roleKey}>
+                  {meta.label} Portal
+                </option>
+              ))}
+            </select>
+            <p className="text-[11px] text-slate-500 leading-relaxed px-0.5">
+              {activeRoleMeta?.description}
+            </p>
+          </div>
+
+          {authError && (
+            <div className="mb-4">
+              <FeedbackAlert type="error" title="Authentication Failed" message={authError} />
+            </div>
+          )}
+
+          {mode === 'signin' ? (
+            <form onSubmit={handleSignInSubmit(onSignIn)} className="space-y-4">
+              <input type="hidden" {...registerSignIn('role')} />
+              <div>
+                <label className="text-xs font-bold text-[#172033] block mb-1.5">Email Address</label>
+                <input
+                  {...registerSignIn('email')}
+                  className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#EA580C]/25 focus:border-[#EA580C]"
+                  placeholder="name@company.in"
+                />
+                {signInErrors.email && (
+                  <p className="text-xs text-status-danger mt-1">{signInErrors.email.message}</p>
+                )}
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-bold text-[#172033]">Password</label>
+                  <Link to="/forgot-password" className="text-xs font-semibold text-[#EA580C] hover:underline">
+                    Forgot password?
+                  </Link>
+                </div>
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    {...registerSignIn('password')}
+                    className="w-full pl-3.5 pr-10 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#EA580C]/25 focus:border-[#EA580C]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+                {signInErrors.password && (
+                  <p className="text-xs text-status-danger mt-1">{signInErrors.password.message}</p>
+                )}
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-3 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white font-semibold text-sm shadow-md transition-all inline-flex items-center justify-center gap-2"
+              >
+                <span>Sign In to {activeRoleMeta?.shortLabel} Portal</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleSignUpSubmit(onSignUp)} className="space-y-4">
+              <input type="hidden" {...registerSignUp('role')} />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="text-xs font-bold text-[#172033] block mb-1">Full Name</label>
+                  <input
+                    {...registerSignUp('fullName')}
+                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#EA580C]/25 focus:border-[#EA580C]"
+                    placeholder="Somen Pradhan"
+                  />
+                  {signUpErrors.fullName && (
+                    <p className="text-xs text-status-danger mt-1">{signUpErrors.fullName.message}</p>
+                  )}
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-[#172033] block mb-1">Mobile Number</label>
+                  <input
+                    {...registerSignUp('phone')}
+                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#EA580C]/25 focus:border-[#EA580C]"
+                    placeholder="+91 98610 22310"
+                  />
+                  {signUpErrors.phone && (
+                    <p className="text-xs text-status-danger mt-1">{signUpErrors.phone.message}</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="text-xs font-bold text-[#172033] block mb-1">Email Address</label>
+                  <input
+                    {...registerSignUp('email')}
+                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#EA580C]/25 focus:border-[#EA580C]"
+                    placeholder="you@domain.in"
+                  />
+                  {signUpErrors.email && (
+                    <p className="text-xs text-status-danger mt-1">{signUpErrors.email.message}</p>
+                  )}
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-[#172033] block mb-1">State / Zone</label>
+                  <select
+                    {...registerSignUp('state')}
+                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#EA580C]/25 focus:border-[#EA580C]"
+                  >
+                    {states.filter((s) => s.active).map((s) => (
+                      <option key={s.code} value={s.name}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {selectedRole !== ROLES.CUSTOMER && (
+                <div>
+                  <label className="text-xs font-bold text-[#172033] block mb-1">
+                    Business / Entity Name (Optional)
+                  </label>
+                  <input
+                    {...registerSignUp('organization')}
+                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#EA580C]/25 focus:border-[#EA580C]"
+                    placeholder="e.g. Kalinga LPG Enterprises"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label className="text-xs font-bold text-[#172033] block mb-1">Create Password</label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    {...registerSignUp('password')}
+                    className="w-full pl-3.5 pr-10 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#EA580C]/25 focus:border-[#EA580C]"
+                    placeholder="Minimum 6 characters"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+                {signUpErrors.password && (
+                  <p className="text-xs text-status-danger mt-1">{signUpErrors.password.message}</p>
+                )}
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-3 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white font-semibold text-sm shadow-md transition-all inline-flex items-center justify-center gap-2"
+              >
+                <span>Create Account &amp; Enter {activeRoleMeta?.shortLabel} Portal</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </form>
+          )}
+
+          {/* Footer Links */}
+          <div className="mt-6 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="text-slate-500">New distribution partner KYC?</span>
+            <Link to="/register" className="font-semibold text-[#EA580C] hover:underline">
+              Apply for Distributor Registration →
+            </Link>
+          </div>
+        </Card>
       </div>
     </div>
   );

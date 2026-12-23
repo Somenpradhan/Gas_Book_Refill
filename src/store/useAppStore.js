@@ -148,6 +148,43 @@ export const useAppStore = create(
         return matched;
       },
 
+      registerDemoAccount: ({ name, email, phone, state: userState, role, entityName }) => {
+        const store = get();
+        const fallbackUser = DEMO_USERS.find((u) => u.role === role) || DEMO_USERS[0];
+        const distMatch = store.distributors.find((d) => d.state === userState) || store.distributors[0];
+        const cnfMatch = store.cnfAgents.find((c) => c.state === userState) || store.cnfAgents[0];
+        const dealerMatch = store.dealers.find((d) => d.state === userState) || store.dealers[0];
+
+        const entityId =
+          role === ROLES.DISTRIBUTOR
+            ? distMatch?.id || fallbackUser.entityId
+            : role === ROLES.CNF_AGENT
+            ? cnfMatch?.id || fallbackUser.entityId
+            : role === ROLES.DEALER
+            ? dealerMatch?.id || fallbackUser.entityId
+            : role === ROLES.CUSTOMER
+            ? `CUST-FG-${Math.floor(1000 + Math.random() * 9000)}`
+            : fallbackUser.entityId;
+
+        const newUser = {
+          id: makeId('USR'),
+          name: name.trim(),
+          email: email.trim().toLowerCase(),
+          phone: phone?.trim() || fallbackUser.phone,
+          role,
+          designation: fallbackUser.designation,
+          state: userState || fallbackUser.state,
+          entityId,
+          entityName: entityName?.trim() || (role === ROLES.CUSTOMER ? `${name.trim()} (Household Account)` : fallbackUser.entityName),
+        };
+
+        set({
+          currentUser: newUser,
+          isAuthenticated: true,
+        });
+        return newUser;
+      },
+
       loginWithCredentials: (email) => {
         const normalized = email.trim().toLowerCase();
         const foundDemo = DEMO_USERS.find((u) => u.email.toLowerCase() === normalized);

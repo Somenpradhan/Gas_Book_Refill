@@ -312,7 +312,7 @@ export function HomePage() {
             />
             <path
               d="M0,70 L0,40 C220,65 440,58 700,38 C980,18 1230,38 1440,54 L1440,70 Z"
-              fill="#F97316"
+              fill  ="#F97316"
               fillOpacity="0.88"
             />
           </svg>

@@ -131,21 +131,60 @@ export function LoginPage() {
   const activeRoleMeta = ROLE_META[selectedRole];
 
   return (
-    <div className="bg-gradient-to-b from-[#FDF7F1] to-white py-10 sm:py-14 px-4">
-      <div className="max-w-lg mx-auto">
-        <Card className="p-6 sm:p-8 rounded-3xl border-orange-100/90 shadow-elevated bg-white">
-          {/* Header & Brand */}
-          <div className="text-center space-y-2 mb-6">
-            <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-[#FB923C] to-[#EA580C] text-white shadow-md mx-auto">
-              <Flame className="w-6 h-6 fill-current" />
+    <div className="bg-gradient-to-b from-[#FDF7F1] to-white py-8 sm:py-12 px-4 sm:px-6">
+      <div className="max-w-6xl mx-auto">
+        <div className="bg-white border border-orange-100/90 rounded-3xl shadow-elevated overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+          {/* Left Hand Side: Automated LPG Gas Refilling Visual */}
+          <div className="lg:col-span-6 relative min-h-[220px] sm:min-h-[280px] lg:min-h-[640px] bg-[#101D30]">
+            <img
+              src="/images/bottling-plant.jpg"
+              alt="Automated LPG cylinder gas refilling carousel plant"
+              className="absolute inset-0 w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#101D30]/95 via-[#101D30]/35 to-transparent" />
+            <div className="relative h-full flex flex-col justify-between p-6 sm:p-8 text-white">
+              <div className="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs font-semibold">
+                <Flame className="w-3.5 h-3.5 text-[#FB923C] fill-current" />
+                <span>FlameGo LPG Operations</span>
+              </div>
+
+              <div className="space-y-2.5 max-w-md pt-16 lg:pt-0">
+                <span className="inline-block text-[11px] font-bold uppercase tracking-widest text-[#FB923C]">
+                  Automated Gas Refilling &amp; Dispatch
+                </span>
+                <h2 className="font-heading font-extrabold text-xl sm:text-2xl lg:text-3xl leading-tight">
+                  From Automated Refilling Carousels to Doorstep Delivery.
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                  Unified access for Household Customers, Distributors, Super Admins, C&amp;F Hubs, Dealers, and Accounts.
+                </p>
+              </div>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#172033] font-heading">
-              {mode === 'signin' ? `Sign in to ${BRAND.shortName}` : `Create ${BRAND.shortName} Account`}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500">
-              One unified portal for Customer bookings and all 5 ERP operations roles.
-            </p>
           </div>
+
+          {/* Right Hand Side: Unified Login / Sign Up + Gas Refilling Cylinder Visual */}
+          <div className="lg:col-span-6 p-6 sm:p-8 lg:p-10 flex flex-col justify-center">
+            {/* Compact Gas Refilling Header Card on Right Side */}
+            <div className="relative rounded-2xl overflow-hidden border border-orange-100 mb-6 bg-[#FDF7F1]">
+              <img
+                src="/images/flamego-hero-premium.jpg"
+                alt="FlameGo domestic LPG gas cylinder"
+                className="w-full h-24 sm:h-28 object-cover object-right"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#FDF7F1] via-[#FDF7F1]/90 via-55% to-transparent flex items-center px-4 sm:px-5">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#EA580C]">
+                    Unified Access Portal
+                  </span>
+                  <h1 className="text-xl sm:text-2xl font-extrabold text-[#172033] font-heading leading-tight">
+                    {mode === 'signin' ? `Sign in to ${BRAND.shortName}` : `Create ${BRAND.shortName} Account`}
+                  </h1>
+                  <p className="text-[11px] sm:text-xs text-slate-600 mt-0.5">
+                    Access all 6 connected gas refilling portals
+                  </p>
+                </div>
+              </div>
+            </div>
 
           {/* Mode Toggle: Sign In / Sign Up */}
           <div className="grid grid-cols-2 p-1 rounded-full bg-[#FDF7F1] border border-orange-100 mb-6">
@@ -367,7 +406,8 @@ export function LoginPage() {
               Apply for Distributor Registration →
             </Link>
           </div>
-        </Card>
+          </div>
+        </div>
       </div>
     </div>
   );

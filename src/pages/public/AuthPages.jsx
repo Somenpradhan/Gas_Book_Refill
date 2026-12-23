@@ -134,32 +134,13 @@ export function LoginPage() {
     <div className="bg-gradient-to-b from-[#FDF7F1] to-white py-8 sm:py-12 px-4 sm:px-6">
       <div className="max-w-6xl mx-auto">
         <div className="bg-white border border-orange-100/90 rounded-3xl shadow-elevated overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-          {/* Left Hand Side: Automated LPG Gas Refilling Visual */}
-          <div className="lg:col-span-6 relative min-h-[220px] sm:min-h-[280px] lg:min-h-[640px] bg-[#101D30]">
+          {/* Left Hand Side: Clean LPG Gas Refilling Image */}
+          <div className="lg:col-span-6 relative min-h-[220px] sm:min-h-[280px] lg:min-h-[640px] bg-slate-100">
             <img
               src="/images/bottling-plant.jpg"
               alt="Automated LPG cylinder gas refilling carousel plant"
-              className="absolute inset-0 w-full h-full object-cover"
+              className="w-full h-full object-cover lg:absolute lg:inset-0"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#101D30]/95 via-[#101D30]/35 to-transparent" />
-            <div className="relative h-full flex flex-col justify-between p-6 sm:p-8 text-white">
-              <div className="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs font-semibold">
-                <Flame className="w-3.5 h-3.5 text-[#FB923C] fill-current" />
-                <span>FlameGo LPG Operations</span>
-              </div>
-
-              <div className="space-y-2.5 max-w-md pt-16 lg:pt-0">
-                <span className="inline-block text-[11px] font-bold uppercase tracking-widest text-[#FB923C]">
-                  Automated Gas Refilling &amp; Dispatch
-                </span>
-                <h2 className="font-heading font-extrabold text-xl sm:text-2xl lg:text-3xl leading-tight">
-                  From Automated Refilling Carousels to Doorstep Delivery.
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-                  Unified access for Household Customers, Distributors, Super Admins, C&amp;F Hubs, Dealers, and Accounts.
-                </p>
-              </div>
-            </div>
           </div>
 
           {/* Right Hand Side: Unified Login / Sign Up + Gas Refilling Cylinder Visual */}

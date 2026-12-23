@@ -212,6 +212,12 @@ export const useAppStore = create(
         return null;
       },
 
+      setAuthenticatedUser: (user) => {
+        if (!user) return null;
+        set({ currentUser: user, isAuthenticated: true });
+        return user;
+      },
+
       switchDemoRole: (role) => {
         const target = DEMO_USERS.find((u) => u.role === role);
         if (!target) return null;
@@ -219,7 +225,12 @@ export const useAppStore = create(
         return target;
       },
 
-      logout: () => set({ isAuthenticated: false }),
+      logout: () => {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.removeItem('vanguard_token');
+        }
+        set({ isAuthenticated: false });
+      },
 
       resetDemoData: () => {
         const fresh = getInitialState();

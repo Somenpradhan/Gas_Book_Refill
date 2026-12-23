@@ -21,6 +21,7 @@ import {
 import { BRAND, ROLE_META, ROLES } from '../../config/brand';
 import { DEMO_USERS } from '../../mocks/seedData';
 import { useAppStore } from '../../store/useAppStore';
+import { erpService } from '../../services/apiClient';
 import { formatDateTime } from '../../utils/formatters';
 import { Button, Card, FeedbackAlert, StatusBadge } from '../../components/ui/Primitives';
 import { useToast } from '../../components/ui/ToastProvider';
@@ -41,15 +42,26 @@ const signupSchema = z.object({
   password: z.string().min(6, 'Password must be at least 6 characters'),
 });
 
+const ROLE_LOGIN_DEFAULTS = {
+  [ROLES.CUSTOMER]: { email: 'somen@flamego.in', password: 'demo-password' },
+  [ROLES.SUPER_ADMIN]: { email: 'admin@vanguardlpg.in', password: 'admin123' },
+  [ROLES.DISTRIBUTOR]: { email: 'distributor@vanguardlpg.in', password: 'dist123' },
+  [ROLES.ACCOUNTS]: { email: 'accounts@vanguardlpg.in', password: 'acc123' },
+  [ROLES.CNF_AGENT]: { email: 'cnf@vanguardlpg.in', password: 'cnf123' },
+  [ROLES.DEALER]: { email: 'dealer@vanguardlpg.in', password: 'dealer123' },
+};
+
 export function LoginPage() {
   const navigate = useNavigate();
   const toast = useToast();
-  const { states, loginWithRole, loginWithCredentials, registerDemoAccount } = useAppStore();
+  const { states, loginWithRole, loginWithCredentials, registerDemoAccount, setAuthenticatedUser } = useAppStore();
 
   const [mode, setMode] = useState('signin');
-  const [selectedRole, setSelectedRole] = useState(ROLES.CUSTOMER);
+  const [selectedRole, setSelectedRole] = useState(ROLES.SUPER_ADMIN);
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [authError, setAuthError] = useState('');
+  const [authSuccess, setAuthSuccess] = useState('');
 
   const {
     register: registerSignIn,
@@ -59,9 +71,9 @@ export function LoginPage() {
   } = useForm({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      role: ROLES.CUSTOMER,
-      email: DEMO_USERS.find((u) => u.role === ROLES.CUSTOMER)?.email || 'somen@flamego.in',
-      password: 'demo-password',
+      role: ROLES.SUPER_ADMIN,
+      email: ROLE_LOGIN_DEFAULTS[ROLES.SUPER_ADMIN].email,
+      password: ROLE_LOGIN_DEFAULTS[ROLES.SUPER_ADMIN].password,
     },
   });
 
@@ -88,21 +100,47 @@ export function LoginPage() {
     setAuthError('');
     setSignInValue('role', nextRole);
     setSignUpValue('role', nextRole);
-    const matchedDemo = DEMO_USERS.find((u) => u.role === nextRole);
-    if (matchedDemo) {
-      setSignInValue('email', matchedDemo.email, { shouldValidate: false });
+    const creds = ROLE_LOGIN_DEFAULTS[nextRole];
+    if (creds) {
+      setSignInValue('email', creds.email, { shouldValidate: false });
+      setSignInValue('password', creds.password, { shouldValidate: false });
     }
   };
 
-  const onSignIn = (values) => {
+  const onSignIn = async (values) => {
     setAuthError('');
+    setAuthSuccess('');
+    const targetRole = values.role || selectedRole;
+
+    if (erpService.isSupabaseMode() || (!erpService.isMockMode() && targetRole !== ROLES.CUSTOMER)) {
+      setIsSubmitting(true);
+      try {
+        const { user } = await erpService.login({
+          email: values.email.trim(),
+          password: values.password,
+        });
+        setAuthenticatedUser(user);
+        toast.success(`Signed in as ${ROLE_META[user.role]?.label || user.role}`, `Welcome back, ${user.name}`);
+        navigate(ROLE_META[user.role]?.homePath || '/');
+      } catch (err) {
+        const msg =
+          err?.response?.data?.message ||
+          err?.message ||
+          'Authentication failed. Ensure your Supabase credentials or backend Express server are configured.';
+        setAuthError(msg);
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
+
     const matchedByEmail = loginWithCredentials(values.email);
     if (matchedByEmail) {
       toast.success(`Signed in as ${ROLE_META[matchedByEmail.role].label}`, `Welcome back, ${matchedByEmail.name}`);
       navigate(ROLE_META[matchedByEmail.role].homePath);
       return;
     }
-    const roleUser = loginWithRole(values.role || selectedRole);
+    const roleUser = loginWithRole(targetRole);
     if (!roleUser) {
       setAuthError('Unable to sign in with the selected role.');
       return;
@@ -111,21 +149,42 @@ export function LoginPage() {
     navigate(ROLE_META[roleUser.role].homePath);
   };
 
-  const onSignUp = (values) => {
+  const onSignUp = async (values) => {
     setAuthError('');
-    const created = registerDemoAccount({
-      name: values.fullName,
-      email: values.email,
-      phone: values.phone,
-      state: values.state,
-      role: values.role || selectedRole,
-      entityName: values.organization,
-    });
-    toast.success(
-      `${ROLE_META[created.role].label} Account Created`,
-      `Signed in as ${created.name}`
-    );
-    navigate(ROLE_META[created.role].homePath);
+    setAuthSuccess('');
+    setIsSubmitting(true);
+    try {
+      const result = await erpService.signUp({
+        fullName: values.fullName,
+        email: values.email,
+        phone: values.phone,
+        state: values.state,
+        role: values.role || selectedRole,
+        organization: values.organization,
+        password: values.password,
+      });
+
+      if (result.requiresEmailVerification) {
+        setAuthSuccess(`Verification email sent to ${result.email}. Confirm your inbox, then sign in.`);
+        toast.info('Verify Your Email', `Confirmation link sent to ${result.email}.`);
+        setMode('signin');
+        return;
+      }
+
+      if (result.user) {
+        setAuthenticatedUser(result.user);
+        toast.success(
+          `${ROLE_META[result.user.role]?.label || 'Account'} Created`,
+          `Signed in as ${result.user.name}`
+        );
+        navigate(ROLE_META[result.user.role]?.homePath || '/');
+      }
+    } catch (err) {
+      const msg = err?.response?.data?.message || err?.message || 'Could not create account.';
+      setAuthError(msg);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const activeRoleMeta = ROLE_META[selectedRole];
@@ -221,7 +280,18 @@ export function LoginPage() {
             <p className="text-[11px] text-slate-500 leading-relaxed px-0.5">
               {activeRoleMeta?.description}
             </p>
+            <p className="text-[10px] font-semibold text-emerald-700 px-0.5">
+              {erpService.isSupabaseMode()
+                ? 'Auth Provider: Supabase JWT + Express Role Guard'
+                : 'Auth Provider: Express JWT + Role Guard (add Supabase keys in .env to enable Supabase Auth)'}
+            </p>
           </div>
+
+          {authSuccess && (
+            <div className="mb-4">
+              <FeedbackAlert type="success" title="Check Your Email" message={authSuccess} />
+            </div>
+          )}
 
           {authError && (
             <div className="mb-4">
@@ -273,9 +343,10 @@ export function LoginPage() {
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white font-semibold text-sm shadow-md transition-all inline-flex items-center justify-center gap-2"
+                disabled={isSubmitting}
+                className="w-full py-3 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] disabled:opacity-60 text-white font-semibold text-sm shadow-md transition-all inline-flex items-center justify-center gap-2"
               >
-                <span>Sign In to {activeRoleMeta?.shortLabel} Portal</span>
+                <span>{isSubmitting ? 'Signing in...' : `Sign In to ${activeRoleMeta?.shortLabel} Portal`}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>
@@ -372,9 +443,10 @@ export function LoginPage() {
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white font-semibold text-sm shadow-md transition-all inline-flex items-center justify-center gap-2"
+                disabled={isSubmitting}
+                className="w-full py-3 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] disabled:opacity-60 text-white font-semibold text-sm shadow-md transition-all inline-flex items-center justify-center gap-2"
               >
-                <span>Create Account &amp; Enter {activeRoleMeta?.shortLabel} Portal</span>
+                <span>{isSubmitting ? 'Creating account...' : `Create Account & Enter ${activeRoleMeta?.shortLabel} Portal`}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { ROLES } from '../config/brand';
+import { isSupabaseConfigured } from '../lib/supabaseClient';
 import { useAppStore } from '../store/useAppStore';
 import { PublicLayout } from '../layouts/PublicLayout';
 import { DashboardLayout } from '../layouts/DashboardLayout';
@@ -95,9 +96,12 @@ import {
   AccountsVerificationPage,
 } from '../pages/accounts/AccountsPages';
 
-function ProtectedRoute({ allowedRoles, children }) {
+function ProtectedRoute({ allowedRoles, allowPublicDemo = false, children }) {
   const { isAuthenticated, currentUser } = useAppStore();
 
+  if (allowPublicDemo && !isSupabaseConfigured && !isAuthenticated) {
+    return children;
+  }
   if (!isAuthenticated || !currentUser) {
     return <Navigate to="/login" replace />;
   }
@@ -242,7 +246,14 @@ export function AppRouter() {
       </Route>
 
       {/* Customer Portal (FlameGo Concept 1 Screen 4) */}
-      <Route path="/customer" element={<CustomerLayout />}>
+      <Route
+        path="/customer"
+        element={
+          <ProtectedRoute allowedRoles={[ROLES.CUSTOMER, ROLES.SUPER_ADMIN]} allowPublicDemo>
+            <CustomerLayout />
+          </ProtectedRoute>
+        }
+      >
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<CustomerDashboardPage />} />
         <Route path="bookings" element={<CustomerBookingsPage />} />

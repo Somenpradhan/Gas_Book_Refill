@@ -35,6 +35,7 @@ import {
   X,
 } from 'lucide-react';
 import { BRAND, ROLE_META, ROLES } from '../config/brand';
+import { erpService } from '../services/apiClient';
 import { useAppStore } from '../store/useAppStore';
 import { useToast } from '../components/ui/ToastProvider';
 
@@ -126,8 +127,8 @@ export function DashboardLayout() {
     }
   };
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await erpService.logout();
     navigate('/login');
   };
 

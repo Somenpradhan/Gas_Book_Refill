@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { ROLE_META, ROLES } from '../../config/brand';
+import { erpService } from '../../services/apiClient';
 import { useAppStore } from '../../store/useAppStore';
 import { formatINR } from '../../utils/formatters';
 import { Button, Card, Modal } from '../../components/ui/Primitives';
@@ -94,8 +95,8 @@ export function CustomerLayout() {
 
         <button
           type="button"
-          onClick={() => {
-            logout();
+          onClick={async () => {
+            await erpService.logout();
             navigate('/login');
           }}
           className="mt-4 flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-slate-400 transition-colors hover:bg-red-500/10 hover:text-red-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-300"

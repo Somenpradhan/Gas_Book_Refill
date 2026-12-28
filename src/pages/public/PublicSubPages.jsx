@@ -7,7 +7,9 @@ import {
   ArrowRight,
   Building2,
   CheckCircle2,
+  Clock,
   Cylinder,
+  ExternalLink,
   Factory,
   Mail,
   MapPin,
@@ -625,18 +627,31 @@ const contactSchema = z.object({
   message: z.string().min(10, 'Please enter at least 10 characters'),
 });
 
+const CONTACT_TOPICS = [
+  'Distributor / C&F Franchise Inquiry',
+  'Dealer Franchise / ALDS Station',
+  'Domestic / Hotel / Industrial LPG',
+  'Plant Joint Venture & Bulk Supply',
+  'Register Complaint (+91-8906942207)',
+];
+
 export function ContactPage() {
   const toast = useToast();
   const [submitted, setSubmitted] = useState(false);
+  const [selectedOfficeFilter, setSelectedOfficeFilter] = useState('All');
   const {
     register,
     handleSubmit,
     reset,
+    watch,
+    setValue,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(contactSchema),
-    defaultValues: { topic: 'Distributor / C&F Franchise Inquiry' },
+    defaultValues: { topic: CONTACT_TOPICS[0] },
   });
+
+  const activeTopic = watch('topic');
 
   const onSubmit = () => {
     setSubmitted(true);
@@ -644,189 +659,363 @@ export function ContactPage() {
     reset();
   };
 
+  const visibleStateOffices =
+    selectedOfficeFilter === 'All'
+      ? BHARAT_FUEL_CATALOG.stateOffices
+      : selectedOfficeFilter === 'Kolkata HQ'
+      ? []
+      : BHARAT_FUEL_CATALOG.stateOffices.filter((s) => s.state === selectedOfficeFilter);
+
+  const showCorporateCard = selectedOfficeFilter === 'All' || selectedOfficeFilter === 'Kolkata HQ';
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-10">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-5 space-y-6">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-industrial-orange">Get In Touch</p>
-            <h1 className="text-3xl font-extrabold text-navy-900 font-heading mt-1">Contact Us — {BRAND.shortName}</h1>
-            <p className="text-sm text-ink-secondary mt-2 leading-relaxed">
-              {BRAND.parentCompany} — Reach our Corporate Office (Kolkata), State Offices, Bottling Plants, or Helpline.
-            </p>
-          </div>
-          <Card className="p-6 space-y-5 text-sm">
-            <div className="flex items-start gap-3.5">
-              <div className="w-9 h-9 rounded-lg bg-orange-50 border border-orange-100 flex items-center justify-center shrink-0">
-                <Building2 className="w-4 h-4 text-industrial-orange" />
-              </div>
-              <div>
-                <p className="font-semibold text-navy-900">Corporate Office (Kolkata)</p>
-                <p className="text-xs text-ink-secondary mt-1 leading-relaxed">{BRAND.hqAddress}</p>
-                <p className="text-xs font-semibold text-navy-900 mt-3">Office Hours &amp; Pin</p>
-                <p className="text-xs text-ink-secondary mt-0.5">{BRAND.officePinAddress}</p>
-                <p className="text-xs text-slate-500 mt-0.5">{BRAND.officeHours}</p>
-              </div>
-            </div>
-            <div className="pt-4 border-t border-slate-100 flex items-start gap-3.5">
-              <div className="w-9 h-9 rounded-lg bg-orange-50 border border-orange-100 flex items-center justify-center shrink-0">
-                <Phone className="w-4 h-4 text-industrial-orange" />
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
-                <div>
-                  <p className="font-semibold text-navy-900">Call Us</p>
-                  <a
-                    href={`tel:${BRAND.supportPhone}`}
-                    className="text-xs text-ink-secondary hover:text-industrial-orange mt-0.5 tabular-nums inline-block font-medium"
-                  >
+    <div className="bg-gradient-to-b from-[#FDF7F1] via-white to-[#FDF7F1]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 sm:py-12 space-y-12">
+        {/* 1. Dark Midnight Navy Operations & Helpline Command Header */}
+        <section className="rounded-3xl bg-gradient-to-br from-[#101D30] via-[#15253D] to-[#1F1A1C] text-white border border-white/10 shadow-elevated p-6 sm:p-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 space-y-5">
+              <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold uppercase tracking-widest text-orange-300">
+                <span className="w-2 h-2 rounded-full bg-[#16865C] animate-pulse" />
+                {BRAND.parentCompany} • Official Contact &amp; Helpline
+              </span>
+              <h1 className="text-3xl sm:text-5xl font-extrabold font-heading leading-[1.08] tracking-tight">
+                Contact Us — <span className="text-[#FB923C]">{BRAND.shortName}</span>
+              </h1>
+              <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+                Connect directly with our Kolkata Corporate Headquarters, State Offices across 9 states, Bottling Plant desks, or register a priority customer/supply complaint.
+              </p>
+
+              {/* 3 Instant Action Tiles inside Dark Banner */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                <a
+                  href={`tel:${BRAND.supportPhone}`}
+                  className="group p-4 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 hover:border-[#FB923C]/70 transition-all"
+                >
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-orange-300">
+                    <Phone className="w-3.5 h-3.5" /> Call Us
+                  </span>
+                  <p className="font-heading font-extrabold text-base text-white mt-1.5 tabular-nums group-hover:text-orange-200">
                     {BRAND.supportPhone}
-                  </a>
-                </div>
-                <div>
-                  <p className="font-semibold text-navy-900">Register Complain</p>
-                  <a
-                    href={`tel:${BRAND.complaintPhone}`}
-                    className="text-xs text-ink-secondary hover:text-industrial-orange mt-0.5 tabular-nums inline-block font-medium"
-                  >
+                  </p>
+                  <span className="text-[11px] text-slate-400">Direct Officer Line</span>
+                </a>
+
+                <a
+                  href={`tel:${BRAND.complaintPhone}`}
+                  className="group p-4 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 hover:border-[#FB923C]/70 transition-all"
+                >
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-orange-300">
+                    <ShieldCheck className="w-3.5 h-3.5" /> Register Complain
+                  </span>
+                  <p className="font-heading font-extrabold text-base text-white mt-1.5 tabular-nums group-hover:text-orange-200">
                     {BRAND.complaintPhone}
+                  </p>
+                  <span className="text-[11px] text-slate-400">Priority Resolution Desk</span>
+                </a>
+
+                <div className="p-4 rounded-2xl bg-white/[0.07] border border-white/10">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-orange-300">
+                    <Clock className="w-3.5 h-3.5" /> Office Hours
+                  </span>
+                  <p className="font-heading font-bold text-sm text-white mt-1.5">
+                    {BRAND.officePinAddress}
+                  </p>
+                  <span className="text-[11px] text-slate-300 block mt-0.5">{BRAND.officeHours}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Translucent Corporate HQ & Official Emails Panel */}
+            <div className="lg:col-span-5 rounded-2xl bg-white/[0.06] border border-white/12 p-6 space-y-5">
+              <div className="flex items-start gap-3">
+                <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#FB923C] to-[#EA580C] flex items-center justify-center shrink-0">
+                  <Building2 className="w-4 h-4 text-white" />
+                </span>
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-orange-300 block">
+                    Corporate Headquarters
+                  </span>
+                  <p className="font-heading font-bold text-sm text-white mt-0.5">
+                    Corporate Office (Kolkata)
+                  </p>
+                  <p className="text-xs text-slate-300 mt-1 leading-relaxed">{BRAND.hqAddress}</p>
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-white/10 space-y-2.5">
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-orange-300">
+                  <Mail className="w-3.5 h-3.5" /> Official Email Channels
+                </span>
+                {[BRAND.supportEmail, BRAND.gmailSupport, BRAND.altEmail].map((emailAddr) => (
+                  <a
+                    key={emailAddr}
+                    href={`mailto:${emailAddr}`}
+                    className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-slate-100 hover:text-orange-200 transition-colors"
+                  >
+                    <span className="truncate">{emailAddr}</span>
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0 text-orange-300" />
                   </a>
-                </div>
+                ))}
               </div>
             </div>
-            <div className="pt-4 border-t border-slate-100 flex items-start gap-3.5">
-              <div className="w-9 h-9 rounded-lg bg-orange-50 border border-orange-100 flex items-center justify-center shrink-0">
-                <Mail className="w-4 h-4 text-industrial-orange" />
-              </div>
-              <div className="space-y-1">
-                <p className="font-semibold text-navy-900">Email Address</p>
-                <a href={`mailto:${BRAND.supportEmail}`} className="block text-xs text-ink-secondary hover:text-industrial-orange">
-                  {BRAND.supportEmail}
-                </a>
-                <a href={`mailto:${BRAND.gmailSupport}`} className="block text-xs text-ink-secondary hover:text-industrial-orange">
-                  {BRAND.gmailSupport}
-                </a>
-                <a href={`mailto:${BRAND.altEmail}`} className="block text-xs text-ink-secondary hover:text-industrial-orange">
-                  {BRAND.altEmail}
-                </a>
-              </div>
-            </div>
-          </Card>
-        </div>
+          </div>
+        </section>
 
-        <div className="lg:col-span-7">
-          <Card className="p-6 sm:p-8">
-            <h2 className="text-lg font-bold text-navy-900 font-heading mb-1">Contact Form — Get In Touch</h2>
-            <p className="text-xs text-ink-secondary mb-5">
-              Submit your inquiry for Domestic, Hotel/Commercial, Industrial LPG, ALDS, or Franchise &amp; C&amp;F support.
-            </p>
-            {submitted && (
-              <div className="mb-4 p-3.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-                Thank you. Your inquiry has been logged with the Bharat Fuel support desk.
-              </div>
-            )}
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-xs font-semibold text-ink-primary block mb-1">Full Name</label>
-                  <input
-                    {...register('fullName')}
-                    className="w-full px-3 py-2 text-sm border border-surface-border rounded-md"
-                    placeholder="Your Full Name"
-                  />
-                  {errors.fullName && <p className="text-xs text-status-danger mt-1">{errors.fullName.message}</p>}
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-ink-primary block mb-1">Email Address</label>
-                  <input
-                    {...register('email')}
-                    className="w-full px-3 py-2 text-sm border border-surface-border rounded-md"
-                    placeholder="info@trinetrapetroleum.com"
-                  />
-                  {errors.email && <p className="text-xs text-status-danger mt-1">{errors.email.message}</p>}
-                </div>
+        {/* 2. Interactive Contact Form + Industrial Bottling Plants Split Showcase */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          <div className="lg:col-span-7 rounded-3xl bg-white border border-orange-100 shadow-elevated p-6 sm:p-8 flex flex-col justify-between">
+            <div className="space-y-6">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-widest text-[#EA580C]">
+                  Get In Touch
+                </span>
+                <h2 className="text-2xl font-extrabold text-[#101D30] font-heading mt-1">
+                  Contact Form — Direct Desk Routing
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                  Choose an inquiry category below and our operations desk will reach back within 1 business day.
+                </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {submitted && (
+                <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium flex items-center gap-2.5">
+                  <CheckCircle2 className="w-5 h-5 shrink-0 text-[#16865C]" />
+                  <span>Thank you. Your ticket has been logged with the Bharat Fuel regional support desk.</span>
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+                {/* Interactive Pill Selector for Inquiry Topic */}
                 <div>
-                  <label className="text-xs font-semibold text-ink-primary block mb-1">Phone Number</label>
+                  <label className="text-xs font-bold text-[#101D30] block mb-2">
+                    Select Inquiry Topic
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {CONTACT_TOPICS.map((topicItem) => {
+                      const active = activeTopic === topicItem;
+                      return (
+                        <button
+                          key={topicItem}
+                          type="button"
+                          onClick={() => setValue('topic', topicItem, { shouldValidate: true })}
+                          className={`px-3.5 py-2 rounded-full text-xs font-semibold border transition-all ${
+                            active
+                              ? 'bg-[#101D30] text-white border-[#101D30] shadow-sm'
+                              : 'bg-[#FDF7F1] text-slate-700 border-orange-200/70 hover:border-[#EA580C]'
+                          }`}
+                        >
+                          {topicItem}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <input type="hidden" {...register('topic')} />
+                  {errors.topic && <p className="text-xs text-status-danger mt-1">{errors.topic.message}</p>}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs font-bold text-[#172033] block mb-1.5">Full Name</label>
+                    <input
+                      {...register('fullName')}
+                      className="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl bg-[#FDF7F1]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
+                      placeholder="Your Full Name"
+                    />
+                    {errors.fullName && <p className="text-xs text-status-danger mt-1">{errors.fullName.message}</p>}
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#172033] block mb-1.5">Email Address</label>
+                    <input
+                      {...register('email')}
+                      className="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl bg-[#FDF7F1]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
+                      placeholder="info@trinetrapetroleum.com"
+                    />
+                    {errors.email && <p className="text-xs text-status-danger mt-1">{errors.email.message}</p>}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold text-[#172033] block mb-1.5">Phone Number</label>
                   <input
                     {...register('phone')}
-                    className="w-full px-3 py-2 text-sm border border-surface-border rounded-md"
+                    className="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl bg-[#FDF7F1]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
                     placeholder="+91 89298 58040"
                   />
                   {errors.phone && <p className="text-xs text-status-danger mt-1">{errors.phone.message}</p>}
                 </div>
+
                 <div>
-                  <label className="text-xs font-semibold text-ink-primary block mb-1">Inquiry Topic</label>
-                  <select
-                    {...register('topic')}
-                    className="w-full px-3 py-2 text-sm border border-surface-border rounded-md bg-white"
+                  <label className="text-xs font-bold text-[#172033] block mb-1.5">Message</label>
+                  <textarea
+                    {...register('message')}
+                    rows={4}
+                    className="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl bg-[#FDF7F1]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
+                    placeholder="Share your state, city, service requirement, or complaint details..."
+                  />
+                  {errors.message && <p className="text-xs text-status-danger mt-1">{errors.message.message}</p>}
+                </div>
+
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-sm font-semibold shadow-md transition-all"
+                >
+                  <span>Submit Now</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </form>
+            </div>
+          </div>
+
+          {/* Right Photographic Bottling Plants Card */}
+          <div className="lg:col-span-5 rounded-3xl bg-white border border-slate-200 shadow-elevated overflow-hidden flex flex-col">
+            <div className="relative h-44 bg-[#101D30] overflow-hidden">
+              <img
+                src="/images/bottling-plant.jpg"
+                alt="Bharat Fuel LPG bottling plant network"
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#101D30] via-[#101D30]/40 to-transparent" />
+              <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-2">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-orange-300 block">
+                    Manufacturing Hubs
+                  </span>
+                  <h2 className="font-heading font-extrabold text-xl text-white">
+                    Bottling Plant Addresses
+                  </h2>
+                </div>
+                <Factory className="w-6 h-6 text-[#FB923C] shrink-0" />
+              </div>
+            </div>
+
+            <div className="p-5 sm:p-6 space-y-3.5 flex-1 flex flex-col justify-between">
+              <div className="space-y-3">
+                {BHARAT_FUEL_CATALOG.bottlingPlants.map((plant, idx) => (
+                  <div
+                    key={plant.name}
+                    className="p-4 rounded-2xl bg-[#FDF7F1]/75 border border-orange-200/60 hover:border-[#EA580C]/60 transition-colors"
                   >
-                    <option>Distributor / C&amp;F Franchise Inquiry</option>
-                    <option>Dealer Franchise / ALDS Station</option>
-                    <option>Domestic / Hotel / Industrial LPG</option>
-                    <option>Plant Joint Venture &amp; Bulk Supply</option>
-                    <option>Register Complaint (+91-8906942207)</option>
-                  </select>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#EA580C]">
+                        Plant 0{idx + 1}
+                      </span>
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(plant.address)}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#101D30] hover:text-[#EA580C]"
+                      >
+                        Map <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
+                    <p className="font-heading font-bold text-sm text-[#101D30] mt-1">{plant.name}</p>
+                    <p className="text-xs text-slate-600 mt-1 leading-relaxed">{plant.address}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                <span>Turnkey JV &amp; Plant Leasing Support</span>
+                <Link to="/services" className="font-bold text-[#EA580C] hover:underline">
+                  View Divisions →
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 3. Interactive Filterable Corporate & 9 State Offices Directory */}
+        <section className="rounded-3xl bg-white border border-slate-200 shadow-elevated p-6 sm:p-8 space-y-6">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#EA580C]">
+                Pan-India Presence
+              </span>
+              <h2 className="text-2xl font-extrabold text-[#101D30] font-heading mt-1">
+                Corporate Office &amp; State Offices Directory
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {['All', 'Kolkata HQ', ...BHARAT_FUEL_CATALOG.stateOffices.map((s) => s.state)].map((filterKey) => (
+                <button
+                  key={filterKey}
+                  type="button"
+                  onClick={() => setSelectedOfficeFilter(filterKey)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+                    selectedOfficeFilter === filterKey
+                      ? 'bg-[#101D30] text-white border-[#101D30] shadow-xs'
+                      : 'bg-[#FDF7F1] text-slate-700 border-orange-200/70 hover:border-[#EA580C]'
+                  }`}
+                >
+                  {filterKey === 'All' ? 'All Offices (10)' : filterKey}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {showCorporateCard &&
+              BHARAT_FUEL_CATALOG.corporateOffices.map((off) => (
+                <div
+                  key={off.label}
+                  className="p-5 rounded-2xl bg-gradient-to-br from-[#101D30] to-[#1A2D49] text-white border border-white/10 shadow-sm flex flex-col justify-between gap-4"
+                >
+                  <div>
+                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#EA580C] text-white text-[10px] font-bold uppercase tracking-wider">
+                      Headquarters
+                    </span>
+                    <h3 className="font-heading font-bold text-base mt-2.5">{off.label}</h3>
+                    <p className="text-xs text-slate-300 mt-1.5 leading-relaxed">{off.address}</p>
+                  </div>
+                  <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs">
+                    <span className="text-orange-200 font-semibold">{BRAND.supportPhone}</span>
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(off.address)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold text-white hover:text-orange-300"
+                    >
+                      Find on Map <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+                </div>
+              ))}
+
+            {visibleStateOffices.map((st, idx) => (
+              <div
+                key={st.state}
+                className="p-5 rounded-2xl bg-[#FDF7F1]/65 border border-orange-200/70 hover:border-[#EA580C] hover:bg-white hover:shadow-card transition-all flex flex-col justify-between gap-4"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#EA580C]">
+                      <MapPin className="w-3.5 h-3.5" /> {st.state} Office
+                    </span>
+                    <span className="text-[11px] font-mono font-bold text-slate-400">
+                      0{idx + 1}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#172033] mt-2 leading-relaxed">{st.address}</p>
+                </div>
+                <div className="pt-3 border-t border-orange-100 flex items-center justify-between text-xs">
+                  <a href={`tel:${BRAND.supportPhone}`} className="font-semibold text-slate-600 hover:text-[#EA580C]">
+                    Call Helpline
+                  </a>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(st.address)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 font-bold text-[#101D30] hover:text-[#EA580C]"
+                  >
+                    Find on Map <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
                 </div>
               </div>
-
-              <div>
-                <label className="text-xs font-semibold text-ink-primary block mb-1">Message</label>
-                <textarea
-                  {...register('message')}
-                  rows={4}
-                  className="w-full px-3 py-2 text-sm border border-surface-border rounded-md"
-                  placeholder="Share your state, city, service requirement, or complaint details..."
-                />
-                {errors.message && <p className="text-xs text-status-danger mt-1">{errors.message.message}</p>}
-              </div>
-
-              <Button type="submit" variant="accent">
-                Submit Now
-              </Button>
-            </form>
-          </Card>
-        </div>
-      </div>
-      {/* Bharat Fuel Bottling Plants & National State Office Directory */}
-      <div className="space-y-6">
-        <Card className="p-6">
-          <h2 className="text-lg font-bold text-navy-900 font-heading mb-4 flex items-center gap-2">
-            <Factory className="w-5 h-5 text-industrial-orange" />
-            Bottling Plant Addresses
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {BHARAT_FUEL_CATALOG.bottlingPlants.map((plant) => (
-              <div key={plant.name} className="p-4 rounded-lg bg-slate-50 border border-surface-border">
-                <p className="text-sm font-bold text-navy-900">{plant.name}</p>
-                <p className="text-xs text-ink-secondary mt-1.5 leading-relaxed">{plant.address}</p>
-              </div>
             ))}
           </div>
-        </Card>
-
-        <Card className="p-6">
-          <h2 className="text-lg font-bold text-navy-900 font-heading mb-4 flex items-center gap-2">
-            <Building2 className="w-5 h-5 text-industrial-orange" />
-            Corporate Office &amp; State Offices
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {BHARAT_FUEL_CATALOG.corporateOffices.map((off) => (
-              <div key={off.label} className="p-3.5 rounded-lg bg-orange-50/50 border border-orange-200/70">
-                <p className="text-xs font-bold text-industrial-orange">{off.label}</p>
-                <p className="text-xs text-navy-900 mt-1 leading-relaxed">{off.address}</p>
-              </div>
-            ))}
-            {BHARAT_FUEL_CATALOG.stateOffices.map((st) => (
-              <div key={st.state} className="p-3.5 rounded-lg bg-slate-50 border border-surface-border">
-                <p className="text-xs font-bold text-navy-900">{st.state} State Office</p>
-                <p className="text-xs text-ink-secondary mt-1 leading-relaxed">{st.address}</p>
-              </div>
-            ))}
-          </div>
-        </Card>
+        </section>
       </div>
     </div>
   );

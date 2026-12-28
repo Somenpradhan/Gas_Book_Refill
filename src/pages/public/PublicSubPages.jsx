@@ -638,10 +638,7 @@ const CONTACT_TOPICS = [
 export function ContactPage() {
   const toast = useToast();
   const [submitted, setSubmitted] = useState(false);
-  const [directoryTab, setDirectoryTab] = useState('states');
-  const [selectedStateName, setSelectedStateName] = useState(
-    BHARAT_FUEL_CATALOG.stateOffices[0]?.state || 'Odisha'
-  );
+  const [selectedOfficeFilter, setSelectedOfficeFilter] = useState('All');
   const {
     register,
     handleSubmit,
@@ -658,9 +655,14 @@ export function ContactPage() {
     reset();
   };
 
-  const activeStateOffice =
-    BHARAT_FUEL_CATALOG.stateOffices.find((s) => s.state === selectedStateName) ||
-    BHARAT_FUEL_CATALOG.stateOffices[0];
+  const visibleStateOffices =
+    selectedOfficeFilter === 'All'
+      ? BHARAT_FUEL_CATALOG.stateOffices
+      : selectedOfficeFilter === 'Kolkata HQ'
+      ? []
+      : BHARAT_FUEL_CATALOG.stateOffices.filter((s) => s.state === selectedOfficeFilter);
+
+  const showCorporateCard = selectedOfficeFilter === 'All' || selectedOfficeFilter === 'Kolkata HQ';
 
   return (
     <div className="bg-gradient-to-b from-[#FDF7F1] via-white to-[#FDF7F1]">
@@ -832,117 +834,131 @@ export function ContactPage() {
             </form>
           </div>
 
-          {/* Right Clean Tabbed Directory (No Giant Cluttered Grids) */}
-          <div className="lg:col-span-5 rounded-3xl bg-white border border-slate-200 shadow-elevated p-6 sm:p-7 space-y-5">
+          {/* Right Clean Bottling Plant Addresses Card */}
+          <div className="lg:col-span-5 rounded-3xl bg-white border border-slate-200 shadow-elevated p-6 sm:p-7 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-heading font-extrabold text-lg text-[#101D30]">
-                Offices &amp; Bottling Plants
+              <h2 className="font-heading font-extrabold text-lg text-[#101D30] flex items-center gap-2">
+                <Factory className="w-5 h-5 text-[#EA580C]" />
+                <span>Bottling Plant Addresses</span>
               </h2>
-              <div className="inline-flex rounded-full bg-[#FDF7F1] border border-orange-200/70 p-0.5 text-xs font-semibold">
-                <button
-                  type="button"
-                  onClick={() => setDirectoryTab('states')}
-                  className={`px-3 py-1 rounded-full transition-colors ${
-                    directoryTab === 'states' ? 'bg-[#101D30] text-white' : 'text-slate-600 hover:text-[#101D30]'
-                  }`}
-                >
-                  State Offices (9)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDirectoryTab('plants')}
-                  className={`px-3 py-1 rounded-full transition-colors ${
-                    directoryTab === 'plants' ? 'bg-[#101D30] text-white' : 'text-slate-600 hover:text-[#101D30]'
-                  }`}
-                >
-                  Plants (3)
-                </button>
-              </div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                3 Plants
+              </span>
             </div>
 
-            {directoryTab === 'states' ? (
-              <div className="space-y-4">
-                <div>
-                  <label htmlFor="state-office-select" className="text-xs font-bold text-[#172033] block mb-1.5">
-                    Select State Office
-                  </label>
-                  <select
-                    id="state-office-select"
-                    value={selectedStateName}
-                    onChange={(e) => setSelectedStateName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm font-semibold text-[#101D30] border border-slate-200 rounded-xl bg-[#FDF7F1]/50 focus:bg-white focus:outline-none focus:border-[#EA580C]"
-                  >
-                    {BHARAT_FUEL_CATALOG.stateOffices.map((s) => (
-                      <option key={s.state} value={s.state}>
-                        {s.state} State Office
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {activeStateOffice && (
-                  <div className="p-5 rounded-2xl bg-[#FDF7F1] border border-orange-200/70 space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#EA580C]">
-                        <MapPin className="w-4 h-4" /> {activeStateOffice.state} State Office
-                      </span>
-                      <a
-                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(activeStateOffice.address)}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-bold text-[#101D30] hover:text-[#EA580C]"
-                      >
-                        Find on Map <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                    </div>
-                    <p className="text-sm text-[#172033] leading-relaxed">
-                      {activeStateOffice.address}
-                    </p>
-                  </div>
-                )}
-
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {BHARAT_FUEL_CATALOG.stateOffices.map((s) => (
-                    <button
-                      key={s.state}
-                      type="button"
-                      onClick={() => setSelectedStateName(s.state)}
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors ${
-                        selectedStateName === s.state
-                          ? 'bg-[#EA580C] text-white border-[#EA580C]'
-                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-[#EA580C]'
-                      }`}
+            <div className="space-y-3">
+              {BHARAT_FUEL_CATALOG.bottlingPlants.map((plant) => (
+                <div
+                  key={plant.name}
+                  className="p-4 rounded-2xl bg-[#FDF7F1]/75 border border-orange-200/60 space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[#101D30]">{plant.name}</span>
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(plant.address)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#EA580C] hover:underline"
                     >
-                      {s.state}
-                    </button>
-                  ))}
+                      Map <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                  <p className="text-xs text-slate-600 leading-relaxed">{plant.address}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Corporate & Regional State Offices Directory (Kept Intact) */}
+        <section className="rounded-3xl bg-white border border-slate-200 shadow-elevated p-6 sm:p-8 space-y-6">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#EA580C]">
+                Pan-India Presence
+              </span>
+              <h2 className="text-2xl font-extrabold text-[#101D30] font-heading mt-1">
+                Corporate &amp; Regional State Offices
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {['All', 'Kolkata HQ', ...BHARAT_FUEL_CATALOG.stateOffices.map((s) => s.state)].map((filterKey) => (
+                <button
+                  key={filterKey}
+                  type="button"
+                  onClick={() => setSelectedOfficeFilter(filterKey)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+                    selectedOfficeFilter === filterKey
+                      ? 'bg-[#101D30] text-white border-[#101D30] shadow-xs'
+                      : 'bg-[#FDF7F1] text-slate-700 border-orange-200/70 hover:border-[#EA580C]'
+                  }`}
+                >
+                  {filterKey === 'All' ? 'All Offices (10)' : filterKey}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {showCorporateCard &&
+              BHARAT_FUEL_CATALOG.corporateOffices.map((off) => (
+                <div
+                  key={off.label}
+                  className="p-5 rounded-2xl bg-gradient-to-br from-[#101D30] to-[#1A2D49] text-white border border-white/10 shadow-sm flex flex-col justify-between gap-4"
+                >
+                  <div>
+                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#EA580C] text-white text-[10px] font-bold uppercase tracking-wider">
+                      Headquarters
+                    </span>
+                    <h3 className="font-heading font-bold text-base mt-2.5">{off.label}</h3>
+                    <p className="text-xs text-slate-300 mt-1.5 leading-relaxed">{off.address}</p>
+                  </div>
+                  <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs">
+                    <span className="text-orange-200 font-semibold">{BRAND.supportPhone}</span>
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(off.address)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold text-white hover:text-orange-300"
+                    >
+                      Find on Map <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+                </div>
+              ))}
+
+            {visibleStateOffices.map((st, idx) => (
+              <div
+                key={st.state}
+                className="p-5 rounded-2xl bg-[#FDF7F1]/65 border border-orange-200/70 hover:border-[#EA580C] hover:bg-white hover:shadow-card transition-all flex flex-col justify-between gap-4"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#EA580C]">
+                      <MapPin className="w-3.5 h-3.5" /> {st.state} Office
+                    </span>
+                    <span className="text-[11px] font-mono font-bold text-slate-400">
+                      0{idx + 1}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#172033] mt-2 leading-relaxed">{st.address}</p>
+                </div>
+                <div className="pt-3 border-t border-orange-100 flex items-center justify-between text-xs">
+                  <a href={`tel:${BRAND.supportPhone}`} className="font-semibold text-slate-600 hover:text-[#EA580C]">
+                    Call Helpline
+                  </a>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(st.address)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 font-bold text-[#101D30] hover:text-[#EA580C]"
+                  >
+                    Find on Map <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
                 </div>
               </div>
-            ) : (
-              <div className="space-y-3">
-                {BHARAT_FUEL_CATALOG.bottlingPlants.map((plant) => (
-                  <div
-                    key={plant.name}
-                    className="p-4 rounded-2xl bg-[#FDF7F1]/75 border border-orange-200/60 space-y-1.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#101D30]">
-                        <Factory className="w-3.5 h-3.5 text-[#EA580C]" /> {plant.name}
-                      </span>
-                      <a
-                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(plant.address)}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#EA580C] hover:underline"
-                      >
-                        Map <ExternalLink className="w-3 h-3" />
-                      </a>
-                    </div>
-                    <p className="text-xs text-slate-600 leading-relaxed">{plant.address}</p>
-                  </div>
-                ))}
-              </div>
-            )}
+            ))}
           </div>
         </section>
       </div>

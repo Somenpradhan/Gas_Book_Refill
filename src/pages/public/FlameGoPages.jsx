@@ -25,9 +25,9 @@ import { useToast } from '../../components/ui/ToastProvider';
 import { InteractiveCylinder3D } from '../../components/common/InteractiveCylinder3D';
 
 const BOOKING_PROVIDERS = [
-  { id: 'Indane', name: 'Indane', sub: 'IndianOil', color: 'text-[#EA580C]' },
-  { id: 'Bharatgas', name: 'Bharatgas', sub: 'BPCL', color: 'text-[#1D4ED8]' },
-  { id: 'HP GAS', name: 'HP GAS', sub: 'HPCL', color: 'text-[#16865C]' },
+  { id: 'Bharat Fuel Domestic', name: 'Domestic', sub: '4–15 kg Cylinders', color: 'text-[#EA580C]' },
+  { id: 'Bharat Fuel Commercial', name: 'Commercial', sub: '17–33 kg Hotel LPG', color: 'text-[#1D4ED8]' },
+  { id: 'Bharat Fuel Industrial', name: 'Industrial', sub: '43–47 kg & LOT/VOT', color: 'text-[#16865C]' },
 ];
 
 export function BookRefillPage() {
@@ -37,27 +37,35 @@ export function BookRefillPage() {
   const location = useLocation();
   const params = new URLSearchParams(location.search);
 
-  const [provider, setProvider] = useState(params.get('provider') || 'Indane');
+  const [provider, setProvider] = useState(params.get('provider') || 'Bharat Fuel Domestic');
   const [consumerNumber, setConsumerNumber] = useState('');
-  const [cylinderType, setCylinderType] = useState('14.2 kg (Domestic)');
+  const [cylinderType, setCylinderType] = useState(
+    (params.get('provider') || '').includes('Commercial')
+      ? '19 kg (Commercial)'
+      : (params.get('provider') || '').includes('Industrial')
+      ? '47 kg (Industrial)'
+      : '14.2 kg (Domestic)'
+  );
   const [selectedState, setSelectedState] = useState('Odisha');
   const [address, setAddress] = useState('Flat 402, Sai Enclave, Patia, Bhubaneswar, Odisha 751024');
   const [bookedOrder, setBookedOrder] = useState(null);
   const [viewMode, setViewMode] = useState('3d');
 
-  const selected3DVariant = cylinderType.includes('19 kg')
+  const selected3DVariant = cylinderType.includes('19 kg') || cylinderType.includes('47 kg')
     ? '19 kg'
     : cylinderType.includes('5 kg')
     ? '5 kg'
     : '14.2 kg';
 
   const unitPrice = useMemo(() => {
-    const category = cylinderType.includes('Commercial') ? 'Commercial' : 'Domestic';
-    const cap = cylinderType.includes('19 kg') ? '19 kg' : cylinderType.includes('5 kg') ? '5 kg' : '14.2 kg';
+    const isIndustrial = cylinderType.includes('47 kg') || cylinderType.includes('Industrial');
+    const category = cylinderType.includes('Commercial') || isIndustrial ? 'Commercial' : 'Domestic';
+    const cap = cylinderType.includes('19 kg') || isIndustrial ? '19 kg' : cylinderType.includes('5 kg') ? '5 kg' : '14.2 kg';
     const match =
       pricing.find((p) => p.state === selectedState && p.category === category && p.capacity === cap) ||
       pricing.find((p) => p.category === category && p.capacity === cap);
-    return match ? match.referencePrice : 950;
+    if (!match) return isIndustrial ? 4350 : 950;
+    return isIndustrial ? Math.round(match.referencePrice * 2.45) : match.referencePrice;
   }, [pricing, selectedState, cylinderType]);
 
   const handleSubmit = (e) => {
@@ -193,6 +201,7 @@ export function BookRefillPage() {
                     >
                       <option value="14.2 kg (Domestic)">14.2 kg (Domestic)</option>
                       <option value="19 kg (Commercial)">19 kg (Commercial)</option>
+                      <option value="47 kg (Industrial)">47 kg (Industrial)</option>
                       <option value="5 kg (Compact)">5 kg (Compact)</option>
                     </select>
                   </div>

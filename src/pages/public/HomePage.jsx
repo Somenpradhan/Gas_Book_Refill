@@ -4,15 +4,19 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
   Box,
+  Building2,
   CalendarCheck2,
   Clock,
+  Factory,
   Flame,
+  Fuel,
   Headphones,
   PhoneCall,
   RotateCw,
   ShieldCheck,
   Sparkles,
   Truck,
+  Warehouse,
   Zap,
 } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
@@ -21,32 +25,86 @@ import { formatINR } from '../../utils/formatters';
 import { TiltCard3D } from '../../components/ui/TiltCard3D';
 import { InteractiveCylinder3D } from '../../components/common/InteractiveCylinder3D';
 
-const PROVIDERS = [
+const BHARAT_FUEL_OFFERINGS = [
   {
-    id: 'Indane',
-    title: 'Indane',
-    sub: 'IndianOil LPG',
-    tag: 'Most Popular',
+    id: 'Domestic Supply',
+    title: 'Domestic LPG Supply',
+    sub: '4 kg, 6 kg, 10 kg, 12 kg, 14.2 kg & 15 kg',
+    desc: 'Instant home gas connection with minimal documentation, tamper-proof seal verification, and doorstep delivery.',
+    tag: 'For Domestic',
+    cta: 'Book Domestic Refill',
+    to: '/book-refill?provider=Bharat+Fuel+Domestic',
+    icon: Flame,
     accent: 'text-[#EA580C]',
     ring: 'hover:border-[#EA580C]',
     bar: 'bg-gradient-to-r from-[#FB923C] to-[#EA580C]',
     badgeBg: 'bg-orange-50 border-orange-200 text-[#EA580C]',
   },
   {
-    id: 'Bharatgas',
-    title: 'Bharatgas',
-    sub: 'BPCL LPG',
-    tag: 'Express Slot',
+    id: 'Commercial Supply',
+    title: 'Hotel & Commercial Supply',
+    sub: '17 kg, 19 kg, 21 kg & 33 kg Cylinders',
+    desc: 'High calorific value and high-propane LPG solutions built for hotels, restaurants, catering & hospitals.',
+    tag: 'For Hotel & Retail',
+    cta: 'Book Commercial Order',
+    to: '/book-refill?provider=Bharat+Fuel+Commercial',
+    icon: Building2,
     accent: 'text-[#1D4ED8]',
     ring: 'hover:border-[#1D4ED8]',
     bar: 'bg-[#1D4ED8]',
     badgeBg: 'bg-blue-50 border-blue-200 text-[#1D4ED8]',
   },
   {
-    id: 'HP GAS',
-    title: 'HP GAS',
-    sub: 'Hindustan Petroleum',
-    tag: 'Verified Supply',
+    id: 'Industrial Supply',
+    title: 'Industrial Gas Supply',
+    sub: '43 kg, 47 kg & LOT / VOT Systems',
+    desc: 'Heavy-capacity industrial & specialty gaseous solutions with Liquid Off-Take (LOT) & Vapour Off-Take setups.',
+    tag: 'For Industrial',
+    cta: 'Explore Industrial Spec',
+    to: '/book-refill?provider=Bharat+Fuel+Industrial',
+    icon: Factory,
+    accent: 'text-[#16865C]',
+    ring: 'hover:border-[#16865C]',
+    bar: 'bg-[#16865C]',
+    badgeBg: 'bg-emerald-50 border-emerald-200 text-[#16865C]',
+  },
+  {
+    id: 'ALDS Auto Gas',
+    title: 'Auto LPG Stations (ALDS)',
+    sub: '40–50% Fuel Cost Savings vs Petrol',
+    desc: 'Clean automotive LPG dispensing station network with Trinetra Petroleum branding, technical setup & staff training.',
+    tag: 'Auto LPG Network',
+    cta: 'Explore ALDS Program',
+    to: '/services',
+    icon: Fuel,
+    accent: 'text-[#EA580C]',
+    ring: 'hover:border-[#EA580C]',
+    bar: 'bg-gradient-to-r from-[#FB923C] to-[#EA580C]',
+    badgeBg: 'bg-orange-50 border-orange-200 text-[#EA580C]',
+  },
+  {
+    id: 'Pipeline & Bulk',
+    title: 'Pipeline & Bulk TPPL',
+    sub: 'Parallel Marketing & Manifold Supply',
+    desc: 'Chain of TPPL blending plants supplying bulk LPG to parallel marketers, packed cylinder stations & manifolds.',
+    tag: 'Bulk Blending',
+    cta: 'View Supply Network',
+    to: '/network',
+    icon: Truck,
+    accent: 'text-[#1D4ED8]',
+    ring: 'hover:border-[#1D4ED8]',
+    bar: 'bg-[#1D4ED8]',
+    badgeBg: 'bg-blue-50 border-blue-200 text-[#1D4ED8]',
+  },
+  {
+    id: 'Bottling & JV',
+    title: 'Bottling Plants & Joint Ventures',
+    sub: 'India, Bangladesh & Nepal',
+    desc: 'Modern refilling carousels, plant leasing for private/public players, government tenders & turnkey JV plants.',
+    tag: 'Plant Leasing & JV',
+    cta: 'Franchise & JV Criteria',
+    to: '/become-distributor',
+    icon: Warehouse,
     accent: 'text-[#16865C]',
     ring: 'hover:border-[#16865C]',
     bar: 'bg-[#16865C]',
@@ -306,8 +364,8 @@ export function HomePage() {
                       </span>
                       <PhoneCall className="w-4 h-4 text-slate-700 shrink-0 group-hover:text-[#EA580C] transition-colors" />
                       <div className="text-xs font-semibold text-[#172033] leading-tight">
-                        Choose Your
-                        <br className="hidden xl:block" /> Provider
+                        Choose LPG
+                        <br className="hidden xl:block" /> Service
                       </div>
                     </Link>
 
@@ -371,7 +429,7 @@ export function HomePage() {
               1
             </span>
             <span className="text-[11px] font-semibold text-[#172033] leading-tight">
-              Choose Provider
+              Choose Service
             </span>
           </Link>
           <Link to="/book-refill" className="flex flex-col items-center gap-1.5 group">
@@ -419,15 +477,15 @@ export function HomePage() {
       </section>
 
       {/* ================= OUT-OF-THE-BOX 3D SHOWCASE & PROVIDERS ================= */}
-      {/* Choose Your Provider 3D Tilt Cards */}
+      {/* Choose Your Bharat Fuel Private LPG Service 3D Tilt Cards */}
       <section className="max-w-6xl mx-auto px-4 sm:px-8 py-12 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-widest text-[#EA580C]">
-              Step 01 • Instant Provider Selection
+              Step 01 • Instant Private LPG Services (Trinetra Petroleum Pvt. Ltd.)
             </span>
             <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#172033] mt-1">
-              Choose Your LPG Provider
+              Choose Your Bharat Fuel LPG Offering
             </h2>
           </div>
 
@@ -458,30 +516,34 @@ export function HomePage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-          {PROVIDERS.map((p) => (
-            <TiltCard3D
-              key={p.id}
-              as="button"
-              onClick={() => navigate(`/book-refill?provider=${encodeURIComponent(p.id)}`)}
-              className={`bg-white border border-slate-200 ${p.ring} rounded-2xl p-6 shadow-card hover:shadow-elevated flex flex-col items-center justify-center gap-2.5 group text-center`}
-            >
-              <span className={`absolute top-0 inset-x-0 h-1 ${p.bar}`} />
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-50/70 text-slate-600">
-                {p.tag}
-              </span>
-              <div className={`w-12 h-12 rounded-full border flex items-center justify-center ${p.badgeBg}`}>
-                <Flame className="w-6 h-6" />
-              </div>
-              <span className={`font-heading font-extrabold text-xl ${p.accent}`}>
-                {p.title}
-              </span>
-              <span className="text-xs text-slate-500 font-medium">{p.sub}</span>
-              <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#172033] group-hover:text-[#EA580C]">
-                Book Now <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-              </span>
-            </TiltCard3D>
-          ))}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {BHARAT_FUEL_OFFERINGS.map((p) => {
+            const Icon = p.icon;
+            return (
+              <TiltCard3D
+                key={p.id}
+                as="button"
+                onClick={() => navigate(p.to)}
+                className={`bg-white border border-slate-200 ${p.ring} rounded-2xl p-6 shadow-card hover:shadow-elevated flex flex-col items-center justify-between gap-2.5 group text-center`}
+              >
+                <span className={`absolute top-0 inset-x-0 h-1 ${p.bar}`} />
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-50/70 text-slate-600">
+                  {p.tag}
+                </span>
+                <div className={`w-12 h-12 rounded-full border flex items-center justify-center ${p.badgeBg}`}>
+                  <Icon className="w-6 h-6" />
+                </div>
+                <span className={`font-heading font-extrabold text-xl ${p.accent}`}>
+                  {p.title}
+                </span>
+                <span className="text-xs text-slate-700 font-semibold">{p.sub}</span>
+                <p className="text-xs text-slate-500 leading-relaxed">{p.desc}</p>
+                <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#172033] group-hover:text-[#EA580C]">
+                  {p.cta} <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                </span>
+              </TiltCard3D>
+            );
+          })}
         </div>
       </section>
 

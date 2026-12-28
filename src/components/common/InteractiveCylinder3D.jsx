@@ -521,6 +521,11 @@ export function InteractiveCylinder3D({
         renderer.setSize(w, h);
       };
       window.addEventListener('resize', handleResize);
+      let resizeObserver;
+      if (typeof ResizeObserver !== 'undefined') {
+        resizeObserver = new ResizeObserver(handleResize);
+        resizeObserver.observe(container);
+      }
 
       const clock = new THREE.Clock();
 
@@ -543,6 +548,7 @@ export function InteractiveCylinder3D({
 
       return () => {
         window.removeEventListener('resize', handleResize);
+        resizeObserver?.disconnect();
         cancelAnimationFrame(frameId);
         texBundle.map.dispose();
         texBundle.bumpMap.dispose();

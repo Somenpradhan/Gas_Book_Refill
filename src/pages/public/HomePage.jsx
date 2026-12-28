@@ -163,88 +163,29 @@ const HERO_CYLINDER_VARIANTS = [
   },
 ];
 
-const REQUIREMENT_PLANS = [
-  {
-    id: '5 kg',
-    pill: '5 kg Compact',
-    badge: 'Portable & Backup',
-    title: '5 kg Compact Supply Plan',
-    desc: 'Ideal for studio apartments, outdoor catering setups, and quick emergency LPG backup.',
-    tare: '7.4 kg',
-    gross: '12.4 kg',
-    valve: 'BIS Brass',
-    to: '/book-refill?provider=Bharat+Fuel+Domestic',
-    priceFactor: 0.42,
-    baseCategory: 'domestic',
-    customSpec: {
-      weightKg: 5,
-      materialType: 'carbon_steel',
-      storageDuration: 'short',
-      mediumLabel: 'COMPACT LPG',
-      tareDisplay: '7.4 kg',
-    },
-  },
-  {
-    id: '14.2 kg',
-    pill: '14.2 kg Domestic',
+const CYLINDER_SPECS = {
+  '14.2 kg': {
+    title: '14.2 kg Domestic Steel Cylinder',
     badge: 'Household Standard',
-    title: '14.2 kg Home Kitchen Plan',
-    desc: 'Reliable everyday LPG supply for families, apartments, and regular residential cooking.',
     tare: '15.3 kg',
     gross: '29.5 kg',
-    valve: 'BIS Brass',
-    to: '/book-refill?provider=Bharat+Fuel+Domestic',
-    priceFactor: 1,
-    baseCategory: 'domestic',
-    customSpec: {
-      weightKg: 14.2,
-      materialType: 'carbon_steel',
-      storageDuration: 'short',
-      mediumLabel: 'DOMESTIC LPG',
-      tareDisplay: '15.3 kg',
-    },
+    useCase: 'Home kitchens, apartments, and daily residential cooking.',
   },
-  {
-    id: '19 kg',
-    pill: '19 kg Commercial',
-    badge: 'Hotels & Catering',
-    title: '19 kg Commercial Supply Plan',
-    desc: 'High-calorific LPG tailored for restaurants, hotels, bakeries, sweet shops, and catering kitchens.',
+  '19 kg': {
+    title: '19 kg Commercial Cylinder',
+    badge: 'Hospitality & Retail',
     tare: '19.2 kg',
     gross: '38.2 kg',
-    valve: 'Commercial Collar',
-    to: '/book-refill?provider=Bharat+Fuel+Commercial',
-    priceFactor: 1,
-    baseCategory: 'commercial',
-    customSpec: {
-      weightKg: 19,
-      materialType: 'carbon_steel',
-      storageDuration: 'depot',
-      mediumLabel: 'COMMERCIAL LPG',
-      tareDisplay: '19.2 kg',
-    },
+    useCase: 'Restaurants, hotels, bakeries, and commercial kitchens.',
   },
-  {
-    id: '47 kg',
-    pill: '47 kg Industrial',
-    badge: 'Heavy Industrial Supply',
-    title: '47 kg Industrial & Bulk Plan',
-    desc: 'High-capacity industrial tank built for factories, boilers, furnaces, and continuous production lines.',
-    tare: '45.0 kg',
-    gross: '92.0 kg',
-    valve: 'LOT / VOT Wheel',
-    to: '/book-refill?provider=Bharat+Fuel+Industrial',
-    priceFactor: 2.45,
-    baseCategory: 'commercial',
-    customSpec: {
-      weightKg: 47,
-      materialType: 'crmo_alloy',
-      storageDuration: 'long',
-      mediumLabel: 'INDUSTRIAL LPG',
-      tareDisplay: '45.0 kg',
-    },
+  '5 kg': {
+    title: '5 kg Compact Cylinder',
+    badge: 'Portable & Compact',
+    tare: '7.4 kg',
+    gross: '12.4 kg',
+    useCase: 'Studio apartments, outdoor catering, and emergency backup.',
   },
-];
+};
 
 export function HomePage() {
   const navigate = useNavigate();
@@ -252,8 +193,7 @@ export function HomePage() {
   const [selectedState, setSelectedState] = useState('Odisha');
   const [autoCycleRates, setAutoCycleRates] = useState(true);
   const [isRateHovered, setIsRateHovered] = useState(false);
-  const [selectedPlanId, setSelectedPlanId] = useState('14.2 kg');
-  const [autoRotate3D, setAutoRotate3D] = useState(true);
+  const [cylinder3DVariant, setCylinder3DVariant] = useState('14.2 kg');
   const [heroParallax, setHeroParallax] = useState({ x: 0, y: 0 });
   const [heroCylinderIdx, setHeroCylinderIdx] = useState(0);
   const [activeOfferingIdx, setActiveOfferingIdx] = useState(0);
@@ -333,14 +273,7 @@ export function HomePage() {
     };
   }, [pricing, selectedState, currentTicker]);
 
-  const activePlan = useMemo(() => {
-    const plan = REQUIREMENT_PLANS.find((p) => p.id === selectedPlanId) || REQUIREMENT_PLANS[1];
-    const baseRate = plan.baseCategory === 'commercial' ? activeRate.commercial : activeRate.domestic;
-    return {
-      ...plan,
-      estimatedPrice: Math.round(baseRate * plan.priceFactor),
-    };
-  }, [selectedPlanId, activeRate]);
+  const activeSpec = CYLINDER_SPECS[cylinder3DVariant] || CYLINDER_SPECS['14.2 kg'];
 
   const handleHeroMouseMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -774,44 +707,44 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Interactive Requirement Plan & 3D Tank Preview */}
+      {/* Interactive 360° 3D Cylinder Showcase */}
       <section className="max-w-6xl mx-auto px-4 sm:px-8 pb-12">
         <div className="rounded-3xl bg-gradient-to-br from-[#101D30] via-[#16253C] to-[#1F1A1C] text-white border border-white/10 shadow-elevated overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
             <div className="lg:col-span-6 relative p-4 sm:p-6 bg-[radial-gradient(circle_at_center,rgba(249,115,22,0.20),transparent_68%)]">
-              <InteractiveCylinder3D customSpec={activePlan.customSpec} autoRotate={autoRotate3D} />
+              <InteractiveCylinder3D variant={cylinder3DVariant} autoRotate />
             </div>
 
             <div className="lg:col-span-6 p-6 sm:p-10 space-y-6">
               <div>
                 <span className="inline-block px-3 py-1 rounded-full bg-white/10 text-[11px] font-semibold text-orange-200 border border-white/10">
-                  {activePlan.badge}
+                  {activeSpec.badge}
                 </span>
                 <h2 className="font-heading font-extrabold text-2xl sm:text-3xl mt-3">
-                  {activePlan.title}
+                  {activeSpec.title}
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
-                  {activePlan.desc}
+                  {activeSpec.useCase}
                 </p>
               </div>
 
               <div>
                 <p className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-2">
-                  Select Your Requirement Plan
+                  Switch Cylinder Grade in 3D
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {REQUIREMENT_PLANS.map((plan) => (
+                  {Object.keys(CYLINDER_SPECS).map((grade) => (
                     <button
-                      key={plan.id}
+                      key={grade}
                       type="button"
-                      onClick={() => setSelectedPlanId(plan.id)}
+                      onClick={() => setCylinder3DVariant(grade)}
                       className={`px-4 py-2 rounded-full text-xs font-semibold border transition-all ${
-                        selectedPlanId === plan.id
+                        cylinder3DVariant === grade
                           ? 'bg-gradient-to-r from-[#FB923C] to-[#EA580C] border-[#EA580C] text-white shadow-md'
                           : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'
                       }`}
                     >
-                      {plan.pill}
+                      {grade}
                     </button>
                   ))}
                 </div>
@@ -820,32 +753,30 @@ export function HomePage() {
               <div className="grid grid-cols-3 gap-3 pt-1">
                 <div className="p-3 rounded-xl bg-white/5 border border-white/10">
                   <span className="text-[10px] text-slate-400 block">Tare Weight</span>
-                  <span className="text-sm font-bold tabular-nums">{activePlan.tare}</span>
+                  <span className="text-sm font-bold tabular-nums">{activeSpec.tare}</span>
                 </div>
                 <div className="p-3 rounded-xl bg-white/5 border border-white/10">
                   <span className="text-[10px] text-slate-400 block">Gross Weight</span>
-                  <span className="text-sm font-bold tabular-nums">{activePlan.gross}</span>
+                  <span className="text-sm font-bold tabular-nums">{activeSpec.gross}</span>
                 </div>
                 <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                  <span className="text-[10px] text-slate-400 block">{selectedState} Rate</span>
-                  <span className="text-sm font-bold text-[#FB923C] tabular-nums">
-                    {formatINR(activePlan.estimatedPrice)}
-                  </span>
+                  <span className="text-[10px] text-slate-400 block">Valve</span>
+                  <span className="text-[11px] font-semibold leading-tight block mt-0.5">BIS Brass</span>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
-                  to={activePlan.to}
+                  to="/book-refill"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-xs sm:text-sm font-semibold shadow-md transition-all"
                 >
-                  Place Order Now <ArrowRight className="w-4 h-4" />
+                  Book This Cylinder <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link
                   to="/products"
                   className="inline-flex items-center gap-1.5 px-5 py-3 rounded-full border border-white/20 text-white hover:bg-white/10 text-xs sm:text-sm font-semibold transition-colors"
                 >
-                  View All Specifications
+                  Full Specifications
                 </Link>
               </div>
             </div>

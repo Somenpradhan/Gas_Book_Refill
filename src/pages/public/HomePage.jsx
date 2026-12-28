@@ -163,73 +163,88 @@ const HERO_CYLINDER_VARIANTS = [
   },
 ];
 
-const TANK_MATERIALS = [
+const REQUIREMENT_PLANS = [
   {
-    id: 'carbon_steel',
-    label: 'Carbon Steel',
-    grade: 'IS 3196 Powder Coat',
-    tareFactor: 0.98,
-    wallMm: '2.9 mm',
-    pressureBar: '16.9 Bar',
+    id: '5 kg',
+    pill: '5 kg Compact',
+    badge: 'Portable & Backup',
+    title: '5 kg Compact Supply Plan',
+    desc: 'Ideal for studio apartments, outdoor catering setups, and quick emergency LPG backup.',
+    tare: '7.4 kg',
+    gross: '12.4 kg',
+    valve: 'BIS Brass',
+    to: '/book-refill?provider=Bharat+Fuel+Domestic',
+    priceFactor: 0.42,
+    baseCategory: 'domestic',
+    customSpec: {
+      weightKg: 5,
+      materialType: 'carbon_steel',
+      storageDuration: 'short',
+      mediumLabel: 'COMPACT LPG',
+      tareDisplay: '7.4 kg',
+    },
   },
   {
-    id: 'ss316l',
-    label: 'SS 316L Stainless',
-    grade: '316L Anti-Corrosion Alloy',
-    tareFactor: 1.06,
-    wallMm: '3.4 mm',
-    pressureBar: '24.5 Bar',
+    id: '14.2 kg',
+    pill: '14.2 kg Domestic',
+    badge: 'Household Standard',
+    title: '14.2 kg Home Kitchen Plan',
+    desc: 'Reliable everyday LPG supply for families, apartments, and regular residential cooking.',
+    tare: '15.3 kg',
+    gross: '29.5 kg',
+    valve: 'BIS Brass',
+    to: '/book-refill?provider=Bharat+Fuel+Domestic',
+    priceFactor: 1,
+    baseCategory: 'domestic',
+    customSpec: {
+      weightKg: 14.2,
+      materialType: 'carbon_steel',
+      storageDuration: 'short',
+      mediumLabel: 'DOMESTIC LPG',
+      tareDisplay: '15.3 kg',
+    },
   },
   {
-    id: 'crmo_alloy',
-    label: 'Cr-Mo Alloy',
-    grade: 'Cr-Mo Heavy Thermal Vessel',
-    tareFactor: 1.12,
-    wallMm: '4.1 mm',
-    pressureBar: '32.0 Bar',
+    id: '19 kg',
+    pill: '19 kg Commercial',
+    badge: 'Hotels & Catering',
+    title: '19 kg Commercial Supply Plan',
+    desc: 'High-calorific LPG tailored for restaurants, hotels, bakeries, sweet shops, and catering kitchens.',
+    tare: '19.2 kg',
+    gross: '38.2 kg',
+    valve: 'Commercial Collar',
+    to: '/book-refill?provider=Bharat+Fuel+Commercial',
+    priceFactor: 1,
+    baseCategory: 'commercial',
+    customSpec: {
+      weightKg: 19,
+      materialType: 'carbon_steel',
+      storageDuration: 'depot',
+      mediumLabel: 'COMMERCIAL LPG',
+      tareDisplay: '19.2 kg',
+    },
   },
   {
-    id: 'composite',
-    label: 'Composite Fiber',
-    grade: 'Type-IV Polymer Matrix',
-    tareFactor: 0.54,
-    wallMm: '4.8 mm FRP',
-    pressureBar: '20.0 Bar',
+    id: '47 kg',
+    pill: '47 kg Industrial',
+    badge: 'Heavy Industrial Supply',
+    title: '47 kg Industrial & Bulk Plan',
+    desc: 'High-capacity industrial tank built for factories, boilers, furnaces, and continuous production lines.',
+    tare: '45.0 kg',
+    gross: '92.0 kg',
+    valve: 'LOT / VOT Wheel',
+    to: '/book-refill?provider=Bharat+Fuel+Industrial',
+    priceFactor: 2.45,
+    baseCategory: 'commercial',
+    customSpec: {
+      weightKg: 47,
+      materialType: 'crmo_alloy',
+      storageDuration: 'long',
+      mediumLabel: 'INDUSTRIAL LPG',
+      tareDisplay: '45.0 kg',
+    },
   },
 ];
-
-const TANK_DURATIONS = [
-  {
-    id: 'short',
-    label: '7–30 Days',
-    sub: 'Transit / Dispatch',
-    structureName: 'Protective Collar Ring',
-    extraTareKg: 0,
-  },
-  {
-    id: 'depot',
-    label: '3–12 Months',
-    sub: 'Extended Depot',
-    structureName: 'Indigo Barrier Shroud + Ribs',
-    extraTareKg: 1.8,
-  },
-  {
-    id: 'long',
-    label: '12+ Months',
-    sub: 'Bulk Reserve',
-    structureName: 'Exposed Manifold + Twin Ribs',
-    extraTareKg: 4.2,
-  },
-];
-
-const TANK_MEDIA = [
-  { id: 'Commercial Propane LPG', label: 'Commercial Propane LPG', valve: 'BIS Self-Closing Brass' },
-  { id: 'Industrial LOT Fuel Gas', label: 'Industrial LOT Fuel Gas', valve: 'Liquid Off-Take (LOT) Wheel' },
-  { id: 'Industrial VOT Fuel Gas', label: 'Industrial VOT Fuel Gas', valve: 'Vapour Off-Take (VOT) Manifold' },
-  { id: 'High-Purity Clean Gas', label: 'High-Purity Clean Gas', valve: 'SS 316L Sealed Isolation Valve' },
-];
-
-const WEIGHT_PRESETS = [14.2, 19, 33, 47, 100];
 
 export function HomePage() {
   const navigate = useNavigate();
@@ -237,10 +252,7 @@ export function HomePage() {
   const [selectedState, setSelectedState] = useState('Odisha');
   const [autoCycleRates, setAutoCycleRates] = useState(true);
   const [isRateHovered, setIsRateHovered] = useState(false);
-  const [tankWeightKg, setTankWeightKg] = useState(47);
-  const [tankMaterial, setTankMaterial] = useState('crmo_alloy');
-  const [tankDuration, setTankDuration] = useState('long');
-  const [tankMedium, setTankMedium] = useState('Industrial LOT Fuel Gas');
+  const [selectedPlanId, setSelectedPlanId] = useState('14.2 kg');
   const [autoRotate3D, setAutoRotate3D] = useState(true);
   const [heroParallax, setHeroParallax] = useState({ x: 0, y: 0 });
   const [heroCylinderIdx, setHeroCylinderIdx] = useState(0);
@@ -321,36 +333,14 @@ export function HomePage() {
     };
   }, [pricing, selectedState, currentTicker]);
 
-  const adaptiveTankProfile = useMemo(() => {
-    const mat = TANK_MATERIALS.find((m) => m.id === tankMaterial) || TANK_MATERIALS[0];
-    const dur = TANK_DURATIONS.find((d) => d.id === tankDuration) || TANK_DURATIONS[0];
-    const med = TANK_MEDIA.find((m) => m.id === tankMedium) || TANK_MEDIA[0];
-    const tareKg = Number((tankWeightKg * mat.tareFactor + dur.extraTareKg).toFixed(1));
-    const grossKg = Number((tareKg + tankWeightKg).toFixed(1));
-    const badge =
-      tankWeightKg >= 35 || tankDuration === 'long'
-        ? 'Industrial Adaptive Vessel'
-        : tankWeightKg >= 17
-        ? 'Commercial Heavy Duty'
-        : 'Compact Utility Tank';
-    const title = `${tankWeightKg} kg ${mat.label} Tank`;
+  const activePlan = useMemo(() => {
+    const plan = REQUIREMENT_PLANS.find((p) => p.id === selectedPlanId) || REQUIREMENT_PLANS[1];
+    const baseRate = plan.baseCategory === 'commercial' ? activeRate.commercial : activeRate.domestic;
     return {
-      mat,
-      dur,
-      med,
-      tareDisplay: `${tareKg.toFixed(1)} kg`,
-      grossDisplay: `${grossKg.toFixed(1)} kg`,
-      badge,
-      title,
-      customSpec: {
-        weightKg: tankWeightKg,
-        materialType: tankMaterial,
-        storageDuration: tankDuration,
-        mediumLabel: med.label,
-        tareDisplay: `${tareKg.toFixed(1)} kg`,
-      },
+      ...plan,
+      estimatedPrice: Math.round(baseRate * plan.priceFactor),
     };
-  }, [tankWeightKg, tankMaterial, tankDuration, tankMedium]);
+  }, [selectedPlanId, activeRate]);
 
   const handleHeroMouseMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -784,199 +774,78 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Interactive Adaptable 3D Industrial Tank Studio */}
+      {/* Interactive Requirement Plan & 3D Tank Preview */}
       <section className="max-w-6xl mx-auto px-4 sm:px-8 pb-12">
         <div className="rounded-3xl bg-gradient-to-br from-[#101D30] via-[#16253C] to-[#1F1A1C] text-white border border-white/10 shadow-elevated overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
-            {/* Left Live 3D Morphing Tank Stage */}
-            <div className="lg:col-span-5 relative p-4 sm:p-6 bg-[radial-gradient(circle_at_center,rgba(249,115,22,0.22),transparent_70%)] flex flex-col justify-between">
-              <div className="flex items-center justify-between gap-2 px-1">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-bold uppercase tracking-wider text-orange-200">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#FB923C] animate-pulse" />
-                  360° Adaptable Tank
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setAutoRotate3D((prev) => !prev)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-semibold text-white transition-colors"
-                >
-                  <RotateCw className={`w-3.5 h-3.5 ${autoRotate3D ? 'animate-spin' : ''}`} style={{ animationDuration: '4s' }} />
-                  <span>{autoRotate3D ? 'Auto-Spin On' : 'Paused (Drag)'}</span>
-                </button>
-              </div>
-
-              <InteractiveCylinder3D customSpec={adaptiveTankProfile.customSpec} autoRotate={autoRotate3D} />
-
-              <div className="text-center space-y-1 pb-1">
-                <p className="text-[11px] font-semibold text-orange-200">
-                  Structure: {adaptiveTankProfile.dur.structureName}
-                </p>
-                <p className="text-[11px] text-slate-400">
-                  Drag to inspect 360° • Shell scales &amp; hardware adapt live
-                </p>
-              </div>
+            <div className="lg:col-span-6 relative p-4 sm:p-6 bg-[radial-gradient(circle_at_center,rgba(249,115,22,0.20),transparent_68%)]">
+              <InteractiveCylinder3D customSpec={activePlan.customSpec} autoRotate={autoRotate3D} />
             </div>
 
-            {/* Right Industrial Tank Customization Console */}
-            <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 space-y-5 border-t lg:border-t-0 lg:border-l border-white/10">
+            <div className="lg:col-span-6 p-6 sm:p-10 space-y-6">
               <div>
                 <span className="inline-block px-3 py-1 rounded-full bg-white/10 text-[11px] font-semibold text-orange-200 border border-white/10">
-                  {adaptiveTankProfile.badge} • {adaptiveTankProfile.mat.pressureBar}
+                  {activePlan.badge}
                 </span>
-                <h2 className="font-heading font-extrabold text-2xl sm:text-3xl mt-2.5">
-                  {adaptiveTankProfile.title}
+                <h2 className="font-heading font-extrabold text-2xl sm:text-3xl mt-3">
+                  {activePlan.title}
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
-                  Adapt tank capacity (kg), shell material, and structural reinforcement ribs for {adaptiveTankProfile.med.label.toLowerCase()} over {adaptiveTankProfile.dur.label.toLowerCase()}.
+                <p className="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+                  {activePlan.desc}
                 </p>
               </div>
 
-              {/* Weight (kg) Slider + Quick Presets */}
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <label htmlFor="tank-weight-range" className="text-[11px] uppercase tracking-wider text-slate-300 font-semibold">
-                    1. Stored Weight / Capacity (kg)
-                  </label>
-                  <span className="text-sm font-extrabold text-[#FB923C] tabular-nums">
-                    {tankWeightKg} kg
-                  </span>
-                </div>
-                <input
-                  id="tank-weight-range"
-                  type="range"
-                  min={5}
-                  max={100}
-                  step={0.5}
-                  value={tankWeightKg}
-                  onChange={(e) => setTankWeightKg(Number(e.target.value))}
-                  className="w-full accent-[#F97316] cursor-pointer"
-                />
-                <div className="flex flex-wrap gap-1.5">
-                  {WEIGHT_PRESETS.map((kg) => (
+              <div>
+                <p className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-2">
+                  Select Your Requirement Plan
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {REQUIREMENT_PLANS.map((plan) => (
                     <button
-                      key={kg}
+                      key={plan.id}
                       type="button"
-                      onClick={() => setTankWeightKg(kg)}
-                      className={`px-3 py-1 rounded-full text-xs font-semibold border transition-all tabular-nums ${
-                        tankWeightKg === kg
-                          ? 'bg-gradient-to-r from-[#FB923C] to-[#EA580C] border-[#EA580C] text-white shadow-sm'
+                      onClick={() => setSelectedPlanId(plan.id)}
+                      className={`px-4 py-2 rounded-full text-xs font-semibold border transition-all ${
+                        selectedPlanId === plan.id
+                          ? 'bg-gradient-to-r from-[#FB923C] to-[#EA580C] border-[#EA580C] text-white shadow-md'
                           : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'
                       }`}
                     >
-                      {kg} kg
+                      {plan.pill}
                     </button>
                   ))}
                 </div>
               </div>
 
-              {/* Material Type & Storage Duration */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <p className="text-[11px] uppercase tracking-wider text-slate-300 font-semibold mb-2">
-                    2. Shell Material Type
-                  </p>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {TANK_MATERIALS.map((m) => (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() => setTankMaterial(m.id)}
-                        className={`px-2.5 py-2 rounded-xl text-[11px] font-semibold border text-left transition-all ${
-                          tankMaterial === m.id
-                            ? 'bg-white text-[#101D30] border-white shadow-sm'
-                            : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'
-                        }`}
-                      >
-                        <span className="block truncate">{m.label}</span>
-                        <span className={`text-[10px] block truncate ${tankMaterial === m.id ? 'text-slate-600' : 'text-slate-400'}`}>
-                          {m.wallMm}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <p className="text-[11px] uppercase tracking-wider text-slate-300 font-semibold mb-2">
-                    3. Storage Duration Profile
-                  </p>
-                  <div className="space-y-1.5">
-                    {TANK_DURATIONS.map((d) => (
-                      <button
-                        key={d.id}
-                        type="button"
-                        onClick={() => setTankDuration(d.id)}
-                        className={`w-full px-3 py-1.5 rounded-xl text-[11px] font-semibold border flex items-center justify-between transition-all ${
-                          tankDuration === d.id
-                            ? 'bg-[#EA580C]/90 border-[#FB923C] text-white shadow-sm'
-                            : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'
-                        }`}
-                      >
-                        <span>{d.label}</span>
-                        <span className={`text-[10px] ${tankDuration === d.id ? 'text-orange-100' : 'text-slate-400'}`}>
-                          {d.sub}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Stored Industrial Medium Selector */}
-              <div>
-                <label htmlFor="tank-medium-select" className="text-[11px] uppercase tracking-wider text-slate-300 font-semibold block mb-1.5">
-                  4. Stored Industrial Material &amp; Off-Take Requirement
-                </label>
-                <select
-                  id="tank-medium-select"
-                  value={tankMedium}
-                  onChange={(e) => setTankMedium(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-[#101D30] border border-white/20 text-xs sm:text-sm text-white font-semibold focus:outline-none focus:border-[#FB923C]"
-                >
-                  {TANK_MEDIA.map((item) => (
-                    <option key={item.id} value={item.id} className="bg-[#101D30] text-white">
-                      {item.label} ({item.valve})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Live Engineering Readouts */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+              <div className="grid grid-cols-3 gap-3 pt-1">
                 <div className="p-3 rounded-xl bg-white/5 border border-white/10">
                   <span className="text-[10px] text-slate-400 block">Tare Weight</span>
-                  <span className="text-sm font-bold tabular-nums">{adaptiveTankProfile.tareDisplay}</span>
+                  <span className="text-sm font-bold tabular-nums">{activePlan.tare}</span>
                 </div>
                 <div className="p-3 rounded-xl bg-white/5 border border-white/10">
                   <span className="text-[10px] text-slate-400 block">Gross Weight</span>
-                  <span className="text-sm font-bold tabular-nums">{adaptiveTankProfile.grossDisplay}</span>
+                  <span className="text-sm font-bold tabular-nums">{activePlan.gross}</span>
                 </div>
                 <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                  <span className="text-[10px] text-slate-400 block">Wall / Rating</span>
-                  <span className="text-xs font-bold block mt-0.5 tabular-nums">
-                    {adaptiveTankProfile.mat.wallMm} • {adaptiveTankProfile.mat.pressureBar}
-                  </span>
-                </div>
-                <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                  <span className="text-[10px] text-slate-400 block">Valve Assembly</span>
-                  <span className="text-[11px] font-semibold leading-tight block mt-0.5">
-                    {adaptiveTankProfile.med.valve}
+                  <span className="text-[10px] text-slate-400 block">{selectedState} Rate</span>
+                  <span className="text-sm font-bold text-[#FB923C] tabular-nums">
+                    {formatINR(activePlan.estimatedPrice)}
                   </span>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
-                  to={tankWeightKg >= 35 ? '/book-refill?provider=Bharat+Fuel+Industrial' : tankWeightKg >= 17 ? '/book-refill?provider=Bharat+Fuel+Commercial' : '/book-refill?provider=Bharat+Fuel+Domestic'}
+                  to={activePlan.to}
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-xs sm:text-sm font-semibold shadow-md transition-all"
                 >
-                  Book / Request Custom Tank <ArrowRight className="w-4 h-4" />
+                  Place Order Now <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link
                   to="/products"
                   className="inline-flex items-center gap-1.5 px-5 py-3 rounded-full border border-white/20 text-white hover:bg-white/10 text-xs sm:text-sm font-semibold transition-colors"
                 >
-                  Full Specifications
+                  View All Specifications
                 </Link>
               </div>
             </div>

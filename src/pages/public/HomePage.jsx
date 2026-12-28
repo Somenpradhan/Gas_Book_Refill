@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -6,6 +6,8 @@ import {
   Box,
   Building2,
   CalendarCheck2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Factory,
   Flame,
@@ -159,6 +161,34 @@ export function HomePage() {
   const [autoRotate3D, setAutoRotate3D] = useState(true);
   const [heroParallax, setHeroParallax] = useState({ x: 0, y: 0 });
   const [heroCylinderIdx, setHeroCylinderIdx] = useState(0);
+  const [activeOfferingIdx, setActiveOfferingIdx] = useState(0);
+  const offeringsTrackRef = useRef(null);
+
+  const [maxOfferingStep, setMaxOfferingStep] = useState(3);
+
+  useEffect(() => {
+    const updateVisibleCount = () => {
+      const visible = window.innerWidth >= 1024 ? 3 : window.innerWidth >= 640 ? 2 : 1;
+      setMaxOfferingStep(Math.max(0, BHARAT_FUEL_OFFERINGS.length - visible));
+    };
+    updateVisibleCount();
+    window.addEventListener('resize', updateVisibleCount);
+    return () => window.removeEventListener('resize', updateVisibleCount);
+  }, []);
+
+  const scrollToOffering = (targetIdx) => {
+    const wrapped =
+      targetIdx < 0 ? maxOfferingStep : targetIdx > maxOfferingStep ? 0 : targetIdx;
+    setActiveOfferingIdx(wrapped);
+    const track = offeringsTrackRef.current;
+    const cardEl = track?.children?.[wrapped];
+    if (track && cardEl) {
+      track.scrollTo({
+        left: cardEl.offsetLeft - track.offsetLeft,
+        behavior: 'smooth',
+      });
+    }
+  };
 
   useEffect(() => {
     const rollTimer = setInterval(() => {
@@ -477,7 +507,7 @@ export function HomePage() {
       </section>
 
       {/* ================= OUT-OF-THE-BOX 3D SHOWCASE & PROVIDERS ================= */}
-      {/* Choose Your Bharat Fuel Private LPG Service 3D Tilt Cards */}
+      {/* Choose Your Bharat Fuel Private LPG Service 3D Tilt Cards (First 3 + Click-to-Scroll Carousel) */}
       <section className="max-w-6xl mx-auto px-4 sm:px-8 py-12 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
@@ -489,34 +519,71 @@ export function HomePage() {
             </h2>
           </div>
 
-          <div className="flex items-center gap-2 bg-white border border-orange-100 rounded-full px-3.5 py-1.5 shadow-sm text-xs">
-            <span className="text-slate-500">State Rate:</span>
-            <select
-              value={selectedState}
-              onChange={(e) => {
-                setSelectedState(e.target.value);
-                setAutoCycleRates(false);
-              }}
-              className="font-semibold text-[#172033] bg-transparent focus:outline-none"
-            >
-              {statesList.map((s) => (
-                <option key={s} value={s}>{s}</option>
-              ))}
-            </select>
-            <span className="font-bold text-[#EA580C] tabular-nums">{formatINR(activeRate.domestic)}</span>
-            {!autoCycleRates && (
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex items-center gap-2 bg-white border border-orange-100 rounded-full px-3.5 py-1.5 shadow-sm text-xs">
+              <span className="text-slate-500">State Rate:</span>
+              <select
+                value={selectedState}
+                onChange={(e) => {
+                  setSelectedState(e.target.value);
+                  setAutoCycleRates(false);
+                }}
+                className="font-semibold text-[#172033] bg-transparent focus:outline-none"
+              >
+                {statesList.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+              <span className="font-bold text-[#EA580C] tabular-nums">{formatINR(activeRate.domestic)}</span>
+              {!autoCycleRates && (
+                <button
+                  type="button"
+                  onClick={() => setAutoCycleRates(true)}
+                  className="ml-1 px-2 py-0.5 rounded-full bg-orange-50 text-[#EA580C] font-semibold hover:bg-orange-100"
+                >
+                  Auto
+                </button>
+              )}
+            </div>
+
+            <div className="inline-flex items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => setAutoCycleRates(true)}
-                className="ml-1 px-2 py-0.5 rounded-full bg-orange-50 text-[#EA580C] font-semibold hover:bg-orange-100"
+                onClick={() => scrollToOffering(activeOfferingIdx - 1)}
+                aria-label="Scroll previous LPG offerings"
+                className="w-9 h-9 rounded-full bg-white border border-slate-200 hover:border-[#EA580C] text-[#172033] hover:text-[#EA580C] shadow-sm flex items-center justify-center transition-colors"
               >
-                Auto
+                <ChevronLeft className="w-4 h-4" />
               </button>
-            )}
+              <button
+                type="button"
+                onClick={() => scrollToOffering(activeOfferingIdx + 1)}
+                aria-label="Scroll next LPG offerings"
+                className="w-9 h-9 rounded-full bg-white border border-slate-200 hover:border-[#EA580C] text-[#172033] hover:text-[#EA580C] shadow-sm flex items-center justify-center transition-colors"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div
+          ref={offeringsTrackRef}
+          onScroll={(e) => {
+            const track = e.currentTarget;
+            const firstCard = track.children?.[0];
+            if (!firstCard) return;
+            const stepWidth = firstCard.getBoundingClientRect().width + 20;
+            if (stepWidth > 0) {
+              const approxIdx = Math.min(
+                maxOfferingStep,
+                Math.max(0, Math.round(track.scrollLeft / stepWidth))
+              );
+              if (approxIdx !== activeOfferingIdx) setActiveOfferingIdx(approxIdx);
+            }
+          }}
+          className="flex gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           {BHARAT_FUEL_OFFERINGS.map((p) => {
             const Icon = p.icon;
             return (
@@ -524,7 +591,7 @@ export function HomePage() {
                 key={p.id}
                 as="button"
                 onClick={() => navigate(p.to)}
-                className={`bg-white border border-slate-200 ${p.ring} rounded-2xl p-6 shadow-card hover:shadow-elevated flex flex-col items-center justify-between gap-2.5 group text-center`}
+                className={`shrink-0 w-[86%] sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)] snap-start bg-white border border-slate-200 ${p.ring} rounded-2xl p-6 shadow-card hover:shadow-elevated flex flex-col items-center justify-between gap-2.5 group text-center`}
               >
                 <span className={`absolute top-0 inset-x-0 h-1 ${p.bar}`} />
                 <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-50/70 text-slate-600">
@@ -544,6 +611,23 @@ export function HomePage() {
               </TiltCard3D>
             );
           })}
+        </div>
+
+        {/* Clickable scroll indicators to jump smoothly across the 6 Bharat Fuel offerings */}
+        <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+          {Array.from({ length: maxOfferingStep + 1 }, (_, step) => (
+            <button
+              key={step}
+              type="button"
+              onClick={() => scrollToOffering(step)}
+              aria-label={`Scroll to offering view ${step + 1}`}
+              className={`h-2 rounded-full transition-all ${
+                activeOfferingIdx === step
+                  ? 'w-7 bg-[#EA580C]'
+                  : 'w-2 bg-orange-200 hover:bg-orange-300'
+              }`}
+            />
+          ))}
         </div>
       </section>
 

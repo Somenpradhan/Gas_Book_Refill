@@ -638,20 +638,19 @@ const CONTACT_TOPICS = [
 export function ContactPage() {
   const toast = useToast();
   const [submitted, setSubmitted] = useState(false);
-  const [selectedOfficeFilter, setSelectedOfficeFilter] = useState('All');
+  const [directoryTab, setDirectoryTab] = useState('states');
+  const [selectedStateName, setSelectedStateName] = useState(
+    BHARAT_FUEL_CATALOG.stateOffices[0]?.state || 'Odisha'
+  );
   const {
     register,
     handleSubmit,
     reset,
-    watch,
-    setValue,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(contactSchema),
     defaultValues: { topic: CONTACT_TOPICS[0] },
   });
-
-  const activeTopic = watch('topic');
 
   const onSubmit = () => {
     setSubmitted(true);
@@ -659,34 +658,28 @@ export function ContactPage() {
     reset();
   };
 
-  const visibleStateOffices =
-    selectedOfficeFilter === 'All'
-      ? BHARAT_FUEL_CATALOG.stateOffices
-      : selectedOfficeFilter === 'Kolkata HQ'
-      ? []
-      : BHARAT_FUEL_CATALOG.stateOffices.filter((s) => s.state === selectedOfficeFilter);
-
-  const showCorporateCard = selectedOfficeFilter === 'All' || selectedOfficeFilter === 'Kolkata HQ';
+  const activeStateOffice =
+    BHARAT_FUEL_CATALOG.stateOffices.find((s) => s.state === selectedStateName) ||
+    BHARAT_FUEL_CATALOG.stateOffices[0];
 
   return (
     <div className="bg-gradient-to-b from-[#FDF7F1] via-white to-[#FDF7F1]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 sm:py-12 space-y-12">
-        {/* 1. Dark Midnight Navy Operations & Helpline Command Header */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 sm:py-12 space-y-10">
+        {/* 1. Clean Midnight Navy Helpline & Corporate HQ Banner */}
         <section className="rounded-3xl bg-gradient-to-br from-[#101D30] via-[#15253D] to-[#1F1A1C] text-white border border-white/10 shadow-elevated p-6 sm:p-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-5">
               <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold uppercase tracking-widest text-orange-300">
                 <span className="w-2 h-2 rounded-full bg-[#16865C] animate-pulse" />
-                {BRAND.parentCompany} • Official Contact &amp; Helpline
+                {BRAND.parentCompany}
               </span>
               <h1 className="text-3xl sm:text-5xl font-extrabold font-heading leading-[1.08] tracking-tight">
                 Contact Us — <span className="text-[#FB923C]">{BRAND.shortName}</span>
               </h1>
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-                Connect directly with our Kolkata Corporate Headquarters, State Offices across 9 states, Bottling Plant desks, or register a priority customer/supply complaint.
+              <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
+                Reach our Corporate Office, Regional State Desks, Bottling Plants, or 24×7 Support &amp; Complaint Helpline.
               </p>
 
-              {/* 3 Instant Action Tiles inside Dark Banner */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                 <a
                   href={`tel:${BRAND.supportPhone}`}
@@ -698,7 +691,6 @@ export function ContactPage() {
                   <p className="font-heading font-extrabold text-base text-white mt-1.5 tabular-nums group-hover:text-orange-200">
                     {BRAND.supportPhone}
                   </p>
-                  <span className="text-[11px] text-slate-400">Direct Officer Line</span>
                 </a>
 
                 <a
@@ -711,14 +703,13 @@ export function ContactPage() {
                   <p className="font-heading font-extrabold text-base text-white mt-1.5 tabular-nums group-hover:text-orange-200">
                     {BRAND.complaintPhone}
                   </p>
-                  <span className="text-[11px] text-slate-400">Priority Resolution Desk</span>
                 </a>
 
                 <div className="p-4 rounded-2xl bg-white/[0.07] border border-white/10">
                   <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-orange-300">
                     <Clock className="w-3.5 h-3.5" /> Office Hours
                   </span>
-                  <p className="font-heading font-bold text-sm text-white mt-1.5">
+                  <p className="font-heading font-bold text-xs text-white mt-1.5">
                     {BRAND.officePinAddress}
                   </p>
                   <span className="text-[11px] text-slate-300 block mt-0.5">{BRAND.officeHours}</span>
@@ -726,32 +717,26 @@ export function ContactPage() {
               </div>
             </div>
 
-            {/* Right Translucent Corporate HQ & Official Emails Panel */}
-            <div className="lg:col-span-5 rounded-2xl bg-white/[0.06] border border-white/12 p-6 space-y-5">
+            <div className="lg:col-span-5 rounded-2xl bg-white/[0.06] border border-white/12 p-6 space-y-4">
               <div className="flex items-start gap-3">
                 <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#FB923C] to-[#EA580C] flex items-center justify-center shrink-0">
                   <Building2 className="w-4 h-4 text-white" />
                 </span>
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-orange-300 block">
-                    Corporate Headquarters
-                  </span>
-                  <p className="font-heading font-bold text-sm text-white mt-0.5">
-                    Corporate Office (Kolkata)
-                  </p>
+                  <p className="font-heading font-bold text-sm text-white">Corporate Office (Kolkata)</p>
                   <p className="text-xs text-slate-300 mt-1 leading-relaxed">{BRAND.hqAddress}</p>
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-white/10 space-y-2.5">
+              <div className="pt-3 border-t border-white/10 space-y-2">
                 <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-orange-300">
-                  <Mail className="w-3.5 h-3.5" /> Official Email Channels
+                  <Mail className="w-3.5 h-3.5" /> Email Address
                 </span>
                 {[BRAND.supportEmail, BRAND.gmailSupport, BRAND.altEmail].map((emailAddr) => (
                   <a
                     key={emailAddr}
                     href={`mailto:${emailAddr}`}
-                    className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-slate-100 hover:text-orange-200 transition-colors"
+                    className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-xs text-slate-100 hover:text-orange-200 transition-colors"
                   >
                     <span className="truncate">{emailAddr}</span>
                     <ArrowRight className="w-3.5 h-3.5 shrink-0 text-orange-300" />
@@ -762,79 +747,48 @@ export function ContactPage() {
           </div>
         </section>
 
-        {/* 2. Interactive Contact Form + Industrial Bottling Plants Split Showcase */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          <div className="lg:col-span-7 rounded-3xl bg-white border border-orange-100 shadow-elevated p-6 sm:p-8 flex flex-col justify-between">
-            <div className="space-y-6">
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-widest text-[#EA580C]">
-                  Get In Touch
-                </span>
-                <h2 className="text-2xl font-extrabold text-[#101D30] font-heading mt-1">
-                  Contact Form — Direct Desk Routing
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                  Choose an inquiry category below and our operations desk will reach back within 1 business day.
-                </p>
+        {/* 2. Spacious Contact Form + Clean Tabbed Offices & Bottling Plants Card */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-7 rounded-3xl bg-white border border-orange-100 shadow-elevated p-6 sm:p-8 space-y-5">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#EA580C]">
+                Get In Touch
+              </span>
+              <h2 className="text-2xl font-extrabold text-[#101D30] font-heading mt-1">
+                Send an Inquiry
+              </h2>
+            </div>
+
+            {submitted && (
+              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-[#16865C]" />
+                Thank you. Your inquiry has been logged with the Bharat Fuel support desk.
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs font-bold text-[#172033] block mb-1.5">Full Name</label>
+                  <input
+                    {...register('fullName')}
+                    className="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl bg-[#FDF7F1]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
+                    placeholder="Your Full Name"
+                  />
+                  {errors.fullName && <p className="text-xs text-status-danger mt-1">{errors.fullName.message}</p>}
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-[#172033] block mb-1.5">Email Address</label>
+                  <input
+                    {...register('email')}
+                    className="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl bg-[#FDF7F1]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
+                    placeholder="info@trinetrapetroleum.com"
+                  />
+                  {errors.email && <p className="text-xs text-status-danger mt-1">{errors.email.message}</p>}
+                </div>
               </div>
 
-              {submitted && (
-                <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium flex items-center gap-2.5">
-                  <CheckCircle2 className="w-5 h-5 shrink-0 text-[#16865C]" />
-                  <span>Thank you. Your ticket has been logged with the Bharat Fuel regional support desk.</span>
-                </div>
-              )}
-
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-                {/* Interactive Pill Selector for Inquiry Topic */}
-                <div>
-                  <label className="text-xs font-bold text-[#101D30] block mb-2">
-                    Select Inquiry Topic
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {CONTACT_TOPICS.map((topicItem) => {
-                      const active = activeTopic === topicItem;
-                      return (
-                        <button
-                          key={topicItem}
-                          type="button"
-                          onClick={() => setValue('topic', topicItem, { shouldValidate: true })}
-                          className={`px-3.5 py-2 rounded-full text-xs font-semibold border transition-all ${
-                            active
-                              ? 'bg-[#101D30] text-white border-[#101D30] shadow-sm'
-                              : 'bg-[#FDF7F1] text-slate-700 border-orange-200/70 hover:border-[#EA580C]'
-                          }`}
-                        >
-                          {topicItem}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <input type="hidden" {...register('topic')} />
-                  {errors.topic && <p className="text-xs text-status-danger mt-1">{errors.topic.message}</p>}
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-xs font-bold text-[#172033] block mb-1.5">Full Name</label>
-                    <input
-                      {...register('fullName')}
-                      className="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl bg-[#FDF7F1]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
-                      placeholder="Your Full Name"
-                    />
-                    {errors.fullName && <p className="text-xs text-status-danger mt-1">{errors.fullName.message}</p>}
-                  </div>
-                  <div>
-                    <label className="text-xs font-bold text-[#172033] block mb-1.5">Email Address</label>
-                    <input
-                      {...register('email')}
-                      className="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl bg-[#FDF7F1]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
-                      placeholder="info@trinetrapetroleum.com"
-                    />
-                    {errors.email && <p className="text-xs text-status-danger mt-1">{errors.email.message}</p>}
-                  </div>
-                </div>
-
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs font-bold text-[#172033] block mb-1.5">Phone Number</label>
                   <input
@@ -844,176 +798,151 @@ export function ContactPage() {
                   />
                   {errors.phone && <p className="text-xs text-status-danger mt-1">{errors.phone.message}</p>}
                 </div>
-
                 <div>
-                  <label className="text-xs font-bold text-[#172033] block mb-1.5">Message</label>
-                  <textarea
-                    {...register('message')}
-                    rows={4}
+                  <label className="text-xs font-bold text-[#172033] block mb-1.5">Inquiry Topic</label>
+                  <select
+                    {...register('topic')}
                     className="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl bg-[#FDF7F1]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
-                    placeholder="Share your state, city, service requirement, or complaint details..."
-                  />
-                  {errors.message && <p className="text-xs text-status-danger mt-1">{errors.message.message}</p>}
+                  >
+                    {CONTACT_TOPICS.map((t) => (
+                      <option key={t} value={t}>{t}</option>
+                    ))}
+                  </select>
                 </div>
+              </div>
 
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-sm font-semibold shadow-md transition-all"
-                >
-                  <span>Submit Now</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </form>
-            </div>
+              <div>
+                <label className="text-xs font-bold text-[#172033] block mb-1.5">Message</label>
+                <textarea
+                  {...register('message')}
+                  rows={4}
+                  className="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl bg-[#FDF7F1]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
+                  placeholder="Share your state, city, service requirement, or complaint details..."
+                />
+                {errors.message && <p className="text-xs text-status-danger mt-1">{errors.message.message}</p>}
+              </div>
+
+              <button
+                type="submit"
+                className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-sm font-semibold shadow-md transition-all"
+              >
+                <span>Submit Now</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </form>
           </div>
 
-          {/* Right Photographic Bottling Plants Card */}
-          <div className="lg:col-span-5 rounded-3xl bg-white border border-slate-200 shadow-elevated overflow-hidden flex flex-col">
-            <div className="relative h-44 bg-[#101D30] overflow-hidden">
-              <img
-                src="/images/bottling-plant.jpg"
-                alt="Bharat Fuel LPG bottling plant network"
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#101D30] via-[#101D30]/40 to-transparent" />
-              <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-2">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-orange-300 block">
-                    Manufacturing Hubs
-                  </span>
-                  <h2 className="font-heading font-extrabold text-xl text-white">
-                    Bottling Plant Addresses
-                  </h2>
-                </div>
-                <Factory className="w-6 h-6 text-[#FB923C] shrink-0" />
+          {/* Right Clean Tabbed Directory (No Giant Cluttered Grids) */}
+          <div className="lg:col-span-5 rounded-3xl bg-white border border-slate-200 shadow-elevated p-6 sm:p-7 space-y-5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-heading font-extrabold text-lg text-[#101D30]">
+                Offices &amp; Bottling Plants
+              </h2>
+              <div className="inline-flex rounded-full bg-[#FDF7F1] border border-orange-200/70 p-0.5 text-xs font-semibold">
+                <button
+                  type="button"
+                  onClick={() => setDirectoryTab('states')}
+                  className={`px-3 py-1 rounded-full transition-colors ${
+                    directoryTab === 'states' ? 'bg-[#101D30] text-white' : 'text-slate-600 hover:text-[#101D30]'
+                  }`}
+                >
+                  State Offices (9)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDirectoryTab('plants')}
+                  className={`px-3 py-1 rounded-full transition-colors ${
+                    directoryTab === 'plants' ? 'bg-[#101D30] text-white' : 'text-slate-600 hover:text-[#101D30]'
+                  }`}
+                >
+                  Plants (3)
+                </button>
               </div>
             </div>
 
-            <div className="p-5 sm:p-6 space-y-3.5 flex-1 flex flex-col justify-between">
+            {directoryTab === 'states' ? (
+              <div className="space-y-4">
+                <div>
+                  <label htmlFor="state-office-select" className="text-xs font-bold text-[#172033] block mb-1.5">
+                    Select State Office
+                  </label>
+                  <select
+                    id="state-office-select"
+                    value={selectedStateName}
+                    onChange={(e) => setSelectedStateName(e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-sm font-semibold text-[#101D30] border border-slate-200 rounded-xl bg-[#FDF7F1]/50 focus:bg-white focus:outline-none focus:border-[#EA580C]"
+                  >
+                    {BHARAT_FUEL_CATALOG.stateOffices.map((s) => (
+                      <option key={s.state} value={s.state}>
+                        {s.state} State Office
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {activeStateOffice && (
+                  <div className="p-5 rounded-2xl bg-[#FDF7F1] border border-orange-200/70 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#EA580C]">
+                        <MapPin className="w-4 h-4" /> {activeStateOffice.state} State Office
+                      </span>
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(activeStateOffice.address)}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-[#101D30] hover:text-[#EA580C]"
+                      >
+                        Find on Map <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
+                    <p className="text-sm text-[#172033] leading-relaxed">
+                      {activeStateOffice.address}
+                    </p>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {BHARAT_FUEL_CATALOG.stateOffices.map((s) => (
+                    <button
+                      key={s.state}
+                      type="button"
+                      onClick={() => setSelectedStateName(s.state)}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors ${
+                        selectedStateName === s.state
+                          ? 'bg-[#EA580C] text-white border-[#EA580C]'
+                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-[#EA580C]'
+                      }`}
+                    >
+                      {s.state}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
               <div className="space-y-3">
-                {BHARAT_FUEL_CATALOG.bottlingPlants.map((plant, idx) => (
+                {BHARAT_FUEL_CATALOG.bottlingPlants.map((plant) => (
                   <div
                     key={plant.name}
-                    className="p-4 rounded-2xl bg-[#FDF7F1]/75 border border-orange-200/60 hover:border-[#EA580C]/60 transition-colors"
+                    className="p-4 rounded-2xl bg-[#FDF7F1]/75 border border-orange-200/60 space-y-1.5"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#EA580C]">
-                        Plant 0{idx + 1}
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#101D30]">
+                        <Factory className="w-3.5 h-3.5 text-[#EA580C]" /> {plant.name}
                       </span>
                       <a
                         href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(plant.address)}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#101D30] hover:text-[#EA580C]"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#EA580C] hover:underline"
                       >
                         Map <ExternalLink className="w-3 h-3" />
                       </a>
                     </div>
-                    <p className="font-heading font-bold text-sm text-[#101D30] mt-1">{plant.name}</p>
-                    <p className="text-xs text-slate-600 mt-1 leading-relaxed">{plant.address}</p>
+                    <p className="text-xs text-slate-600 leading-relaxed">{plant.address}</p>
                   </div>
                 ))}
               </div>
-
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                <span>Turnkey JV &amp; Plant Leasing Support</span>
-                <Link to="/services" className="font-bold text-[#EA580C] hover:underline">
-                  View Divisions →
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 3. Interactive Filterable Corporate & 9 State Offices Directory */}
-        <section className="rounded-3xl bg-white border border-slate-200 shadow-elevated p-6 sm:p-8 space-y-6">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-            <div>
-              <span className="text-[11px] font-bold uppercase tracking-widest text-[#EA580C]">
-                Pan-India Presence
-              </span>
-              <h2 className="text-2xl font-extrabold text-[#101D30] font-heading mt-1">
-                Corporate Office &amp; State Offices Directory
-              </h2>
-            </div>
-
-            <div className="flex flex-wrap gap-1.5">
-              {['All', 'Kolkata HQ', ...BHARAT_FUEL_CATALOG.stateOffices.map((s) => s.state)].map((filterKey) => (
-                <button
-                  key={filterKey}
-                  type="button"
-                  onClick={() => setSelectedOfficeFilter(filterKey)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
-                    selectedOfficeFilter === filterKey
-                      ? 'bg-[#101D30] text-white border-[#101D30] shadow-xs'
-                      : 'bg-[#FDF7F1] text-slate-700 border-orange-200/70 hover:border-[#EA580C]'
-                  }`}
-                >
-                  {filterKey === 'All' ? 'All Offices (10)' : filterKey}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {showCorporateCard &&
-              BHARAT_FUEL_CATALOG.corporateOffices.map((off) => (
-                <div
-                  key={off.label}
-                  className="p-5 rounded-2xl bg-gradient-to-br from-[#101D30] to-[#1A2D49] text-white border border-white/10 shadow-sm flex flex-col justify-between gap-4"
-                >
-                  <div>
-                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#EA580C] text-white text-[10px] font-bold uppercase tracking-wider">
-                      Headquarters
-                    </span>
-                    <h3 className="font-heading font-bold text-base mt-2.5">{off.label}</h3>
-                    <p className="text-xs text-slate-300 mt-1.5 leading-relaxed">{off.address}</p>
-                  </div>
-                  <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs">
-                    <span className="text-orange-200 font-semibold">{BRAND.supportPhone}</span>
-                    <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(off.address)}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold text-white hover:text-orange-300"
-                    >
-                      Find on Map <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  </div>
-                </div>
-              ))}
-
-            {visibleStateOffices.map((st, idx) => (
-              <div
-                key={st.state}
-                className="p-5 rounded-2xl bg-[#FDF7F1]/65 border border-orange-200/70 hover:border-[#EA580C] hover:bg-white hover:shadow-card transition-all flex flex-col justify-between gap-4"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#EA580C]">
-                      <MapPin className="w-3.5 h-3.5" /> {st.state} Office
-                    </span>
-                    <span className="text-[11px] font-mono font-bold text-slate-400">
-                      0{idx + 1}
-                    </span>
-                  </div>
-                  <p className="text-xs text-[#172033] mt-2 leading-relaxed">{st.address}</p>
-                </div>
-                <div className="pt-3 border-t border-orange-100 flex items-center justify-between text-xs">
-                  <a href={`tel:${BRAND.supportPhone}`} className="font-semibold text-slate-600 hover:text-[#EA580C]">
-                    Call Helpline
-                  </a>
-                  <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(st.address)}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-bold text-[#101D30] hover:text-[#EA580C]"
-                  >
-                    Find on Map <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                </div>
-              </div>
-            ))}
+            )}
           </div>
         </section>
       </div>

@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   Clock,
   CreditCard,
+  Download,
   Eye,
   PauseCircle,
   Plus,
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react';
 import { ROLES } from '../../config/brand';
 import { useAppStore } from '../../store/useAppStore';
+import { documentService } from '../../services/documentService';
 import { formatDateTime, formatINR } from '../../utils/formatters';
 import { DataTable } from '../../components/tables/DataTable';
 import {
@@ -204,8 +206,13 @@ export function PurchaseOrderModule({ roleScope }) {
           <div>
             <span className="font-medium">{row.original.category} – {row.original.capacity}</span>
             <span className="block text-[11px] text-ink-secondary tabular-nums">
-              {row.original.quantity} units @ {formatINR(row.original.finalUnitPrice)}
+              {row.original.quantity} {row.original.unitLabel || 'units'} @ {formatINR(row.original.finalUnitPrice)}
             </span>
+            {row.original.unitVerificationFlag && (
+              <span className="inline-block mt-1 px-1.5 py-0.5 rounded bg-amber-50 border border-amber-300 text-[10px] font-semibold text-amber-800">
+                Unit Verification Flagged
+              </span>
+            )}
           </div>
         ),
       },
@@ -234,6 +241,9 @@ export function PurchaseOrderModule({ roleScope }) {
             <div className="flex items-center gap-1.5">
               <Button variant="secondary" size="sm" onClick={() => setSelectedPO(po)}>
                 <Eye className="w-3.5 h-3.5" /> Details
+              </Button>
+              <Button variant="secondary" size="sm" onClick={() => documentService.downloadPdf('purchase_order', po, po.id)}>
+                <Download className="w-3.5 h-3.5" /> PDF
               </Button>
               {isDistributor && po.status === 'Awaiting Payment' && (
                 <Button variant="accent" size="sm" onClick={() => setPayPO(po)}>
@@ -532,6 +542,9 @@ export function PurchaseOrderModule({ roleScope }) {
         footer={
           selectedPO && (
             <>
+              <Button variant="secondary" onClick={() => documentService.downloadPdf('purchase_order', selectedPO, selectedPO.id)}>
+                <Download className="w-4 h-4" /> Download PO PDF
+              </Button>
               <Button variant="secondary" onClick={() => setSelectedPO(null)}>
                 Close
               </Button>
@@ -610,6 +623,11 @@ export function PurchaseOrderModule({ roleScope }) {
       >
         {selectedPO && (
           <div className="space-y-6">
+            {selectedPO.unitVerificationFlag && (
+              <div className="p-3.5 rounded-lg bg-amber-50 border border-amber-300 text-xs text-amber-900">
+                <strong>Audit Verification Flag:</strong> {selectedPO.unitVerificationFlag}
+              </div>
+            )}
             <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-lg bg-slate-50 border border-surface-border">
               <div>
                 <p className="text-xs text-ink-secondary">Current Status</p>

@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { CheckCircle2, ClipboardList, Package, Store, Truck } from 'lucide-react';
+import { CheckCircle2, ClipboardList, Download, FileText, Package, Store, Truck } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
 import { formatDate, formatINR } from '../../utils/formatters';
+import { documentService } from '../../services/documentService';
 import { DataTable } from '../../components/tables/DataTable';
 import {
   Button,
@@ -23,7 +24,7 @@ function useActiveDealer() {
 
 export function DealerDashboard() {
   const dealer = useActiveDealer();
-  const { purchaseOrders, confirmDealerDelivery } = useAppStore();
+  const { purchaseOrders, invoices, paymentReceipts, ewayBills, confirmDealerDelivery } = useAppStore();
   const toast = useToast();
 
   const [confirmPO, setConfirmPO] = useState(null);
@@ -102,11 +103,56 @@ export function DealerDashboard() {
                   </p>
                 )}
               </div>
-              {po.status === 'Dispatched' && (
-                <Button variant="success" size="sm" onClick={() => setConfirmPO(po)}>
-                  <CheckCircle2 className="w-4 h-4" /> Confirm Receipt (POD)
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => documentService.downloadPdf('purchase_order', po, po.id)}
+                >
+                  <Download className="w-3.5 h-3.5" /> PO PDF
                 </Button>
-              )}
+                {(() => {
+                  const inv = invoices.find((i) => i.poId === po.id || i.invoiceNumber === po.invoiceNumber);
+                  const rcpt = (paymentReceipts || []).find((r) => r.poId === po.id);
+                  const ewb = (ewayBills || []).find((e) => e.poId === po.id || e.ewayBillNumber === po.ewayBillNumber);
+                  return (
+                    <>
+                      {rcpt && (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => documentService.downloadPdf('payment_receipt', rcpt, rcpt.receiptNumber)}
+                        >
+                          <FileText className="w-3.5 h-3.5" /> Receipt
+                        </Button>
+                      )}
+                      {inv && (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => documentService.downloadPdf('tax_invoice', inv, inv.invoiceNumber)}
+                        >
+                          <Download className="w-3.5 h-3.5" /> Tax Invoice
+                        </Button>
+                      )}
+                      {ewb && (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => documentService.downloadPdf('eway_bill', ewb, `EWB-${ewb.ewayBillNumber}`)}
+                        >
+                          <Download className="w-3.5 h-3.5" /> E-Way Bill
+                        </Button>
+                      )}
+                    </>
+                  );
+                })()}
+                {po.status === 'Dispatched' && (
+                  <Button variant="success" size="sm" onClick={() => setConfirmPO(po)}>
+                    <CheckCircle2 className="w-4 h-4" /> Confirm Receipt (POD)
+                  </Button>
+                )}
+              </div>
             </div>
           ))}
         </div>

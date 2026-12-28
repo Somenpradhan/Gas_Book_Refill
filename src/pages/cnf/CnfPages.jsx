@@ -2,12 +2,14 @@ import React, { useMemo, useState } from 'react';
 import {
   CheckCircle2,
   ClipboardList,
+  Download,
   Package,
   RefreshCw,
   Store,
   Truck,
   Warehouse,
 } from 'lucide-react';
+import { documentService } from '../../services/documentService';
 import {
   Bar,
   BarChart,
@@ -191,7 +193,8 @@ export function CnfDashboard() {
                 <th className="py-2.5 pr-4">Lot</th>
                 <th className="py-2.5 pr-4 text-right">Qty</th>
                 <th className="py-2.5 pr-4">Vehicle</th>
-                <th className="py-2.5 text-right">Status</th>
+                <th className="py-2.5 pr-4 text-right">Status</th>
+                <th className="py-2.5 text-right">Documents</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -203,8 +206,40 @@ export function CnfDashboard() {
                   <td className="py-2.5 pr-4">{tr.category}</td>
                   <td className="py-2.5 pr-4 text-right tabular-nums font-semibold">{tr.quantity}</td>
                   <td className="py-2.5 pr-4 font-mono">{tr.vehicle}</td>
-                  <td className="py-2.5 text-right">
+                  <td className="py-2.5 pr-4 text-right">
                     <StatusBadge status={tr.status} />
+                  </td>
+                  <td className="py-2.5 text-right">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() =>
+                        documentService.downloadPdf(
+                          'operational',
+                          {
+                            title: 'Delivery Challan & Loading Sheet',
+                            docNumber: tr.challan,
+                            date: tr.date,
+                            plantName: tr.from,
+                            location: tr.to,
+                            employeeName: cnf?.manager || 'C&F Depot Officer',
+                            fields: {
+                              'Transfer Reference': tr.id,
+                              'Challan Number': tr.challan,
+                              'Destination Party': tr.to,
+                              'Cylinder Grade': tr.category,
+                              'Loaded Quantity': `${tr.quantity} Nos`,
+                              'Vehicle Number': tr.vehicle,
+                              Status: tr.status,
+                            },
+                            notes: 'Issued by C&F / Dispatch Warehouse for road transit handover.',
+                          },
+                          tr.challan
+                        )
+                      }
+                    >
+                      <Download className="w-3.5 h-3.5" /> Challan PDF
+                    </Button>
                   </td>
                 </tr>
               ))}

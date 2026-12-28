@@ -254,16 +254,27 @@ export function AccountsDashboard() {
 }
 
 export function AccountsVerificationPage() {
-  const { payments, verifyPayment } = useAppStore();
+  const { payments, verifyPayment, ensurePaymentReceipt } = useAppStore();
   const toast = useToast();
   const [inspect, setInspect] = useState(null);
   const [reason, setReason] = useState('');
+
+  const handleReceiptDownload = async (payRow) => {
+    const { documentService } = await import('../../services/documentService');
+    const rcpt = ensurePaymentReceipt(payRow.id);
+    if (rcpt?.error) {
+      toast.error('Receipt Blocked', rcpt.error);
+      return;
+    }
+    documentService.downloadPdf('payment_receipt', rcpt, rcpt.receiptNumber);
+    toast.success(`Payment Receipt Downloaded`, `${rcpt.receiptNumber}.pdf (verified by Accounts)`);
+  };
 
   const columns = useMemo(
     () => [
       { accessorKey: 'id', header: 'Payment ID', cell: (i) => <span className="font-mono font-bold">{i.getValue()}</span> },
       { accessorKey: 'poId', header: 'PO Ref', cell: (i) => <span className="font-mono">{i.getValue()}</span> },
-      { accessorKey: 'distributorName', header: 'Distributor' },
+      { accessorKey: 'distributorName', header: 'Distributor / Dealer' },
       { accessorKey: 'method', header: 'Method' },
       { accessorKey: 'transactionRef', header: 'Transaction Ref', cell: (i) => <span className="font-mono text-xs">{i.getValue()}</span> },
       { accessorKey: 'amount', header: 'Amount', cell: (i) => <span className="font-bold tabular-nums">{formatINR(i.getValue())}</span> },
@@ -271,11 +282,20 @@ export function AccountsVerificationPage() {
       { accessorKey: 'accountsStatus', header: 'Accounts', cell: (i) => <StatusBadge status={i.getValue()} /> },
       {
         id: 'act',
-        header: 'Verify',
+        header: 'Actions',
         cell: ({ row }) => (
-          <Button variant="secondary" size="sm" onClick={() => setInspect(row.original)}>
-            <FileCheck2 className="w-3.5 h-3.5" /> Inspect
-          </Button>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Button variant="secondary" size="sm" onClick={() => setInspect(row.original)}>
+              <FileCheck2 className="w-3.5 h-3.5" /> Inspect
+            </Button>
+            {row.original.accountsStatus === 'Approved' ? (
+              <Button variant="primary" size="sm" onClick={() => handleReceiptDownload(row.original)}>
+                Receipt PDF
+              </Button>
+            ) : (
+              <span className="text-[11px] text-amber-700 font-medium px-2">Verify First</span>
+            )}
+          </div>
         ),
       },
     ],

@@ -43,6 +43,10 @@ import { PurchaseOrderModule } from '../features/purchase-orders/PurchaseOrderMo
 import { EmptyCylinderModule } from '../features/empty-cylinders/EmptyCylinderModule';
 import { InvoicesModule } from '../features/invoices/InvoicesModule';
 import { ReportsModule } from '../features/reports/ReportsModule';
+import DocumentCentreModule from '../features/documents/DocumentCentreModule';
+import PlantOperationsModule from '../features/plant/PlantOperationsModule';
+import EWayBillModule from '../features/logistics/EWayBillModule';
+import ComplaintsExchangeModule from '../features/complaints/ComplaintsExchangeModule';
 
 // Distributor Pages
 import {
@@ -152,6 +156,7 @@ export function AppRouter() {
         <Route path="inventory" element={<DistributorInventoryPage />} />
         <Route path="payments" element={<DistributorPaymentsPage />} />
         <Route path="invoices" element={<InvoicesModule />} />
+        <Route path="documents" element={<DocumentCentreModule roleScope="distributor" />} />
         <Route path="tracking" element={<DistributorTrackingPage />} />
         <Route path="notifications" element={<NotificationsPage />} />
         <Route path="profile" element={<ProfileSettingsPage />} />
@@ -179,9 +184,13 @@ export function AppRouter() {
         <Route path="discounts" element={<AdminDiscountsPage />} />
         <Route path="purchase-orders" element={<PurchaseOrderModule roleScope={ROLES.SUPER_ADMIN} />} />
         <Route path="warehouses" element={<AdminCnfAndWarehousesPage mode="warehouses" />} />
+        <Route path="plant-operations" element={<PlantOperationsModule />} />
         <Route path="empty-cylinders" element={<EmptyCylinderModule />} />
         <Route path="payments" element={<AccountsVerificationPage />} />
         <Route path="invoices" element={<InvoicesModule />} />
+        <Route path="eway-bills" element={<EWayBillModule />} />
+        <Route path="complaints" element={<ComplaintsExchangeModule />} />
+        <Route path="documents" element={<DocumentCentreModule roleScope="all" />} />
         <Route path="reports" element={<ReportsModule />} />
         <Route path="notifications" element={<AdminNotificationsPage />} />
         <Route path="roles" element={<AdminRolesPage />} />
@@ -201,10 +210,13 @@ export function AppRouter() {
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<CnfDashboard />} />
         <Route path="orders" element={<PurchaseOrderModule roleScope={ROLES.CNF_AGENT} />} />
+        <Route path="plant-operations" element={<PlantOperationsModule />} />
         <Route path="inventory" element={<CnfInventoryPage />} />
         <Route path="dispatch" element={<CnfDispatchPage />} />
+        <Route path="eway-bills" element={<EWayBillModule />} />
         <Route path="dealers" element={<CnfDealersPage />} />
         <Route path="transfers" element={<CnfTransfersPage />} />
+        <Route path="documents" element={<DocumentCentreModule roleScope="all" />} />
         <Route path="reports" element={<CnfReportsPage />} />
       </Route>
 
@@ -223,6 +235,9 @@ export function AppRouter() {
         <Route path="shipments" element={<DealerOrdersPage shipmentsOnly />} />
         <Route path="inventory" element={<DealerInventoryPage />} />
         <Route path="movements" element={<DealerMovementsPage />} />
+        <Route path="invoices" element={<InvoicesModule />} />
+        <Route path="complaints" element={<ComplaintsExchangeModule dealerScoped />} />
+        <Route path="documents" element={<DocumentCentreModule roleScope="dealer" />} />
         <Route path="notifications" element={<NotificationsPage />} />
         <Route path="profile" element={<DealerProfilePage />} />
       </Route>
@@ -242,6 +257,8 @@ export function AppRouter() {
         <Route path="reconciliation" element={<AccountsReconciliationPage />} />
         <Route path="history" element={<AccountsVerificationPage />} />
         <Route path="invoices" element={<InvoicesModule />} />
+        <Route path="eway-bills" element={<EWayBillModule />} />
+        <Route path="documents" element={<DocumentCentreModule roleScope="all" />} />
         <Route path="reports" element={<ReportsModule />} />
       </Route>
 

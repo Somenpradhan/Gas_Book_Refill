@@ -398,6 +398,74 @@ export function CustomerBookingsPage() {
   const { refillBookings } = useAppStore();
   const navigate = useNavigate();
 
+  const downloadClientDoc = async (b, kind) => {
+    const { documentService } = await import('../../services/documentService');
+    const unitPrice = Number(b.amount || 950);
+    const gstRate = b.cylinderType?.includes('19') || b.cylinderType?.includes('47') ? 18 : 5;
+    const taxable = Number((unitPrice / (1 + gstRate / 100)).toFixed(2));
+    const taxAmt = Number((unitPrice - taxable).toFixed(2));
+    if (kind === 'receipt') {
+      documentService.downloadPdf(
+        'payment_receipt',
+        {
+          receiptNumber: `RCPT-${b.id}`,
+          receiptDate: b.shortDate || '2026-12-28',
+          partyType: 'Client / Consumer',
+          payerName: `${b.customerName} (Consumer #${b.consumerNumber})`,
+          payerAddress: b.address,
+          payerGstin: 'B2C Domestic Consumer',
+          amountReceived: unitPrice,
+          paymentMethod: b.paymentMethod || 'UPI',
+          transactionRef: `UPI-${b.id}`,
+          poId: b.id,
+          invoiceNumber: `INV-${b.id}`,
+          receivedBy: 'Bharat Fuel Consumer Billing Desk',
+        },
+        `Receipt-${b.id}`
+      );
+      return;
+    }
+    documentService.downloadPdf(
+      'tax_invoice',
+      {
+        invoiceNumber: `INV-${b.id}`,
+        invoiceType: b.cylinderType?.includes('19') ? 'Commercial LPG Invoice' : 'Domestic LPG Invoice',
+        invoiceDate: b.createdAt?.slice(0, 10) || '2026-12-28',
+        poId: b.id,
+        recipientType: 'Client / Consumer Refill',
+        distributorName: `${b.customerName} (ID: ${b.consumerNumber})`,
+        distributorGstin: 'Unregistered Consumer',
+        billingAddress: b.address,
+        deliveryAddress: b.address,
+        placeOfSupply: b.state || 'Odisha',
+        items: [
+          {
+            description: `${b.provider} — ${b.cylinderType}`,
+            hsn: '27111900',
+            quantity: 1,
+            unit: 'CYL',
+            unitPrice: taxable,
+            gstRate,
+            taxAmount: taxAmt,
+            taxableAmount: taxable,
+          },
+        ],
+        taxBreakdown: [
+          { type: 'CGST', taxableAmount: taxable, rate: gstRate / 2, taxAmount: Number((taxAmt / 2).toFixed(2)) },
+          { type: 'SGST', taxableAmount: taxable, rate: gstRate / 2, taxAmount: Number((taxAmt / 2).toFixed(2)) },
+        ],
+        handlingCharges: 0,
+        taxLabel: `GST ${gstRate}% (Included)`,
+        taxAmount: taxAmt,
+        grandTotal: unitPrice,
+        paymentRef: `${b.paymentMethod || 'UPI'} • ${b.id}`,
+        paymentStatus: 'Paid',
+        signatory: `${b.assignedDealer || 'Bharat Fuel Authorised Partner'}`,
+      },
+      `Invoice-${b.id}`
+    );
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -424,8 +492,22 @@ export function CustomerBookingsPage() {
               <p className="text-xs text-slate-500">{b.cylinderType} • {b.bookingTime}</p>
               <p className="text-xs text-slate-600 mt-0.5">{b.address}</p>
             </div>
-            <div className="flex items-center gap-3">
-              <span className="font-bold text-sm tabular-nums">{formatINR(b.amount)}</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-bold text-sm tabular-nums mr-1">{formatINR(b.amount)}</span>
+              <button
+                type="button"
+                onClick={() => downloadClientDoc(b, 'receipt')}
+                className="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold hover:bg-emerald-100"
+              >
+                Receipt PDF
+              </button>
+              <button
+                type="button"
+                onClick={() => downloadClientDoc(b, 'invoice')}
+                className="px-3 py-1.5 rounded-full bg-slate-100 text-[#101D30] text-xs font-semibold hover:bg-slate-200"
+              >
+                Invoice PDF
+              </button>
               <button
                 type="button"
                 onClick={() => navigate(`/track-order?id=${b.id}`)}

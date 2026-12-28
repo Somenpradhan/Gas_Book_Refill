@@ -7,20 +7,30 @@ import {
   INDIAN_STATES,
   INITIAL_AUDIT_LOGS,
   INITIAL_CNF_AGENTS,
+  INITIAL_COMPLAINTS,
+  INITIAL_CREDIT_DEBIT_NOTES,
+  INITIAL_CYLINDER_MOVEMENTS,
   INITIAL_DEALERS,
   INITIAL_DISCOUNTS,
   INITIAL_DISTRIBUTORS,
+  INITIAL_DOCUMENTS,
   INITIAL_EMPTY_RETURNS,
   INITIAL_EMPTY_TIERS,
+  INITIAL_EWAY_BILLS,
   INITIAL_INVOICES,
   INITIAL_NOTIFICATIONS,
   INITIAL_PAYMENTS,
+  INITIAL_PAYMENT_RECEIPTS,
+  INITIAL_PLANTS,
+  INITIAL_PLANT_INVENTORY,
   INITIAL_PRICE_HISTORY,
   INITIAL_PRICING,
   INITIAL_PURCHASE_ORDERS,
+  INITIAL_REFILLING_RECORDS,
   INITIAL_REGISTRATIONS,
   INITIAL_STOCK_TRANSFERS,
 } from '../mocks/seedData';
+import { numberToIndianWords } from '../utils/formatters';
 
 const getInitialState = () => ({
   currentUser: DEMO_USERS[1], // Default demo preview or null on public
@@ -42,6 +52,15 @@ const getInitialState = () => ({
   stockTransfers: INITIAL_STOCK_TRANSFERS,
   notifications: INITIAL_NOTIFICATIONS,
   auditLogs: INITIAL_AUDIT_LOGS,
+  plants: INITIAL_PLANTS,
+  plantInventory: INITIAL_PLANT_INVENTORY,
+  refillingRecords: INITIAL_REFILLING_RECORDS,
+  cylinderMovements: INITIAL_CYLINDER_MOVEMENTS,
+  ewayBills: INITIAL_EWAY_BILLS,
+  paymentReceipts: INITIAL_PAYMENT_RECEIPTS,
+  complaints: INITIAL_COMPLAINTS,
+  creditDebitNotes: INITIAL_CREDIT_DEBIT_NOTES,
+  documents: INITIAL_DOCUMENTS,
   taxConfig: BRAND.taxConfig,
   refillBookings: [
     {
@@ -806,6 +825,8 @@ export const useAppStore = create(
 
         let updatedInvoices = state.invoices;
         let updatedPOs = state.purchaseOrders;
+        let updatedReceipts = state.paymentReceipts || [];
+        let updatedDocuments = state.documents || [];
 
         if (po) {
           const nextPoStatus = decision === 'Approved' ? 'Assigned to C&F' : 'Awaiting Payment';
@@ -823,7 +844,7 @@ export const useAppStore = create(
                       by: reviewer,
                       note:
                         decision === 'Approved'
-                          ? `Accounts verified ${payment.transactionRef}. Invoice generated & forwarded to ${p.assignedCnfName}.`
+                          ? `Accounts verified ${payment.transactionRef}. Payment receipt & invoice generated; forwarded to ${p.assignedCnfName}.`
                           : `Payment rejected: ${rejectionReason}`,
                     },
                   ],
@@ -832,7 +853,9 @@ export const useAppStore = create(
           );
 
           if (decision === 'Approved') {
-            const dist = state.distributors.find((d) => d.id === po.distributorId);
+            const dist =
+              state.distributors.find((d) => d.id === po.distributorId) ||
+              state.dealers.find((d) => d.id === po.distributorId);
             const invoiceType =
               po.poType === 'Empty Cylinders'
                 ? 'Empty Cylinder Invoice'
@@ -851,15 +874,17 @@ export const useAppStore = create(
             const handling =
               po.poType === 'Empty Cylinders' ? 0 : po.quantity * state.taxConfig.handlingChargePerCylinder;
             const taxAmount = Math.round((taxable * gstRate) / 100);
+            const invNum = `INV-2026-${Math.floor(9010 + state.invoices.length + Math.random() * 800)}`;
+            const rcptNum = `RCPT-2026-${Math.floor(510 + updatedReceipts.length + Math.random() * 400)}`;
 
             const newInvoice = {
-              invoiceNumber: `INV-2026-${Math.floor(9010 + state.invoices.length + Math.random() * 800)}`,
+              invoiceNumber: invNum,
               invoiceType,
               invoiceDate: nowIso().slice(0, 10),
               poId: po.id,
               distributorId: po.distributorId,
               distributorName: po.distributorName,
-              distributorGstin: dist?.gstin || 'DEMO-GSTIN',
+              distributorGstin: dist?.gstin || po.dealerGstin || 'DEMO-GSTIN',
               billingAddress: dist?.address || po.deliveryAddress,
               deliveryAddress: po.deliveryAddress,
               items: [
@@ -870,9 +895,12 @@ export const useAppStore = create(
                       : `${po.category} LPG Refilled Cylinder (${po.capacity})`,
                   hsn: po.poType === 'Empty Cylinders' ? '73110010' : '27111900',
                   quantity: po.quantity,
+                  unit: 'NOS',
                   referencePrice: po.referencePriceSnapshot,
                   discount: po.discountSnapshot,
                   unitPrice: po.finalUnitPrice,
+                  gstRate,
+                  taxAmount,
                   taxableAmount: taxable,
                 },
               ],
@@ -880,11 +908,63 @@ export const useAppStore = create(
               taxLabel: `GST ${gstRate}% (Illustrative)`,
               taxAmount,
               grandTotal: po.totalAmount,
+              amountInWords: numberToIndianWords(po.totalAmount),
               paymentRef: payment.transactionRef,
               paymentStatus: 'Paid',
               signatory: `${reviewer} — Authorized Signatory`,
             };
             updatedInvoices = [newInvoice, ...state.invoices];
+
+            const newReceipt = {
+              receiptNumber: rcptNum,
+              receiptDate: nowIso().slice(0, 10),
+              partyType: po.distributorId?.startsWith('DLR') ? 'Dealer' : 'Distributor',
+              payerId: po.distributorId,
+              payerName: po.distributorName,
+              payerAddress: dist?.address || po.deliveryAddress,
+              payerGstin: dist?.gstin || po.dealerGstin || 'Unregistered / Demo',
+              amountReceived: payment.amount,
+              paymentMethod: payment.method,
+              transactionRef: payment.transactionRef,
+              poId: po.id,
+              invoiceNumber: invNum,
+              receivedBy: reviewer,
+              paymentId: payment.id,
+              accountsStatus: 'Approved',
+            };
+            updatedReceipts = [newReceipt, ...updatedReceipts];
+
+            updatedDocuments = [
+              {
+                id: makeId('DOC'),
+                docNumber: rcptNum,
+                docCategory: 'Payment Receipts',
+                docTypeKey: 'payment_receipt',
+                date: newReceipt.receiptDate,
+                dealerName: po.distributorName,
+                poId: po.id,
+                invoiceNumber: invNum,
+                receiptNumber: rcptNum,
+                vehicleNumber: po.vehicleNumber || '',
+                source: `System Verified Receipt (${payment.method})`,
+                payloadRef: { kind: 'receipt', id: rcptNum },
+              },
+              {
+                id: makeId('DOC'),
+                docNumber: invNum,
+                docCategory: 'Tax Invoices',
+                docTypeKey: 'tax_invoice',
+                date: newInvoice.invoiceDate,
+                dealerName: po.distributorName,
+                poId: po.id,
+                invoiceNumber: invNum,
+                receiptNumber: rcptNum,
+                vehicleNumber: po.vehicleNumber || '',
+                source: `System Generated ${invoiceType}`,
+                payloadRef: { kind: 'invoice', id: invNum },
+              },
+              ...updatedDocuments,
+            ];
           }
         }
 
@@ -892,6 +972,8 @@ export const useAppStore = create(
           payments: updatedPayments,
           purchaseOrders: updatedPOs,
           invoices: updatedInvoices,
+          paymentReceipts: updatedReceipts,
+          documents: updatedDocuments,
           notifications: [
             {
               id: makeId('NTF'),
@@ -1226,10 +1308,670 @@ export const useAppStore = create(
         });
         return newBooking;
       },
+
+      // ---------------- PAYMENT RECEIPTS & TAX INVOICES ----------------
+      ensurePaymentReceipt: (paymentId) => {
+        const state = get();
+        const payment = state.payments.find((p) => p.id === paymentId);
+        if (!payment || payment.accountsStatus !== 'Approved') {
+          return { error: 'Payment must be verified & approved by Accounts before generating a Payment Receipt.' };
+        }
+        const existing = (state.paymentReceipts || []).find((r) => r.paymentId === paymentId);
+        if (existing) return existing;
+
+        const po = state.purchaseOrders.find((p) => p.id === payment.poId);
+        const party =
+          state.distributors.find((d) => d.id === payment.distributorId) ||
+          state.dealers.find((d) => d.id === payment.distributorId);
+        const inv = state.invoices.find((i) => i.poId === payment.poId);
+        const rcptNum = `RCPT-2026-${Math.floor(510 + (state.paymentReceipts || []).length + Math.random() * 400)}`;
+        const receipt = {
+          receiptNumber: rcptNum,
+          receiptDate: (payment.reviewedAt || nowIso()).slice(0, 10),
+          partyType: payment.distributorId?.startsWith('DLR') ? 'Dealer' : 'Distributor',
+          payerId: payment.distributorId,
+          payerName: payment.distributorName,
+          payerAddress: party?.address || po?.deliveryAddress || 'Address on record',
+          payerGstin: party?.gstin || po?.dealerGstin || 'Unregistered / Demo',
+          amountReceived: payment.amount,
+          paymentMethod: payment.method,
+          transactionRef: payment.transactionRef,
+          poId: payment.poId,
+          invoiceNumber: inv?.invoiceNumber || '',
+          receivedBy: payment.reviewedBy || state.currentUser?.name || 'Accounts Department',
+          paymentId: payment.id,
+          accountsStatus: 'Approved',
+        };
+        set((s) => ({
+          paymentReceipts: [receipt, ...(s.paymentReceipts || [])],
+          documents: [
+            {
+              id: makeId('DOC'),
+              docNumber: rcptNum,
+              docCategory: 'Payment Receipts',
+              docTypeKey: 'payment_receipt',
+              date: receipt.receiptDate,
+              dealerName: receipt.payerName,
+              poId: receipt.poId,
+              invoiceNumber: receipt.invoiceNumber,
+              receiptNumber: rcptNum,
+              vehicleNumber: po?.vehicleNumber || '',
+              source: `Verified Receipt (${payment.method})`,
+              payloadRef: { kind: 'receipt', id: rcptNum },
+            },
+            ...(s.documents || []),
+          ],
+          auditLogs: [
+            {
+              id: makeId('AUD'),
+              timestamp: nowIso(),
+              actor: `${s.currentUser?.name || 'Accounts'} (Accounts)`,
+              module: 'Payment Receipts',
+              action: `Issued Payment Receipt ${rcptNum} for verified payment ${paymentId}`,
+              ip: '10.24.19.12',
+            },
+            ...s.auditLogs,
+          ],
+        }));
+        return receipt;
+      },
+
+      issueCustomInvoice: (payload) => {
+        const state = get();
+        const actor = state.currentUser?.name || 'Priya Nair';
+        const invNum = payload.invoiceNumber || `FLG-INV-2026-${String((state.invoices?.length || 0) + 101).padStart(4, '0')}`;
+        const items = (payload.items || []).map((it) => {
+          const qty = Number(it.quantity || 0);
+          const unitPrice = Number(it.unitPrice || 0);
+          const gstRate = Number(it.gstRate || 0);
+          const taxableAmount = Number((qty * unitPrice).toFixed(2));
+          const taxAmount = Number(((taxableAmount * gstRate) / 100).toFixed(2));
+          return {
+            description: it.description,
+            hsn: it.hsn || '27111900',
+            quantity: qty,
+            unit: it.unit || 'KGS',
+            referencePrice: unitPrice,
+            discount: Number(it.discount || 0),
+            unitPrice,
+            gstRate,
+            taxAmount,
+            taxableAmount,
+          };
+        });
+        const totalTax = items.reduce((a, i) => a + i.taxAmount, 0);
+        const totalTaxable = items.reduce((a, i) => a + i.taxableAmount, 0);
+        const rawGrand = totalTaxable + totalTax + Number(payload.handlingCharges || 0);
+        const roundedGrand = Math.round(rawGrand);
+        const roundOff = Number((roundedGrand - rawGrand).toFixed(2));
+        const isInterstate = Boolean(payload.isInterstate);
+
+        const taxBreakdown = isInterstate
+          ? items.map((i) => ({ type: 'IGST', taxableAmount: i.taxableAmount, rate: i.gstRate, taxAmount: i.taxAmount }))
+          : items.flatMap((i) => [
+              { type: 'CGST', taxableAmount: i.taxableAmount, rate: i.gstRate / 2, taxAmount: Number((i.taxAmount / 2).toFixed(2)) },
+              { type: 'SGST', taxableAmount: i.taxableAmount, rate: i.gstRate / 2, taxAmount: Number((i.taxAmount / 2).toFixed(2)) },
+            ]);
+
+        const newInvoice = {
+          invoiceNumber: invNum,
+          invoiceType: payload.invoiceType || 'Commercial LPG Invoice',
+          invoiceDate: payload.invoiceDate || nowIso().slice(0, 10),
+          poId: payload.poId || '',
+          recipientType: payload.recipientType || 'Dealer / Distributor',
+          supplierName: payload.supplierName || BRAND.parentCompany,
+          supplierAddress: payload.supplierAddress || BRAND.hqAddress,
+          supplierGstin: payload.supplierGstin || BRAND.gstinDemo,
+          distributorId: payload.distributorId || '',
+          distributorName: payload.distributorName,
+          distributorGstin: payload.distributorGstin || 'Unregistered / Demo',
+          billingAddress: payload.billingAddress,
+          deliveryAddress: payload.deliveryAddress || payload.billingAddress,
+          placeOfSupply: payload.placeOfSupply || '',
+          vehicleNumber: payload.vehicleNumber || '',
+          ewayBillNumber: payload.ewayBillNumber || '',
+          items,
+          taxBreakdown,
+          handlingCharges: Number(payload.handlingCharges || 0),
+          taxLabel: isInterstate ? 'IGST Applied' : 'CGST + SGST Applied',
+          taxAmount: Number(totalTax.toFixed(2)),
+          roundOff,
+          grandTotal: roundedGrand,
+          amountInWords: numberToIndianWords(roundedGrand),
+          paymentRef: payload.paymentRef || 'Pending Remittance',
+          paymentStatus: payload.paymentStatus || 'Pending Settlement',
+          irn: payload.irn || '',
+          ackNo: payload.ackNo || '',
+          ackDate: payload.ackDate || '',
+          signatory: `${actor} — Authorized Signatory`,
+        };
+
+        set((s) => ({
+          invoices: [newInvoice, ...s.invoices],
+          documents: [
+            {
+              id: makeId('DOC'),
+              docNumber: invNum,
+              docCategory: 'Tax Invoices',
+              docTypeKey: 'tax_invoice',
+              date: newInvoice.invoiceDate,
+              dealerName: newInvoice.distributorName,
+              poId: newInvoice.poId,
+              invoiceNumber: invNum,
+              receiptNumber: '',
+              vehicleNumber: newInvoice.vehicleNumber,
+              source: `Accounts Generated ${newInvoice.invoiceType}`,
+              payloadRef: { kind: 'invoice', id: invNum },
+            },
+            ...(s.documents || []),
+          ],
+          auditLogs: [
+            {
+              id: makeId('AUD'),
+              timestamp: nowIso(),
+              actor: `${actor} (Accounts)`,
+              module: 'Tax Invoices',
+              action: `Created GST Tax Invoice ${invNum} for ${newInvoice.distributorName} (₹${roundedGrand.toLocaleString('en-IN')})`,
+              ip: '10.24.19.12',
+            },
+            ...s.auditLogs,
+          ],
+        }));
+        return newInvoice;
+      },
+
+      createCreditDebitNote: (payload) => {
+        const state = get();
+        const actor = state.currentUser?.name || 'Priya Nair';
+        const noteNum = `${payload.noteType === 'Credit Note' ? 'CN' : 'DN'}-2026-${String((state.creditDebitNotes?.length || 0) + 101).padStart(3, '0')}`;
+        const note = {
+          id: noteNum,
+          noteNumber: noteNum,
+          noteType: payload.noteType,
+          date: nowIso().slice(0, 10),
+          invoiceNumber: payload.invoiceNumber,
+          dealerName: payload.dealerName,
+          amount: Number(payload.amount),
+          reason: payload.reason,
+          authorizedBy: actor,
+        };
+        set((s) => ({
+          creditDebitNotes: [note, ...(s.creditDebitNotes || [])],
+          auditLogs: [
+            {
+              id: makeId('AUD'),
+              timestamp: nowIso(),
+              actor: `${actor} (Accounts)`,
+              module: 'Credit/Debit Notes',
+              action: `Issued ${note.noteType} ${noteNum} against ${note.invoiceNumber} (₹${note.amount.toLocaleString('en-IN')}) — ${note.reason}`,
+              ip: '10.24.19.12',
+            },
+            ...s.auditLogs,
+          ],
+        }));
+        return note;
+      },
+
+      // ---------------- PLANT INVENTORY & REFILLING RECONCILIATION ----------------
+      recordEmptyReceiving: ({ plantId, dealerId, dealerName, capacity, quantity, poId, vehicleNumber, notes }) => {
+        const state = get();
+        const qty = Number(quantity || 0);
+        if (!qty || qty <= 0) return null;
+        const plant = (state.plants || []).find((p) => p.id === plantId) || state.plants?.[0];
+        const actor = state.currentUser?.name || plant?.operator || 'Plant Operator';
+        const refillId = `RFL-2026-${String((state.refillingRecords?.length || 0) + 10).padStart(3, '0')}`;
+        const docNum = `ERN-2026-${String((state.refillingRecords?.length || 0) + 10).padStart(3, '0')}`;
+
+        const record = {
+          id: refillId,
+          date: nowIso().slice(0, 10),
+          plantId: plant?.id || plantId,
+          plantName: plant?.name || 'Bottling Plant',
+          dealerId: dealerId || '',
+          dealerName,
+          poId: poId || '',
+          vehicleNumber: vehicleNumber || '',
+          capacity,
+          emptyReceived: qty,
+          inspectedPassed: 0,
+          rejectedDamaged: 0,
+          refilledQuantity: 0,
+          status: 'Pending Inspection',
+          operatorName: actor,
+          notes: notes || `${qty} empty ${capacity} shells received at gate; queued for valve & hydro inspection prior to refilling.`,
+        };
+
+        const existingInv = (state.plantInventory || []).find(
+          (i) => i.plantId === record.plantId && i.capacity === capacity
+        );
+        const updatedPlantInventory = existingInv
+          ? state.plantInventory.map((i) =>
+              i.id === existingInv.id
+                ? {
+                    ...i,
+                    empty: i.empty + qty,
+                    awaitingInspection: i.awaitingInspection + qty,
+                    returned: i.returned + qty,
+                  }
+                : i
+            )
+          : [
+              {
+                id: `PINV-${Date.now().toString().slice(-4)}`,
+                plantId: record.plantId,
+                plantName: record.plantName,
+                capacity,
+                empty: qty,
+                filled: 0,
+                awaitingInspection: qty,
+                damaged: 0,
+                rejected: 0,
+                awaitingRepair: 0,
+                dispatched: 0,
+                returned: qty,
+              },
+              ...(state.plantInventory || []),
+            ];
+
+        const movement = {
+          id: makeId('MOV'),
+          date: record.date,
+          plantName: record.plantName,
+          dealerName,
+          capacity,
+          quantity: qty,
+          movementType: 'Empty Cylinders Received (Awaiting Inspection)',
+          poId: poId || '',
+          employeeName: actor,
+        };
+
+        set((s) => ({
+          plantInventory: updatedPlantInventory,
+          refillingRecords: [record, ...(s.refillingRecords || [])],
+          cylinderMovements: [movement, ...(s.cylinderMovements || [])],
+          documents: [
+            {
+              id: makeId('DOC'),
+              docNumber: docNum,
+              docCategory: 'Empty Cylinder Receiving Notes',
+              docTypeKey: 'operational',
+              date: record.date,
+              dealerName,
+              poId: poId || '',
+              invoiceNumber: '',
+              receiptNumber: '',
+              vehicleNumber: vehicleNumber || '',
+              source: `${record.plantName} Gate Receiving`,
+              payloadRef: { kind: 'refill_ern', id: refillId },
+            },
+            ...(s.documents || []),
+          ],
+          auditLogs: [
+            {
+              id: makeId('AUD'),
+              timestamp: nowIso(),
+              actor: `${actor} (Plant)`,
+              module: 'Plant Receiving',
+              action: `Received ${qty} × ${capacity} empty cylinders from ${dealerName} (awaiting inspection)`,
+              ip: '10.24.44.5',
+            },
+            ...s.auditLogs,
+          ],
+        }));
+        return record;
+      },
+
+      inspectAndRefillCylinders: ({ refillRecordId, passedQty, damagedQty, rejectedQty, notes }) => {
+        const state = get();
+        const rec = (state.refillingRecords || []).find((r) => r.id === refillRecordId);
+        if (!rec || rec.status === 'Completed') return null;
+
+        const passed = Math.max(0, Number(passedQty || 0));
+        const damaged = Math.max(0, Number(damagedQty || 0));
+        const rejected = Math.max(0, Number(rejectedQty || 0));
+        const totalChecked = passed + damaged + rejected;
+        if (totalChecked === 0 || totalChecked > rec.emptyReceived) return null;
+
+        const actor = state.currentUser?.name || rec.operatorName;
+        const rfrNum = `RFR-2026-${String((state.refillingRecords?.length || 0) + 20).padStart(3, '0')}`;
+
+        const updatedRecords = state.refillingRecords.map((r) =>
+          r.id === refillRecordId
+            ? {
+                ...r,
+                inspectedPassed: passed,
+                rejectedDamaged: damaged + rejected,
+                refilledQuantity: passed,
+                status: 'Completed',
+                operatorName: actor,
+                notes: notes || r.notes,
+              }
+            : r
+        );
+
+        const updatedInventory = (state.plantInventory || []).map((i) =>
+          i.plantId === rec.plantId && i.capacity === rec.capacity
+            ? {
+                ...i,
+                awaitingInspection: Math.max(0, i.awaitingInspection - totalChecked),
+                empty: Math.max(0, i.empty - passed),
+                filled: i.filled + passed,
+                damaged: i.damaged + damaged,
+                rejected: i.rejected + rejected,
+                awaitingRepair: i.awaitingRepair + damaged,
+              }
+            : i
+        );
+
+        const movement = {
+          id: makeId('MOV'),
+          date: nowIso().slice(0, 10),
+          plantName: rec.plantName,
+          dealerName: rec.dealerName,
+          capacity: rec.capacity,
+          quantity: passed,
+          movementType: `Inspection Passed & Refilled (${damaged} Damaged / ${rejected} Rejected)`,
+          poId: rec.poId,
+          employeeName: actor,
+        };
+
+        set((s) => ({
+          plantInventory: updatedInventory,
+          refillingRecords: updatedRecords,
+          cylinderMovements: [movement, ...(s.cylinderMovements || [])],
+          documents: [
+            {
+              id: makeId('DOC'),
+              docNumber: rfrNum,
+              docCategory: 'Refilling Reports',
+              docTypeKey: 'operational',
+              date: movement.date,
+              dealerName: rec.dealerName,
+              poId: rec.poId,
+              invoiceNumber: '',
+              receiptNumber: '',
+              vehicleNumber: rec.vehicleNumber || '',
+              source: `${rec.plantName} Inspection & Refilling`,
+              payloadRef: { kind: 'refill_rfr', id: refillRecordId },
+            },
+            ...(s.documents || []),
+          ],
+          auditLogs: [
+            {
+              id: makeId('AUD'),
+              timestamp: nowIso(),
+              actor: `${actor} (Plant)`,
+              module: 'Plant Refilling',
+              action: `Inspected batch ${refillRecordId}: ${passed} passed & refilled into Filled Stock, ${damaged} damaged, ${rejected} rejected.`,
+              ip: '10.24.44.5',
+            },
+            ...s.auditLogs,
+          ],
+        }));
+        return true;
+      },
+
+      // ---------------- E-WAY BILL MANAGEMENT ----------------
+      upsertEWayBill: (payload) => {
+        const state = get();
+        const actor = state.currentUser?.name || 'Dispatch Manager';
+        const record = {
+          ...payload,
+          generatedAt: payload.generatedAt || nowIso().slice(0, 16).replace('T', ' '),
+          status: payload.status || 'Active',
+        };
+        const exists = (state.ewayBills || []).some((e) => e.ewayBillNumber === payload.ewayBillNumber);
+        const updatedEwbs = exists
+          ? state.ewayBills.map((e) => (e.ewayBillNumber === payload.ewayBillNumber ? record : e))
+          : [record, ...(state.ewayBills || [])];
+
+        const updatedInvoices = state.invoices.map((inv) =>
+          inv.invoiceNumber === payload.invoiceNumber
+            ? {
+                ...inv,
+                ewayBillNumber: payload.ewayBillNumber,
+                vehicleNumber: payload.vehicleNumber || inv.vehicleNumber,
+              }
+            : inv
+        );
+
+        const updatedPOs = state.purchaseOrders.map((po) =>
+          po.id === payload.poId
+            ? {
+                ...po,
+                ewayBillNumber: payload.ewayBillNumber,
+                vehicleNumber: payload.vehicleNumber || po.vehicleNumber,
+              }
+            : po
+        );
+
+        set((s) => ({
+          ewayBills: updatedEwbs,
+          invoices: updatedInvoices,
+          purchaseOrders: updatedPOs,
+          documents: exists
+            ? s.documents
+            : [
+                {
+                  id: makeId('DOC'),
+                  docNumber: payload.ewayBillNumber,
+                  docCategory: 'E-Way Bills',
+                  docTypeKey: 'eway_bill',
+                  date: nowIso().slice(0, 10),
+                  dealerName: payload.dealerName,
+                  poId: payload.poId,
+                  invoiceNumber: payload.invoiceNumber,
+                  receiptNumber: '',
+                  vehicleNumber: payload.vehicleNumber,
+                  source: payload.attachedPdfName ? `Uploaded EWB (${payload.attachedPdfName})` : 'Linked GST E-Way Bill Reference',
+                  payloadRef: { kind: 'eway', id: payload.ewayBillNumber },
+                },
+                ...(s.documents || []),
+              ],
+          auditLogs: [
+            {
+              id: makeId('AUD'),
+              timestamp: nowIso(),
+              actor: `${actor} (Logistics)`,
+              module: 'E-Way Bill',
+              action: `Linked E-Way Bill ${payload.ewayBillNumber} to Invoice ${payload.invoiceNumber} & Vehicle ${payload.vehicleNumber}`,
+              ip: '10.24.42.9',
+            },
+            ...s.auditLogs,
+          ],
+        }));
+        return record;
+      },
+
+      // ---------------- COMPLAINTS & CYLINDER EXCHANGE ----------------
+      submitComplaint: (payload) => {
+        const state = get();
+        const actor = state.currentUser?.name || payload.dealerName;
+        const cmpId = `CMP-2026-${String((state.complaints?.length || 0) + 10).padStart(3, '0')}`;
+        const complaint = {
+          id: cmpId,
+          date: payload.date || nowIso().slice(0, 10),
+          dealerId: payload.dealerId || state.currentUser?.entityId || '',
+          dealerName: payload.dealerName,
+          poId: payload.poId || '',
+          invoiceNumber: payload.invoiceNumber || '',
+          vehicleNumber: payload.vehicleNumber || '',
+          capacity: payload.capacity || '19.2 kg',
+          category: payload.category || 'Valve Problem',
+          complaintQuantity: Number(payload.complaintQuantity || 1),
+          exchangeApprovedQty: 0,
+          description: payload.description,
+          status: 'Under Review',
+          assignedStaff: 'Pending Assignment',
+          exchangeNoteNumber: '',
+          imageName: payload.imageName || '',
+          resolutionNote: '',
+        };
+        set((s) => ({
+          complaints: [complaint, ...(s.complaints || [])],
+          documents: [
+            {
+              id: makeId('DOC'),
+              docNumber: cmpId,
+              docCategory: 'Complaint Reports',
+              docTypeKey: 'operational',
+              date: complaint.date,
+              dealerName: complaint.dealerName,
+              poId: complaint.poId,
+              invoiceNumber: complaint.invoiceNumber,
+              receiptNumber: '',
+              vehicleNumber: complaint.vehicleNumber,
+              source: `Complaint (${complaint.category})`,
+              payloadRef: { kind: 'complaint', id: cmpId },
+            },
+            ...(s.documents || []),
+          ],
+          notifications: [
+            {
+              id: makeId('NTF'),
+              title: `New Cylinder Complaint: ${cmpId}`,
+              message: `${complaint.dealerName} reported ${complaint.complaintQuantity} × ${complaint.capacity} (${complaint.category}).`,
+              role: ROLES.SUPER_ADMIN,
+              type: 'complaint',
+              read: false,
+              createdAt: nowIso(),
+            },
+            ...s.notifications,
+          ],
+          auditLogs: [
+            {
+              id: makeId('AUD'),
+              timestamp: nowIso(),
+              actor: `${actor} (Dealer)`,
+              module: 'Complaints',
+              action: `Logged complaint ${cmpId} (${complaint.category} × ${complaint.complaintQuantity}) on ${complaint.vehicleNumber || complaint.poId}`,
+              ip: '10.24.51.8',
+            },
+            ...s.auditLogs,
+          ],
+        }));
+        return complaint;
+      },
+
+      resolveComplaintAndExchange: (complaintId, { status, assignedStaff, exchangeApprovedQty, resolutionNote }) => {
+        const state = get();
+        const cmp = (state.complaints || []).find((c) => c.id === complaintId);
+        if (!cmp) return null;
+        const actor = state.currentUser?.name || 'Super Admin';
+        const approveExchange = Number(exchangeApprovedQty || 0) > 0 || status === 'Exchange Approved';
+        const exnNum =
+          approveExchange && !cmp.exchangeNoteNumber
+            ? `EXN-2026-${String((state.complaints?.length || 0) + 10).padStart(3, '0')}`
+            : cmp.exchangeNoteNumber;
+
+        const updatedComplaints = state.complaints.map((c) =>
+          c.id === complaintId
+            ? {
+                ...c,
+                status,
+                assignedStaff: assignedStaff || c.assignedStaff,
+                exchangeApprovedQty: Number(exchangeApprovedQty || c.exchangeApprovedQty || 0),
+                exchangeNoteNumber: exnNum,
+                resolutionNote,
+              }
+            : c
+        );
+
+        let updatedDocs = state.documents || [];
+        let updatedMovements = state.cylinderMovements || [];
+
+        if (approveExchange && exnNum && exnNum !== cmp.exchangeNoteNumber) {
+          updatedDocs = [
+            {
+              id: makeId('DOC'),
+              docNumber: exnNum,
+              docCategory: 'Cylinder Exchange Notes',
+              docTypeKey: 'operational',
+              date: nowIso().slice(0, 10),
+              dealerName: cmp.dealerName,
+              poId: cmp.poId,
+              invoiceNumber: cmp.invoiceNumber,
+              receiptNumber: '',
+              vehicleNumber: cmp.vehicleNumber,
+              source: `Exchange Note (${exchangeApprovedQty || cmp.complaintQuantity} × ${cmp.capacity})`,
+              payloadRef: { kind: 'exchange', id: cmp.id },
+            },
+            ...updatedDocs,
+          ];
+          updatedMovements = [
+            {
+              id: makeId('MOV'),
+              date: nowIso().slice(0, 10),
+              plantName: 'Chittoor Bottling Plant (TPPL)',
+              dealerName: cmp.dealerName,
+              capacity: cmp.capacity,
+              quantity: Number(exchangeApprovedQty || cmp.complaintQuantity),
+              movementType: `${cmp.category} Exchange Replacement`,
+              poId: cmp.poId,
+              employeeName: assignedStaff || actor,
+            },
+            ...updatedMovements,
+          ];
+        }
+
+        set((s) => ({
+          complaints: updatedComplaints,
+          documents: updatedDocs,
+          cylinderMovements: updatedMovements,
+          auditLogs: [
+            {
+              id: makeId('AUD'),
+              timestamp: nowIso(),
+              actor: `${actor} (Admin)`,
+              module: 'Complaints & Exchange',
+              action: `Updated complaint ${complaintId} to ${status}${exnNum ? ` & issued ${exnNum}` : ''}`,
+              ip: '10.24.18.4',
+            },
+            ...s.auditLogs,
+          ],
+        }));
+        return true;
+      },
+
+      // ---------------- DOCUMENT CENTRE UPLOAD ----------------
+      uploadDocumentEntry: (doc) => {
+        const state = get();
+        const actor = state.currentUser?.name || 'Authorized User';
+        const entry = {
+          id: makeId('DOC'),
+          docNumber: doc.docNumber,
+          docCategory: doc.docCategory,
+          docTypeKey: doc.docTypeKey || 'operational',
+          date: doc.date || nowIso().slice(0, 10),
+          dealerName: doc.dealerName,
+          poId: doc.poId || '',
+          invoiceNumber: doc.invoiceNumber || '',
+          receiptNumber: doc.receiptNumber || '',
+          vehicleNumber: doc.vehicleNumber || '',
+          source: doc.source || `Uploaded External File (${doc.fileName || 'PDF'})`,
+          fileName: doc.fileName || '',
+          payloadRef: doc.payloadRef || { kind: 'external', id: doc.docNumber, meta: doc },
+        };
+        set((s) => ({
+          documents: [entry, ...(s.documents || [])],
+          auditLogs: [
+            {
+              id: makeId('AUD'),
+              timestamp: nowIso(),
+              actor,
+              module: 'Document Centre',
+              action: `Uploaded ${entry.docCategory} document ${entry.docNumber} (${entry.dealerName})`,
+              ip: '10.24.18.4',
+            },
+            ...s.auditLogs,
+          ],
+        }));
+        return entry;
+      },
     }),
     {
       name: 'vanguard_lpg_erp_v1',
-      version: 3,
+      version: 4,
       merge: (persisted, current) => {
         const normalizeBooking = (b) => {
           const cleanId = b?.id?.startsWith('FG') ? `BF${b.id.slice(2)}` : b?.id;
@@ -1245,9 +1987,30 @@ export const useAppStore = create(
           Array.isArray(persisted?.refillBookings) && persisted.refillBookings.length > 0
             ? persisted.refillBookings.map(normalizeBooking)
             : current.refillBookings;
+        const mergeListById = (persistedArr, seedArr, idKey = 'id') => {
+          if (!Array.isArray(persistedArr) || persistedArr.length === 0) return seedArr;
+          const seen = new Set(persistedArr.map((x) => x?.[idKey]));
+          return [...persistedArr, ...seedArr.filter((x) => !seen.has(x?.[idKey]))];
+        };
         return {
           ...current,
           ...(persisted || {}),
+          states: mergeListById(persisted?.states, current.states, 'code'),
+          products: mergeListById(persisted?.products, current.products, 'id'),
+          pricing: mergeListById(persisted?.pricing, current.pricing, 'id'),
+          cnfAgents: mergeListById(persisted?.cnfAgents, current.cnfAgents, 'id'),
+          dealers: mergeListById(persisted?.dealers, current.dealers, 'id'),
+          purchaseOrders: mergeListById(persisted?.purchaseOrders, current.purchaseOrders, 'id'),
+          payments: mergeListById(persisted?.payments, current.payments, 'id'),
+          invoices: mergeListById(persisted?.invoices, current.invoices, 'invoiceNumber'),
+          plants: mergeListById(persisted?.plants, current.plants, 'id'),
+          plantInventory: mergeListById(persisted?.plantInventory, current.plantInventory, 'id'),
+          refillingRecords: mergeListById(persisted?.refillingRecords, current.refillingRecords, 'id'),
+          cylinderMovements: mergeListById(persisted?.cylinderMovements, current.cylinderMovements, 'id'),
+          ewayBills: mergeListById(persisted?.ewayBills, current.ewayBills, 'ewayBillNumber'),
+          paymentReceipts: mergeListById(persisted?.paymentReceipts, current.paymentReceipts, 'receiptNumber'),
+          complaints: mergeListById(persisted?.complaints, current.complaints, 'id'),
+          documents: mergeListById(persisted?.documents, current.documents, 'id'),
           refillBookings: bookings,
           taxConfig: {
             ...current.taxConfig,

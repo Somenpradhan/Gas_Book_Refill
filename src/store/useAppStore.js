@@ -45,8 +45,8 @@ const getInitialState = () => ({
   taxConfig: BRAND.taxConfig,
   refillBookings: [
     {
-      id: 'FG123456',
-      provider: 'Indane',
+      id: 'BF123456',
+      provider: 'Bharat Fuel Domestic',
       consumerNumber: '17000482910451283',
       cylinderType: '14.2 kg (Domestic)',
       state: 'Odisha',
@@ -54,7 +54,7 @@ const getInitialState = () => ({
       phone: '+91 98610 22310',
       address: 'Flat 402, Sai Enclave, Patia, Bhubaneswar, Odisha 751024',
       paymentMethod: 'UPI',
-      amount: 475,
+      amount: 950,
       status: 'Out for Delivery',
       bookingTime: '11 Dec 2025, 10:25 AM',
       shortDate: '11 Dec 2025',
@@ -69,16 +69,16 @@ const getInitialState = () => ({
       ],
     },
     {
-      id: 'FG123455',
-      provider: 'Indane',
+      id: 'BF123455',
+      provider: 'Bharat Fuel Commercial',
       consumerNumber: '17000482910451283',
-      cylinderType: '14.2 kg (Domestic)',
+      cylinderType: '19 kg (Commercial)',
       state: 'Odisha',
       customerName: 'Somen Pradhan',
       phone: '+91 98610 22310',
       address: 'Flat 402, Sai Enclave, Patia, Bhubaneswar, Odisha 751024',
       paymentMethod: 'UPI',
-      amount: 475,
+      amount: 1850,
       status: 'Delivered',
       bookingTime: '20 Nov 2025, 09:40 AM',
       shortDate: '20 Nov 2025',
@@ -93,16 +93,16 @@ const getInitialState = () => ({
       ],
     },
     {
-      id: 'FG123454',
-      provider: 'Bharatgas',
+      id: 'BF123454',
+      provider: 'Bharat Fuel Industrial',
       consumerNumber: '17000482910451283',
-      cylinderType: '14.2 kg (Domestic)',
+      cylinderType: '47 kg (Industrial)',
       state: 'Odisha',
       customerName: 'Somen Pradhan',
       phone: '+91 98610 22310',
       address: 'Flat 402, Sai Enclave, Patia, Bhubaneswar, Odisha 751024',
       paymentMethod: 'Card',
-      amount: 475,
+      amount: 4533,
       status: 'Delivered',
       bookingTime: '02 Oct 2025, 11:05 AM',
       shortDate: '02 Oct 2025',
@@ -1182,10 +1182,10 @@ export const useAppStore = create(
         }));
       },
 
-      // ---------------- FLAMEGO CONSUMER REFILL BOOKING ----------------
+      // ---------------- BHARAT FUEL CONSUMER REFILL BOOKING ----------------
       createRefillBooking: (payload) => {
         const state = get();
-        const id = `FG${Math.floor(123460 + Math.random() * 870000)}`;
+        const id = `BF${Math.floor(123460 + Math.random() * 870000)}`;
         const dealer = state.dealers.find((d) => d.state === payload.state) || state.dealers[0];
         const newBooking = {
           id,
@@ -1229,19 +1229,32 @@ export const useAppStore = create(
     }),
     {
       name: 'vanguard_lpg_erp_v1',
-      version: 2,
-      merge: (persisted, current) => ({
-        ...current,
-        ...(persisted || {}),
-        refillBookings:
+      version: 3,
+      merge: (persisted, current) => {
+        const normalizeBooking = (b) => {
+          const cleanId = b?.id?.startsWith('FG') ? `BF${b.id.slice(2)}` : b?.id;
+          let cleanProvider = b?.provider || 'Bharat Fuel Domestic';
+          if (cleanProvider === 'Indane' || cleanProvider === 'HP GAS') {
+            cleanProvider = 'Bharat Fuel Domestic';
+          } else if (cleanProvider === 'Bharatgas') {
+            cleanProvider = 'Bharat Fuel Commercial';
+          }
+          return { ...b, id: cleanId, provider: cleanProvider };
+        };
+        const bookings =
           Array.isArray(persisted?.refillBookings) && persisted.refillBookings.length > 0
-            ? persisted.refillBookings
-            : current.refillBookings,
-        taxConfig: {
-          ...current.taxConfig,
-          ...(persisted?.taxConfig || {}),
-        },
-      }),
+            ? persisted.refillBookings.map(normalizeBooking)
+            : current.refillBookings;
+        return {
+          ...current,
+          ...(persisted || {}),
+          refillBookings: bookings,
+          taxConfig: {
+            ...current.taxConfig,
+            ...(persisted?.taxConfig || {}),
+          },
+        };
+      },
     }
   )
 );

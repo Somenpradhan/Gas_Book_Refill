@@ -4,12 +4,12 @@ export const DEMO_USERS = [
   {
     id: 'USR-CUST-01',
     name: 'Somen Pradhan',
-    email: 'somen@flamego.in',
+    email: 'somen@bharatfuel.co.in',
     phone: '+91 98610 22310',
     role: ROLES.CUSTOMER,
     designation: 'Customer',
     state: 'Odisha',
-    entityId: 'CUST-FG-1001',
+    entityId: 'CUST-BF-1001',
     entityName: 'Somen Pradhan (Household Account)',
   },
   {

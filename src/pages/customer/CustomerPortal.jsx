@@ -185,7 +185,7 @@ export function CustomerLayout() {
               <button
                 type="button"
                 aria-label="Notifications"
-                onClick={() => toast.info('Active Delivery Alert', 'Order #FG123456 is Out for Delivery today.')}
+                onClick={() => toast.info('Active Delivery Alert', 'Order #BF123456 is Out for Delivery today.')}
                 className="relative grid h-11 w-11 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-orange-200 hover:bg-orange-50 hover:text-[#EA580C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C]"
               >
                 <Bell className="h-[18px] w-[18px]" />
@@ -365,9 +365,9 @@ export function CustomerDashboardPage() {
             </button>
           </div>
           <img
-            src="/images/flamego-cylinder-studio.jpg"
-            alt="LPG safety cylinder"
-            className="w-32 h-36 object-cover rounded-xl shadow-sm absolute -right-2 -bottom-2 border-2 border-white"
+            src="/images/bharat-fuel-hero-marble.jpg"
+            alt="Bharat Fuel LPG cylinder safety"
+            className="w-32 h-36 object-cover object-[84%_center] rounded-xl shadow-sm absolute -right-2 -bottom-2 border-2 border-white"
           />
         </div>
       </div>
@@ -451,7 +451,7 @@ export function CustomerPaymentsPage() {
           <thead>
             <tr className="border-b border-slate-200 text-slate-500 uppercase">
               <th className="py-2.5 pr-4">Order ID</th>
-              <th className="py-2.5 pr-4">Provider</th>
+              <th className="py-2.5 pr-4">Supply Plan</th>
               <th className="py-2.5 pr-4">Method</th>
               <th className="py-2.5 pr-4">Date</th>
               <th className="py-2.5 text-right">Amount</th>

@@ -353,7 +353,8 @@ export function BookRefillPage() {
 export function TrackOrderPage() {
   const { refillBookings, purchaseOrders, registrations } = useAppStore();
   const location = useLocation();
-  const initial = new URLSearchParams(location.search).get('id') || 'FG123456';
+  const rawInitial = new URLSearchParams(location.search).get('id') || 'BF123456';
+  const initial = rawInitial.toUpperCase().startsWith('FG') ? `BF${rawInitial.slice(2)}` : rawInitial;
   const [query, setQuery] = useState(initial);
   const [activeId, setActiveId] = useState(initial);
   const [showLiveMap, setShowLiveMap] = useState(false);
@@ -361,14 +362,16 @@ export function TrackOrderPage() {
   useEffect(() => {
     const idFromUrl = new URLSearchParams(location.search).get('id');
     if (idFromUrl) {
-      setQuery(idFromUrl);
-      setActiveId(idFromUrl);
+      const normalized = idFromUrl.toUpperCase().startsWith('FG') ? `BF${idFromUrl.slice(2)}` : idFromUrl;
+      setQuery(normalized);
+      setActiveId(normalized);
     }
   }, [location.search]);
 
   const cleanId = activeId.replace(/^#/, '').trim().toLowerCase();
+  const normalizedCleanId = cleanId.startsWith('fg') ? `bf${cleanId.slice(2)}` : cleanId;
 
-  const refillMatch = (refillBookings || []).find((b) => b.id.toLowerCase() === cleanId);
+  const refillMatch = (refillBookings || []).find((b) => b.id.toLowerCase() === normalizedCleanId);
   const poMatch = purchaseOrders.find((p) => p.id.toLowerCase() === cleanId);
   const regMatch = registrations.find((r) => r.referenceId.toLowerCase() === cleanId);
 
@@ -392,7 +395,7 @@ export function TrackOrderPage() {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Enter Order ID (e.g. FG123456)"
+              placeholder="Enter Order ID (e.g. BF123456)"
               className="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-200 rounded-full bg-white font-mono"
             />
           </div>
@@ -406,7 +409,7 @@ export function TrackOrderPage() {
         </form>
 
         <div className="flex flex-wrap justify-center gap-2 text-xs text-slate-500">
-          {['FG123456', 'FG123455', 'PO-2026-1041', 'REG-2026-8841'].map((id) => (
+          {['BF123456', 'BF123455', 'PO-2026-1041', 'REG-2026-8841'].map((id) => (
             <button
               key={id}
               type="button"
@@ -496,7 +499,7 @@ export function TrackOrderPage() {
                   <span className="font-semibold text-[#172033] mt-0.5 block">{refillMatch.bookingTime}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block">Provider</span>
+                  <span className="text-slate-400 block">Supply Plan</span>
                   <span className="font-semibold text-[#172033] mt-0.5 block">{refillMatch.provider}</span>
                 </div>
               </div>
@@ -539,7 +542,7 @@ export function TrackOrderPage() {
 
         {!refillMatch && !poMatch && !regMatch && (
           <Card className="p-8 text-center text-sm text-slate-500">
-            No order found for <span className="font-mono font-bold">{activeId}</span>. Try <code className="font-mono">FG123456</code>.
+            No order found for <span className="font-mono font-bold">{activeId}</span>. Try <code className="font-mono">BF123456</code>.
           </Card>
         )}
       </div>

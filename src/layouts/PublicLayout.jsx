@@ -170,7 +170,7 @@ export function PublicLayout() {
             </h4>
             <ul className="space-y-2 text-xs text-slate-400">
               <li><Link to="/book-refill" className="hover:text-[#FB923C]">Book a Refill</Link></li>
-              <li><Link to="/track-order" className="hover:text-[#FB923C]">Track Order (#FG123456)</Link></li>
+              <li><Link to="/track-order" className="hover:text-[#FB923C]">Track Order (#BF123456)</Link></li>
               <li><Link to="/customer/dashboard" className="hover:text-[#FB923C]">Customer Dashboard</Link></li>
               <li><Link to="/support" className="hover:text-[#FB923C]">24×7 Support</Link></li>
             </ul>

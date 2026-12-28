@@ -198,7 +198,6 @@ export function HomePage() {
   const [heroParallax, setHeroParallax] = useState({ x: 0, y: 0 });
   const [heroCylinderIdx, setHeroCylinderIdx] = useState(0);
   const [activeOfferingIdx, setActiveOfferingIdx] = useState(0);
-  const [selectedPillIdx, setSelectedPillIdx] = useState(0);
   const offeringsTrackRef = useRef(null);
 
   const [maxOfferingStep, setMaxOfferingStep] = useState(3);
@@ -214,10 +213,7 @@ export function HomePage() {
   }, []);
 
   const scrollToOffering = (targetIdx) => {
-    const total = BHARAT_FUEL_OFFERINGS.length;
-    const clampedTarget = targetIdx < 0 ? maxOfferingStep : targetIdx >= total ? 0 : targetIdx;
-    const clampedScroll = Math.min(maxOfferingStep, Math.max(0, clampedTarget));
-    setSelectedPillIdx(clampedTarget);
+    const clampedScroll = targetIdx < 0 ? maxOfferingStep : targetIdx > maxOfferingStep ? 0 : targetIdx;
     setActiveOfferingIdx(clampedScroll);
     const track = offeringsTrackRef.current;
     const cardEl = track?.children?.[clampedScroll];
@@ -707,32 +703,6 @@ export function HomePage() {
                   </div>
                 </div>
               </TiltCard3D>
-            );
-          })}
-        </div>
-
-        {/* Interactive pill indicators to click smoothly across all 6 Bharat Fuel offerings */}
-        <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-          {BHARAT_FUEL_OFFERINGS.map((item, step) => {
-            const isHighlighted =
-              selectedPillIdx === step ||
-              (step >= activeOfferingIdx && step <= activeOfferingIdx + 2 && selectedPillIdx === activeOfferingIdx);
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => scrollToOffering(step)}
-                aria-label={`Jump to ${item.title}`}
-                className={`px-3 py-1 rounded-full text-[11px] font-bold transition-all border ${
-                  selectedPillIdx === step
-                    ? 'bg-[#101D30] text-white border-[#101D30] shadow-sm'
-                    : isHighlighted
-                    ? 'bg-orange-50 text-[#EA580C] border-orange-200'
-                    : 'bg-white text-slate-600 border-slate-200 hover:border-[#EA580C] hover:text-[#EA580C]'
-                }`}
-              >
-                {item.num} • {item.shortLabel}
-              </button>
             );
           })}
         </div>

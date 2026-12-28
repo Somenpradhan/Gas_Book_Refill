@@ -671,10 +671,6 @@ export function ContactPage() {
         <section className="rounded-3xl bg-gradient-to-br from-[#101D30] via-[#15253D] to-[#1F1A1C] text-white border border-white/10 shadow-elevated p-6 sm:p-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-5">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold uppercase tracking-widest text-orange-300">
-                <span className="w-2 h-2 rounded-full bg-[#16865C] animate-pulse" />
-                {BRAND.parentCompany}
-              </span>
               <h1 className="text-3xl sm:text-5xl font-extrabold font-heading leading-[1.08] tracking-tight">
                 Contact Us — <span className="text-[#FB923C]">{BRAND.shortName}</span>
               </h1>

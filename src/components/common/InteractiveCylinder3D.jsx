@@ -5,181 +5,43 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 const VARIANT_CONFIG = {
   '14.2 kg': {
     colorHex: '#D81E18',
-    collarHex: '#D81E18',
     colorNum: 0xd81e18,
-    collarNum: 0xd81e18,
     scaleY: 1.0,
     scaleXZ: 1.0,
     label: '14.2 kg',
-    stencilSub: 'NET WT 14.2 kg',
     tare: '15.3 kg',
-    materialLabel: 'IS 3196 Carbon Steel',
-    durationLabel: '30 Days',
-    mediumLabel: 'DOMESTIC LPG',
-    metalness: 0.25,
-    roughness: 0.28,
-    clearcoat: 0.92,
-    structure: 'shroud',
-    ribs: false,
   },
   '19 kg': {
-    colorHex: '#D81E18',
-    collarHex: '#372980',
-    colorNum: 0xd81e18,
-    collarNum: 0x372980,
-    scaleY: 1.18,
-    scaleXZ: 1.04,
+    colorHex: '#1D4ED8',
+    colorNum: 0x1d4ed8,
+    scaleY: 1.22,
+    scaleXZ: 1.02,
     label: '19.0 kg',
-    stencilSub: 'NET WT 19.0 kg',
     tare: '19.2 kg',
-    materialLabel: 'IS 3196 Reinforced',
-    durationLabel: '90 Days',
-    mediumLabel: 'COMMERCIAL LPG',
-    metalness: 0.26,
-    roughness: 0.26,
-    clearcoat: 0.92,
-    structure: 'shroud',
-    ribs: false,
   },
   '5 kg': {
     colorHex: '#EA580C',
-    collarHex: '#EA580C',
     colorNum: 0xea580c,
-    collarNum: 0xea580c,
     scaleY: 0.74,
     scaleXZ: 0.85,
     label: '5.0 kg',
-    stencilSub: 'NET WT 5.0 kg',
     tare: '7.4 kg',
-    materialLabel: 'Compact Steel',
-    durationLabel: '30 Days',
-    mediumLabel: 'COMPACT LPG',
-    metalness: 0.24,
-    roughness: 0.28,
-    clearcoat: 0.9,
-    structure: 'shroud',
-    ribs: false,
   },
 };
 
-const MATERIAL_PRESETS = {
-  carbon_steel: {
-    colorHex: '#D81E18',
-    colorNum: 0xd81e18,
-    collarHex: '#372980',
-    collarNum: 0x372980,
-    metalness: 0.26,
-    roughness: 0.26,
-    clearcoat: 0.92,
-    label: 'IS 3196 Carbon Steel',
-  },
-  ss316l: {
-    colorHex: '#CBD5E1',
-    colorNum: 0xcbd5e1,
-    collarHex: '#475569',
-    collarNum: 0x475569,
-    metalness: 0.86,
-    roughness: 0.22,
-    clearcoat: 0.65,
-    label: 'SS 316L Stainless Alloy',
-  },
-  crmo_alloy: {
-    colorHex: '#C2410C',
-    colorNum: 0xc2410c,
-    collarHex: '#1E293B',
-    collarNum: 0x1e293b,
-    metalness: 0.38,
-    roughness: 0.24,
-    clearcoat: 0.88,
-    label: 'Cr-Mo High-Pressure Alloy',
-  },
-  composite: {
-    colorHex: '#1E293B',
-    colorNum: 0x1e293b,
-    collarHex: '#EA580C',
-    collarNum: 0xea580c,
-    metalness: 0.16,
-    roughness: 0.44,
-    clearcoat: 0.4,
-    label: 'Type-IV Composite Wrap',
-  },
-};
+function createCylinderTextures(variantKey) {
+  const cfg = VARIANT_CONFIG[variantKey] || VARIANT_CONFIG['14.2 kg'];
 
-function resolveTankVisuals(variant, customSpec) {
-  if (!customSpec) {
-    return VARIANT_CONFIG[variant] || VARIANT_CONFIG['14.2 kg'];
-  }
-
-  const weightKg = Number(customSpec.weightKg) || 14.2;
-  const mat = MATERIAL_PRESETS[customSpec.materialType] || MATERIAL_PRESETS.carbon_steel;
-  const durationKey = customSpec.storageDuration || 'short';
-  const isLightBody = customSpec.materialType === 'ss316l';
-
-  const norm = Math.min(1, Math.max(0, (weightKg - 5) / 95));
-  const scaleXZ = 0.84 + norm * 0.36;
-  const scaleY = 0.78 + norm * 0.62;
-
-  const isIndustrialStructure =
-    weightKg >= 35 ||
-    customSpec.materialType === 'crmo_alloy' ||
-    durationKey === 'long';
-
-  const hasRibs = durationKey !== 'short' || weightKg >= 25;
-
-  const useIndigoCollar =
-    customSpec.materialType === 'carbon_steel' &&
-    (durationKey === 'depot' || (weightKg >= 17 && weightKg < 35));
-
-  const bodyColorHex =
-    customSpec.materialType === 'carbon_steel' && weightKg >= 35
-      ? '#DC4A12'
-      : mat.colorHex;
-  const bodyColorNum =
-    customSpec.materialType === 'carbon_steel' && weightKg >= 35
-      ? 0xdc4a12
-      : mat.colorNum;
-
-  const collarColorHex = useIndigoCollar ? '#372980' : mat.collarHex;
-  const collarColorNum = useIndigoCollar ? 0x372980 : mat.collarNum;
-
-  const durationText =
-    durationKey === 'long'
-      ? '12+ MONTHS RESERVE'
-      : durationKey === 'depot'
-      ? '3–12 MONTHS DEPOT'
-      : '7–30 DAYS TRANSIT';
-
-  return {
-    colorHex: bodyColorHex,
-    colorNum: bodyColorNum,
-    collarHex: collarColorHex,
-    collarNum: collarColorNum,
-    isLightText: !isLightBody,
-    scaleY,
-    scaleXZ,
-    label: `${weightKg} kg`,
-    stencilSub: `NET WT ${weightKg} kg`,
-    tare: customSpec.tareDisplay || `${(weightKg * (customSpec.materialType === 'composite' ? 0.52 : 0.96)).toFixed(1)} kg`,
-    materialLabel: mat.label,
-    durationLabel: durationText,
-    mediumLabel: (customSpec.mediumLabel || 'DOMESTIC LPG').toUpperCase(),
-    metalness: mat.metalness,
-    roughness: mat.roughness,
-    clearcoat: mat.clearcoat,
-    structure: isIndustrialStructure ? 'industrial' : 'shroud',
-    ribs: hasRibs,
-  };
-}
-
-function createCylinderTextures(visuals) {
+  // Color + subtle powder-coat texture with front/back industrial markings
   const colorCanvas = document.createElement('canvas');
   colorCanvas.width = 1024;
   colorCanvas.height = 512;
   const ctx = colorCanvas.getContext('2d');
 
-  ctx.fillStyle = visuals.colorHex;
+  ctx.fillStyle = cfg.colorHex;
   ctx.fillRect(0, 0, colorCanvas.width, colorCanvas.height);
 
+  // Subtle powder-coat metallic grain
   for (let i = 0; i < 6500; i++) {
     const x = Math.random() * colorCanvas.width;
     const y = Math.random() * colorCanvas.height;
@@ -188,13 +50,10 @@ function createCylinderTextures(visuals) {
     ctx.fillRect(x, y, 2, 2);
   }
 
-  const fgColor = visuals.isLightText === false ? 'rgba(16, 29, 48, 0.94)' : 'rgba(255, 255, 255, 0.95)';
-  const subColor = visuals.isLightText === false ? 'rgba(16, 29, 48, 0.78)' : 'rgba(255, 255, 255, 0.85)';
-
   // Front face markings (at 25% horizontal) — white flame emblem + "Bharat Fuel" stencil
   ctx.save();
   ctx.translate(256, 175);
-  ctx.fillStyle = visuals.isLightText === false ? '#EA580C' : 'rgba(255, 255, 255, 0.94)';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
   ctx.beginPath();
   ctx.moveTo(0, -34);
   ctx.bezierCurveTo(6, -18, 22, -6, 20, 12);
@@ -208,7 +67,8 @@ function createCylinderTextures(visuals) {
   ctx.closePath();
   ctx.fill();
 
-  ctx.fillStyle = visuals.colorHex;
+  // Inner flame cutout
+  ctx.fillStyle = cfg.colorHex;
   ctx.beginPath();
   ctx.moveTo(2, 10);
   ctx.bezierCurveTo(10, 18, 12, 30, 0, 36);
@@ -217,20 +77,19 @@ function createCylinderTextures(visuals) {
   ctx.fill();
   ctx.restore();
 
-  ctx.fillStyle = fgColor;
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
   ctx.font = 'bold 34px Manrope, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('Bharat Fuel', 256, 246);
   ctx.font = 'bold 17px Inter, sans-serif';
-  ctx.fillStyle = subColor;
-  ctx.fillText(visuals.stencilSub || `NET WT ${visuals.label}`, 256, 276);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+  ctx.fillText(`NET WT ${cfg.label}`, 256, 276);
 
-  // Back face technical inspection stamp (at 75% horizontal for 360 inspection)
-  ctx.fillStyle = fgColor;
+  // Back face markings (at 75% horizontal so 360 rotation is clearly visible)
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
   ctx.font = 'bold 20px Inter, sans-serif';
-  ctx.fillText(`TARE WT ${visuals.tare}`, 768, 224);
+  ctx.fillText(`TARE WT ${cfg.tare}`, 768, 224);
   ctx.font = '600 15px Inter, sans-serif';
-  ctx.fillStyle = subColor;
   ctx.fillText('IS 3196 • BIS CERTIFIED', 768, 254);
   ctx.fillText('CHECK SEAL ON DELIVERY', 768, 278);
 
@@ -238,6 +97,7 @@ function createCylinderTextures(visuals) {
   map.colorSpace = THREE.SRGBColorSpace;
   map.wrapS = THREE.RepeatWrapping;
 
+  // Bump map for authentic painted steel micro-texture
   const bumpCanvas = document.createElement('canvas');
   bumpCanvas.width = 256;
   bumpCanvas.height = 256;
@@ -257,202 +117,19 @@ function createCylinderTextures(visuals) {
   return { map, bumpMap };
 }
 
-function createResilientRenderer() {
-  const attempts = [
-    { antialias: true, alpha: true, powerPreference: 'default' },
-    { antialias: true, alpha: true, failIfMajorPerformanceCaveat: false },
-    { antialias: false, alpha: true, failIfMajorPerformanceCaveat: false },
-  ];
-  for (const opts of attempts) {
-    try {
-      const r = new THREE.WebGLRenderer(opts);
-      const gl = r.getContext();
-      if (gl && !gl.isContextLost()) {
-        return r;
-      }
-      r.dispose();
-    } catch {
-      // Try next renderer option
-    }
-  }
-  throw new Error('WebGL unavailable');
-}
-
-/**
- * Software 2D 360-degree interactive turntable fallback if hardware WebGL is disabled.
- * Never displays a static hero photo — renders a genuine rotatable shaded cylinder.
- */
-function Fallback3DCylinderCanvas({ visuals, autoRotate, heightClass }) {
-  const canvasRef = useRef(null);
-  const angleRef = useRef(0);
-  const dragRef = useRef({ active: false, lastX: 0 });
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return undefined;
-    const ctx = canvas.getContext('2d');
-    let rafId;
-    let lastTime = performance.now();
-
-    const draw = (now) => {
-      const dt = (now - lastTime) / 1000;
-      lastTime = now;
-      if (autoRotate && !dragRef.current.active) {
-        angleRef.current = (angleRef.current + dt * 0.85) % (Math.PI * 2);
-      }
-
-      const w = canvas.clientWidth || 440;
-      const h = canvas.clientHeight || 420;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
-        canvas.width = w * dpr;
-        canvas.height = h * dpr;
-      }
-
-      ctx.save();
-      ctx.scale(dpr, dpr);
-      ctx.clearRect(0, 0, w, h);
-
-      const cx = w / 2;
-      const cy = h * 0.56;
-      const bodyW = 148 * visuals.scaleXZ;
-      const bodyH = 190 * visuals.scaleY;
-
-      // Ground glow orbit ring
-      ctx.beginPath();
-      ctx.ellipse(cx, cy + bodyH * 0.54 + 14, 118, 22, 0, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(5, 9, 18, 0.45)';
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = 'rgba(249, 115, 22, 0.6)';
-      ctx.stroke();
-
-      // Base foot ring
-      const footW = bodyW * 0.82;
-      const footGrad = ctx.createLinearGradient(cx - footW / 2, 0, cx + footW / 2, 0);
-      footGrad.addColorStop(0, '#7a0e0b');
-      footGrad.addColorStop(0.35, visuals.colorHex);
-      footGrad.addColorStop(0.6, '#ff6b57');
-      footGrad.addColorStop(1, '#680b08');
-      ctx.fillStyle = footGrad;
-      ctx.beginPath();
-      ctx.roundRect(cx - footW / 2, cy + bodyH * 0.36, footW, 34, [4, 4, 12, 12]);
-      ctx.fill();
-
-      // Shaded cylinder body with dome top & bottom
-      const bodyGrad = ctx.createLinearGradient(cx - bodyW / 2, 0, cx + bodyW / 2, 0);
-      bodyGrad.addColorStop(0, '#720e0b');
-      bodyGrad.addColorStop(0.26, visuals.colorHex);
-      bodyGrad.addColorStop(0.38, '#ff7763');
-      bodyGrad.addColorStop(0.65, visuals.colorHex);
-      bodyGrad.addColorStop(1, '#580a07');
-
-      ctx.fillStyle = bodyGrad;
-      ctx.beginPath();
-      ctx.roundRect(cx - bodyW / 2, cy - bodyH * 0.45, bodyW, bodyH * 0.86, [54, 54, 24, 24]);
-      ctx.fill();
-
-      // Center welded seam
-      ctx.beginPath();
-      ctx.ellipse(cx, cy - bodyH * 0.01, bodyW * 0.502, 4, 0, 0, Math.PI);
-      ctx.strokeStyle = 'rgba(0,0,0,0.28)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      // Top collar straps & handle ring
-      const collarW = bodyW * 0.62;
-      ctx.fillStyle = visuals.collarHex;
-      const a = angleRef.current;
-      const strapOffset = Math.sin(a) * (collarW * 0.38);
-      ctx.fillRect(cx - strapOffset - 7, cy - bodyH * 0.45 - 42, 14, 46);
-      ctx.fillRect(cx + strapOffset - 7, cy - bodyH * 0.45 - 42, 14, 46);
-      ctx.beginPath();
-      ctx.ellipse(cx, cy - bodyH * 0.45 - 44, collarW * 0.48, 9, 0, 0, Math.PI * 2);
-      ctx.lineWidth = 9;
-      ctx.strokeStyle = visuals.collarHex;
-      ctx.stroke();
-
-      // Brass valve assembly
-      ctx.fillStyle = '#D9A83E';
-      ctx.fillRect(cx - 7, cy - bodyH * 0.45 - 26, 14, 24);
-      ctx.fillStyle = visuals.colorHex;
-      ctx.beginPath();
-      ctx.ellipse(cx, cy - bodyH * 0.45 - 26, 13, 5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Rotating 360° stencil (front vs back based on cosine of angle)
-      const cosA = Math.cos(a);
-      const textX = cx + Math.sin(a) * (bodyW * 0.32);
-      if (Math.abs(cosA) > 0.12) {
-        ctx.save();
-        ctx.translate(textX, cy - 8);
-        ctx.scale(Math.abs(cosA), 1);
-        ctx.textAlign = 'center';
-        ctx.fillStyle = 'rgba(255,255,255,0.94)';
-        if (cosA > 0) {
-          ctx.font = 'bold 19px Manrope, sans-serif';
-          ctx.fillText('Bharat Fuel', 0, -4);
-          ctx.font = 'bold 11px Inter, sans-serif';
-          ctx.fillStyle = 'rgba(255,255,255,0.85)';
-          ctx.fillText(visuals.stencilSub, 0, 14);
-        } else {
-          ctx.font = 'bold 12px Inter, sans-serif';
-          ctx.fillText(`TARE WT ${visuals.tare}`, 0, -6);
-          ctx.font = '600 9px Inter, sans-serif';
-          ctx.fillText('IS 3196 • BIS CERTIFIED', 0, 10);
-        }
-        ctx.restore();
-      }
-
-      ctx.restore();
-      rafId = requestAnimationFrame(draw);
-    };
-    rafId = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(rafId);
-  }, [visuals, autoRotate]);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      onPointerDown={(e) => {
-        dragRef.current = { active: true, lastX: e.clientX };
-      }}
-      onPointerMove={(e) => {
-        if (!dragRef.current.active) return;
-        const dx = e.clientX - dragRef.current.lastX;
-        dragRef.current.lastX = e.clientX;
-        angleRef.current = (angleRef.current + dx * 0.015) % (Math.PI * 2);
-      }}
-      onPointerUp={() => {
-        dragRef.current.active = false;
-      }}
-      onPointerLeave={() => {
-        dragRef.current.active = false;
-      }}
-      aria-label="Interactive 360 degree 3D LPG Cylinder — drag to rotate"
-      className={`w-full ${heightClass} cursor-grab active:cursor-grabbing select-none touch-none`}
-    />
-  );
-}
-
 export function InteractiveCylinder3D({
   variant = '14.2 kg',
-  customSpec = null,
   autoRotate = true,
   heightClass = 'h-[380px] sm:h-[440px]',
 }) {
   const containerRef = useRef(null);
   const bodyMatRef = useRef(null);
   const partsMatRef = useRef(null);
-  const collarMatRef = useRef(null);
   const groupRef = useRef(null);
-  const shroudGroupRef = useRef(null);
-  const industrialNeckRef = useRef(null);
-  const ribsGroupRef = useRef(null);
   const controlsRef = useRef(null);
   const autoRotateRef = useRef(autoRotate);
   const targetScaleRef = useRef(new THREE.Vector3(1, 1, 1));
-  const [webglUnavailable, setWebglUnavailable] = useState(false);
+  const [webglError, setWebglError] = useState(false);
 
   useEffect(() => {
     autoRotateRef.current = autoRotate;
@@ -460,43 +137,43 @@ export function InteractiveCylinder3D({
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container) return undefined;
+    if (!container) return;
 
     let renderer;
     let frameId;
-    const visuals = resolveTankVisuals(variant, customSpec);
-    const texBundle = createCylinderTextures(visuals);
+    let texBundle = createCylinderTextures(variant);
 
     try {
       const width = container.clientWidth || 440;
       const height = container.clientHeight || 400;
 
       const scene = new THREE.Scene();
+
       const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
       camera.position.set(0, 1.0, 5.25);
 
-      renderer = createResilientRenderer();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.setSize(width, height);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.12;
 
       container.innerHTML = '';
       container.appendChild(renderer.domElement);
-      setWebglUnavailable(false);
 
-      const ambient = new THREE.AmbientLight(0xffffff, 0.96);
+      // Studio lighting matched to the uploaded studio reference photo
+      const ambient = new THREE.AmbientLight(0xffffff, 0.95);
       scene.add(ambient);
 
-      const keyLight = new THREE.DirectionalLight(0xfff7ed, 2.45);
+      const keyLight = new THREE.DirectionalLight(0xfff7ed, 2.4);
       keyLight.position.set(-4.5, 5.5, 5.5);
       scene.add(keyLight);
 
-      const rimLight = new THREE.DirectionalLight(0xfde68a, 1.45);
+      const rimLight = new THREE.DirectionalLight(0xfde68a, 1.4);
       rimLight.position.set(5, 3, -3.5);
       scene.add(rimLight);
 
-      const fillLight = new THREE.DirectionalLight(0xffffff, 0.88);
+      const fillLight = new THREE.DirectionalLight(0xffffff, 0.85);
       fillLight.position.set(3.5, 0.5, 4);
       scene.add(fillLight);
 
@@ -504,39 +181,33 @@ export function InteractiveCylinder3D({
       groupRef.current = cylGroup;
       scene.add(cylGroup);
 
+      const cfg = VARIANT_CONFIG[variant] || VARIANT_CONFIG['14.2 kg'];
+
+      // Painted steel shell material with powder-coat bump + stencil map
       const bodyMat = new THREE.MeshPhysicalMaterial({
         map: texBundle.map,
         bumpMap: texBundle.bumpMap,
         bumpScale: 0.008,
-        metalness: visuals.metalness,
-        roughness: visuals.roughness,
-        clearcoat: visuals.clearcoat,
+        metalness: 0.25,
+        roughness: 0.28,
+        clearcoat: 0.92,
         clearcoatRoughness: 0.14,
       });
       bodyMatRef.current = bodyMat;
 
+      // Solid painted steel material for welded straps, handle ring, base ring & top wheel
       const partsMat = new THREE.MeshPhysicalMaterial({
-        color: visuals.colorNum,
+        color: cfg.colorNum,
         bumpMap: texBundle.bumpMap,
         bumpScale: 0.006,
-        metalness: visuals.metalness,
-        roughness: visuals.roughness,
-        clearcoat: visuals.clearcoat,
+        metalness: 0.28,
+        roughness: 0.3,
+        clearcoat: 0.85,
         clearcoatRoughness: 0.16,
       });
       partsMatRef.current = partsMat;
 
-      const collarMat = new THREE.MeshPhysicalMaterial({
-        color: visuals.collarNum,
-        bumpMap: texBundle.bumpMap,
-        bumpScale: 0.006,
-        metalness: visuals.metalness,
-        roughness: visuals.roughness,
-        clearcoat: visuals.clearcoat,
-        clearcoatRoughness: 0.16,
-      });
-      collarMatRef.current = collarMat;
-
+      // Exact domed steel tank body matching the uploaded reference photo
       const profile = [
         new THREE.Vector2(0.0, -1.04),
         new THREE.Vector2(0.64, -1.04),
@@ -552,22 +223,13 @@ export function InteractiveCylinder3D({
       const bodyMesh = new THREE.Mesh(new THREE.LatheGeometry(profile, 64), bodyMat);
       cylGroup.add(bodyMesh);
 
+      // Welded middle seam ring
       const seamMesh = new THREE.Mesh(new THREE.TorusGeometry(0.874, 0.015, 14, 64), partsMat);
       seamMesh.rotation.x = Math.PI / 2;
       seamMesh.position.y = -0.06;
       cylGroup.add(seamMesh);
 
-      const ribsGroup = new THREE.Group();
-      [-0.56, 0.44].forEach((yPos) => {
-        const rib = new THREE.Mesh(new THREE.TorusGeometry(0.878, 0.018, 14, 64), collarMat);
-        rib.rotation.x = Math.PI / 2;
-        rib.position.y = yPos;
-        ribsGroup.add(rib);
-      });
-      ribsGroup.visible = visuals.ribs;
-      ribsGroupRef.current = ribsGroup;
-      cylGroup.add(ribsGroup);
-
+      // Base foot ring + 4 realistic rectangular dark vent slots around 360°
       const footRing = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.72, 0.26, 48, 1, false), partsMat);
       footRing.position.y = -1.14;
       cylGroup.add(footRing);
@@ -586,44 +248,21 @@ export function InteractiveCylinder3D({
         cylGroup.add(slot);
       }
 
-      const shroudGroup = new THREE.Group();
-      const handleRing = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.068, 20, 64), collarMat);
+      // Rolled tubular top guard ring matching the uploaded reference photo
+      const handleRing = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.068, 20, 64), partsMat);
       handleRing.rotation.x = Math.PI / 2;
       handleRing.position.y = 1.62;
-      shroudGroup.add(handleRing);
+      cylGroup.add(handleRing);
 
+      // 2 wide flat welded vertical shroud straps on opposite sides (matching the uploaded photo!)
       for (let i = 0; i < 2; i++) {
         const angle = i * Math.PI;
-        const strap = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.64, 0.24), collarMat);
+        const strap = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.64, 0.24), partsMat);
         strap.position.set(Math.cos(angle) * 0.49, 1.29, Math.sin(angle) * 0.49);
-        shroudGroup.add(strap);
+        cylGroup.add(strap);
       }
-      shroudGroup.visible = visuals.structure === 'shroud';
-      shroudGroupRef.current = shroudGroup;
-      cylGroup.add(shroudGroup);
 
-      const industrialNeck = new THREE.Group();
-      const bossCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.21, 0.14, 32), collarMat);
-      bossCollar.position.y = 1.14;
-      industrialNeck.add(bossCollar);
-
-      const darkWheelMat = new THREE.MeshStandardMaterial({
-        color: 0x1e293b,
-        metalness: 0.45,
-        roughness: 0.45,
-      });
-      const indWheel = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.18, 0.06, 20), darkWheelMat);
-      indWheel.position.y = 1.44;
-      industrialNeck.add(indWheel);
-
-      const indHub = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 16), darkWheelMat);
-      indHub.position.y = 1.48;
-      industrialNeck.add(indHub);
-
-      industrialNeck.visible = visuals.structure === 'industrial';
-      industrialNeckRef.current = industrialNeck;
-      cylGroup.add(industrialNeck);
-
+      // Brass hex nut valve + stem + red ribbed handwheel knob (matching uploaded photo!)
       const brassMat = new THREE.MeshStandardMaterial({
         color: 0xd9a83e,
         metalness: 0.9,
@@ -643,18 +282,23 @@ export function InteractiveCylinder3D({
       brassNozzle.position.set(0.09, 1.24, 0);
       cylGroup.add(brassNozzle);
 
+      // Red ribbed handwheel knob on top of brass valve
       const handwheel = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.13, 0.065, 18), partsMat);
       handwheel.position.y = 1.39;
-      shroudGroup.add(handwheel);
+      cylGroup.add(handwheel);
 
       const handwheelCap = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.025, 16), partsMat);
       handwheelCap.position.y = 1.43;
-      shroudGroup.add(handwheelCap);
+      cylGroup.add(handwheelCap);
 
-      const shadowDisc = new THREE.Mesh(
-        new THREE.CircleGeometry(1.22, 48),
-        new THREE.MeshBasicMaterial({ color: 0x050912, transparent: true, opacity: 0.35 })
-      );
+      // Ground contact shadow + subtle 360 degree ring track
+      const shadowGeo = new THREE.CircleGeometry(1.18, 48);
+      const shadowMat = new THREE.MeshBasicMaterial({
+        color: 0x050912,
+        transparent: true,
+        opacity: 0.35,
+      });
+      const shadowDisc = new THREE.Mesh(shadowGeo, shadowMat);
       shadowDisc.rotation.x = -Math.PI / 2;
       shadowDisc.position.y = -1.29;
       scene.add(shadowDisc);
@@ -667,7 +311,7 @@ export function InteractiveCylinder3D({
       orbitTrack.position.y = -1.29;
       scene.add(orbitTrack);
 
-      targetScaleRef.current.set(visuals.scaleXZ, visuals.scaleY, visuals.scaleXZ);
+      targetScaleRef.current.set(cfg.scaleXZ, cfg.scaleY, cfg.scaleXZ);
       cylGroup.scale.copy(targetScaleRef.current);
 
       const controls = new OrbitControls(camera, renderer.domElement);
@@ -690,13 +334,8 @@ export function InteractiveCylinder3D({
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
       };
-      window.addEventListener('resize', handleResize);
 
-      let resizeObserver;
-      if (typeof ResizeObserver !== 'undefined') {
-        resizeObserver = new ResizeObserver(handleResize);
-        resizeObserver.observe(container);
-      }
+      window.addEventListener('resize', handleResize);
 
       const clock = new THREE.Clock();
 
@@ -704,6 +343,7 @@ export function InteractiveCylinder3D({
         frameId = requestAnimationFrame(animate);
         const dt = clock.getDelta();
 
+        // Guaranteed full 360° continuous Y rotation of the cylinder mesh itself
         if (autoRotateRef.current && groupRef.current) {
           groupRef.current.rotation.y = (groupRef.current.rotation.y + dt * 0.85) % (Math.PI * 2);
         }
@@ -719,7 +359,6 @@ export function InteractiveCylinder3D({
 
       return () => {
         window.removeEventListener('resize', handleResize);
-        resizeObserver?.disconnect();
         cancelAnimationFrame(frameId);
         texBundle.map.dispose();
         texBundle.bumpMap.dispose();
@@ -727,62 +366,34 @@ export function InteractiveCylinder3D({
         renderer.dispose();
       };
     } catch {
-      texBundle.map.dispose();
-      texBundle.bumpMap.dispose();
-      setWebglUnavailable(true);
-      return undefined;
+      setWebglError(true);
     }
   }, []);
 
   useEffect(() => {
-    const visuals = resolveTankVisuals(variant, customSpec);
-    targetScaleRef.current.set(visuals.scaleXZ, visuals.scaleY, visuals.scaleXZ);
-
-    if (shroudGroupRef.current) {
-      shroudGroupRef.current.visible = visuals.structure === 'shroud';
-    }
-    if (industrialNeckRef.current) {
-      industrialNeckRef.current.visible = visuals.structure === 'industrial';
-    }
-    if (ribsGroupRef.current) {
-      ribsGroupRef.current.visible = visuals.ribs;
-    }
-
+    const cfg = VARIANT_CONFIG[variant] || VARIANT_CONFIG['14.2 kg'];
+    targetScaleRef.current.set(cfg.scaleXZ, cfg.scaleY, cfg.scaleXZ);
     if (partsMatRef.current) {
-      partsMatRef.current.color.setHex(visuals.colorNum);
-      partsMatRef.current.metalness = visuals.metalness;
-      partsMatRef.current.roughness = visuals.roughness;
-      partsMatRef.current.clearcoat = visuals.clearcoat;
-      partsMatRef.current.needsUpdate = true;
+      partsMatRef.current.color.setHex(cfg.colorNum);
     }
-
-    if (collarMatRef.current) {
-      collarMatRef.current.color.setHex(visuals.collarNum);
-      collarMatRef.current.metalness = visuals.metalness;
-      collarMatRef.current.roughness = visuals.roughness;
-      collarMatRef.current.clearcoat = visuals.clearcoat;
-      collarMatRef.current.needsUpdate = true;
-    }
-
     if (bodyMatRef.current) {
-      const nextTex = createCylinderTextures(visuals);
+      const nextTex = createCylinderTextures(variant);
       const oldMap = bodyMatRef.current.map;
       bodyMatRef.current.map = nextTex.map;
-      bodyMatRef.current.metalness = visuals.metalness;
-      bodyMatRef.current.roughness = visuals.roughness;
-      bodyMatRef.current.clearcoat = visuals.clearcoat;
       bodyMatRef.current.needsUpdate = true;
       if (oldMap) oldMap.dispose();
     }
-  }, [variant, customSpec]);
+  }, [variant]);
 
-  if (webglUnavailable) {
+  if (webglError) {
     return (
-      <Fallback3DCylinderCanvas
-        visuals={resolveTankVisuals(variant, customSpec)}
-        autoRotate={autoRotate}
-        heightClass={heightClass}
-      />
+      <div className={`w-full ${heightClass} flex items-center justify-center p-2`}>
+        <img
+          src="/images/flamego-cylinder-ref.jpg"
+          alt="14.2 kg LPG cylinder studio photo"
+          className="h-full max-h-[390px] object-contain rounded-2xl shadow-lg"
+        />
+      </div>
     );
   }
 

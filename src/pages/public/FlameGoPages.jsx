@@ -316,7 +316,16 @@ export function BookRefillPage() {
               </div>
 
               <div className="w-full">
-                <InteractiveCylinder3D customSpec={selectedModelSpec.customSpec} autoRotate />
+                <InteractiveCylinder3D
+                  variant={
+                    cylinderType.includes('19 kg') || cylinderType.includes('47 kg')
+                      ? '19 kg'
+                      : cylinderType.includes('5 kg')
+                      ? '5 kg'
+                      : '14.2 kg'
+                  }
+                  autoRotate
+                />
               </div>
 
               <p className="text-[11px] text-slate-400 text-center">

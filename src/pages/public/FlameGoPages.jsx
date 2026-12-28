@@ -10,7 +10,10 @@ import {
   Cylinder,
   Factory,
   Flame,
+  Fuel,
+  Mail,
   MapPin,
+  Phone,
   Radar,
   Search,
   ShieldCheck,
@@ -550,160 +553,465 @@ export function TrackOrderPage() {
   );
 }
 
+const SERVICE_DIVISION_SHOWCASE = [
+  {
+    num: '01',
+    title: 'Domestic LPG Supply',
+    sizes: '4 kg, 6 kg, 10 kg, 12 kg, 14.2 kg & 15 kg',
+    image: '/images/bharat-fuel-hero-marble.jpg',
+    imagePos: 'object-[82%_center]',
+    icon: Flame,
+    tag: 'Home Kitchens & Apartments',
+    summary:
+      'Instant domestic LPG connection with minimal documentation, tamper-proof seal verification, and doorstep delivery through authorized Bharat Fuel distributors.',
+    highlights: ['Tamper-Proof BIS Seal', 'Instant Refill Scheduling', '100% Weight Verification'],
+    cta: 'Book Domestic Refill',
+    to: '/book-refill?provider=Bharat+Fuel+Domestic',
+  },
+  {
+    num: '02',
+    title: 'Hotel & Commercial Supply',
+    sizes: '17 kg, 19 kg, 21 kg & 33 kg',
+    image: '/images/bharat-fuel-hero-commercial.jpg',
+    imagePos: 'object-[82%_center]',
+    icon: Building2,
+    tag: 'Hotels, Restaurants & Catering',
+    summary:
+      'High calorific value and high propane content cylinders tailored for hotels, restaurants, catering businesses, sweet shops, and hospitals.',
+    highlights: ['High-Propane BTU Grade', 'Priority C&F Dispatch', 'GST Invoice Ready'],
+    cta: 'Book Commercial Order',
+    to: '/book-refill?provider=Bharat+Fuel+Commercial',
+  },
+  {
+    num: '03',
+    title: 'Industrial LPG Supply',
+    sizes: '43 kg, 47 kg & LOT/VOT Systems',
+    image: '/images/bharat-fuel-hero-industrial.jpg',
+    imagePos: 'object-[82%_center]',
+    icon: Factory,
+    tag: 'Plants, Boilers & Foundries',
+    summary:
+      'Heavy-capacity industrial & specialty gaseous solutions engineered with Liquid Off-Take (LOT) / Vapour Off-Take (VOT) systems and strict safety compliance.',
+    highlights: ['LOT & VOT Manifold Spec', 'Zero-Interrupt Bulk POs', 'PESO Certified Valves'],
+    cta: 'Order Industrial Tanks',
+    to: '/book-refill?provider=Bharat+Fuel+Industrial',
+  },
+  {
+    num: '04',
+    title: 'Auto LPG Dispensing Stations (ALDS)',
+    sizes: '40–50% Savings vs Petrol',
+    image: '/images/distribution-terminal.jpg',
+    imagePos: 'object-center',
+    icon: Fuel,
+    tag: 'Clean Automotive Energy',
+    summary:
+      'Clean automotive LPG dispensing station franchises backed by Trinetra Petroleum technical guidance, branding support, and station staff training.',
+    highlights: ['Turnkey Station Setup', 'Branding & Marketing', 'Staff Technical Training'],
+    cta: 'Explore Franchise Options',
+    to: '/become-distributor',
+  },
+  {
+    num: '05',
+    title: 'Pipeline & Bulk Marketing',
+    sizes: 'Parallel Marketing & Auto LPG',
+    image: '/images/valves-inspection.jpg',
+    imagePos: 'object-center',
+    icon: Truck,
+    tag: 'TPPL Blending & Bulk Supply',
+    summary:
+      'Chain of TPPL LPG blending plants supplying bulk LPG to parallel marketers, packed cylinder stations, and commercial manifold networks.',
+    highlights: ['TPPL Blending Network', 'Parallel Marketer Tie-Ups', 'Empty Shell Tier Pricing'],
+    cta: 'Explore Supply Network',
+    to: '/network',
+  },
+  {
+    num: '06',
+    title: 'Bottling Plants & Joint Ventures',
+    sizes: 'India, Bangladesh & Nepal',
+    image: '/images/bottling-plant.jpg',
+    imagePos: 'object-center',
+    icon: Warehouse,
+    tag: 'Plant Leasing & Turnkey JV',
+    summary:
+      'Private LPG bottling carousels for rapid refills, plant leasing for private/public players, government tenders, and turnkey JV plant construction.',
+    highlights: ['Zero Security Deposit', 'Free Company Transport', 'Pan-India & Export JV'],
+    cta: 'View Criteria & Partners',
+    to: '/become-distributor',
+  },
+];
+
 export function ServicesOverviewPage() {
   const { states, cnfAgents, distributors } = useAppStore();
+  const [activeDivIdx, setActiveDivIdx] = useState(0);
+  const activeDiv = SERVICE_DIVISION_SHOWCASE[activeDivIdx] || SERVICE_DIVISION_SHOWCASE[0];
+  const ActiveDivIcon = activeDiv.icon;
+  const activeStateCount = states.filter((s) => s.active).length;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-12 space-y-12">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div className="lg:col-span-6 space-y-4">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#EA580C]">
-            Our Services &amp; Enterprise Network
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#172033] font-heading">
-            Household Refills to Multi-State Industrial LPG Distribution
-          </h1>
-          <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-            Beyond doorstep bookings, {BRAND.name} powers automated LPG bottling plants, Carrying &amp; Forwarding depots, empty cylinder bulk procurement, and role-based financial reconciliation across {states.filter((s) => s.active).length} Indian states.
-          </p>
-          <div className="flex flex-wrap gap-3 pt-1">
-            <Link
-              to="/lpg-pricing"
-              className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] text-white text-sm font-semibold inline-flex items-center gap-1.5"
-            >
-              State-Wise LPG Pricing <ArrowRight className="w-4 h-4" />
-            </Link>
+    <div className="bg-gradient-to-b from-[#FDF7F1] via-white to-[#FDF7F1]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-12 space-y-14">
+        {/* 1. Architectural Hero + Staggered Industrial Gallery Collage */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-6 space-y-5">
+            <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-orange-200/80 shadow-sm text-xs font-bold uppercase tracking-wider text-[#EA580C]">
+              <span className="w-2 h-2 rounded-full bg-[#EA580C] animate-pulse" />
+              Owned by {BRAND.parentCompany}
+            </span>
+            <h1 className="text-3xl sm:text-5xl font-extrabold text-[#101D30] font-heading leading-[1.08] tracking-tight">
+              Household Refills to{' '}
+              <span className="text-[#EA580C]">Multi-State Industrial</span> LPG Distribution
+            </h1>
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
+              Beyond doorstep bookings, <strong>{BRAND.shortName}</strong> powers automated refilling carousels, Carrying &amp; Forwarding depots, Auto LPG (ALDS) stations, and turnkey joint-venture bottling plants across India, Bangladesh &amp; Nepal.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Link
+                to="/lpg-pricing"
+                className="px-6 py-3 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-sm font-semibold shadow-md inline-flex items-center gap-2 transition-all"
+              >
+                State-Wise LPG Pricing <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to="/become-distributor"
+                className="px-6 py-3 rounded-full border border-slate-300 bg-white hover:border-[#EA580C] text-[#172033] text-sm font-semibold transition-colors"
+              >
+                Become a Distributor
+              </Link>
+              <Link
+                to="/login"
+                className="px-6 py-3 rounded-full bg-[#101D30] hover:bg-[#1a2d49] text-white text-sm font-semibold transition-colors"
+              >
+                Open 6-Role Portal
+              </Link>
+            </div>
+          </div>
+
+          {/* Staggered Asymmetric Photo Mosaic */}
+          <div className="lg:col-span-6 grid grid-cols-2 gap-4 items-start">
+            <div className="space-y-4">
+              <div className="group relative h-48 sm:h-52 rounded-3xl overflow-hidden shadow-card border border-slate-200/70">
+                <img src="/images/bottling-plant.jpg" alt="Automated LPG bottling plant" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#101D30]/85 via-transparent to-transparent" />
+                <div className="absolute bottom-3 left-3.5 right-3.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-orange-300 block">Refilling Carousels</span>
+                  <p className="text-xs font-bold text-white">Bottling Plants (IN &amp; JV)</p>
+                </div>
+              </div>
+              <div className="group relative h-44 sm:h-48 rounded-3xl overflow-hidden shadow-card border border-slate-200/70">
+                <img src="/images/warehouse-depot.jpg" alt="C&F LPG warehouse hub" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#101D30]/85 via-transparent to-transparent" />
+                <div className="absolute bottom-3 left-3.5 right-3.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-orange-300 block">Regional Depots</span>
+                  <p className="text-xs font-bold text-white">C&amp;F Hub Allocation</p>
+                </div>
+              </div>
+            </div>
+            <div className="space-y-4 sm:mt-6">
+              <div className="group relative h-44 sm:h-48 rounded-3xl overflow-hidden shadow-card border border-slate-200/70">
+                <img src="/images/distribution-terminal.jpg" alt="Bulk LPG storage terminal" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#101D30]/85 via-transparent to-transparent" />
+                <div className="absolute bottom-3 left-3.5 right-3.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-orange-300 block">ALDS &amp; Terminal</span>
+                  <p className="text-xs font-bold text-white">Bulk TPPL Blending</p>
+                </div>
+              </div>
+              <div className="group relative h-48 sm:h-52 rounded-3xl overflow-hidden shadow-card border border-slate-200/70">
+                <img src="/images/valves-inspection.jpg" alt="PESO valve safety testing" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#101D30]/85 via-transparent to-transparent" />
+                <div className="absolute bottom-3 left-3.5 right-3.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-orange-300 block">Safety First</span>
+                  <p className="text-xs font-bold text-white">PESO Valve QA Lab</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 2. Dark Midnight Navy Enterprise Operations Command Strip */}
+        <div className="rounded-3xl bg-gradient-to-r from-[#101D30] via-[#15253D] to-[#101D30] text-white border border-white/10 shadow-elevated px-6 sm:px-10 py-7">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 lg:divide-x divide-white/10">
+            <div className="space-y-1">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-orange-300">Heritage</span>
+              <p className="font-heading font-black text-3xl sm:text-4xl tabular-nums">10+ Yrs</p>
+              <p className="text-xs text-slate-300">Trinetra Petroleum LPG Expertise</p>
+            </div>
+            <div className="space-y-1 lg:pl-8">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-orange-300">Core Divisions</span>
+              <p className="font-heading font-black text-3xl sm:text-4xl tabular-nums">6 Lines</p>
+              <p className="text-xs text-slate-300">Domestic to LOT/VOT &amp; ALDS</p>
+            </div>
+            <div className="space-y-1 lg:pl-8">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-orange-300">Infrastructure</span>
+              <p className="font-heading font-black text-3xl sm:text-4xl tabular-nums">
+                3 Plants • {cnfAgents.length} C&amp;F
+              </p>
+              <p className="text-xs text-slate-300">Baripada, Bengaluru &amp; Etawah</p>
+            </div>
+            <div className="space-y-1 lg:pl-8">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-orange-300">Supply Network</span>
+              <p className="font-heading font-black text-3xl sm:text-4xl tabular-nums">
+                {activeStateCount} States • {distributors.length} Partners
+              </p>
+              <p className="text-xs text-slate-300">Locked POs &amp; Instant Invoices</p>
+            </div>
+          </div>
+        </div>
+
+        {/* 3. Interactive Out-of-the-Box 6-Division Split Explorer */}
+        <section className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-widest text-[#EA580C]">
+                Interactive Service Matrix
+              </span>
+              <h2 className="font-heading font-extrabold text-2xl sm:text-4xl text-[#101D30] mt-1">
+                Bharat Fuel Energy Divisions &amp; Capabilities
+              </h2>
+            </div>
             <Link
               to="/become-distributor"
-              className="px-5 py-2.5 rounded-full border border-slate-300 bg-white text-[#172033] text-sm font-semibold"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#EA580C] hover:underline shrink-0"
             >
-              Become a Distributor
-            </Link>
-            <Link
-              to="/login"
-              className="px-5 py-2.5 rounded-full bg-[#101D30] text-white text-sm font-semibold"
-            >
-              Open 6-Role Portal
+              Explore Dealer, Distributor &amp; C&amp;F Criteria <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
-        </div>
-        <div className="lg:col-span-6 grid grid-cols-2 gap-4">
-          <img src="/images/bottling-plant.jpg" alt="LPG bottling plant" className="w-full h-48 object-cover rounded-2xl border border-slate-200" />
-          <img src="/images/distribution-terminal.jpg" alt="LPG storage terminal" className="w-full h-48 object-cover rounded-2xl border border-slate-200" />
-          <img src="/images/warehouse-depot.jpg" alt="C&F LPG warehouse" className="w-full h-48 object-cover rounded-2xl border border-slate-200" />
-          <img src="/images/valves-inspection.jpg" alt="Quality valve inspection" className="w-full h-48 object-cover rounded-2xl border border-slate-200" />
-        </div>
-      </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <Card className="p-6">
-          <Factory className="w-7 h-7 text-[#EA580C] mb-3" />
-          <h3 className="font-heading font-bold text-lg text-[#172033]">Domestic, Hotel &amp; Industrial</h3>
-          <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">4–15 kg domestic, 17/21/33 kg hotel commercial, and 43/47 kg LOT/VOT cylinders.</p>
-        </Card>
-        <Card className="p-6">
-          <Warehouse className="w-7 h-7 text-[#EA580C] mb-3" />
-          <h3 className="font-heading font-bold text-lg text-[#172033]">Bottling Plants &amp; {cnfAgents.length} C&amp;F Hubs</h3>
-          <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">Plants in Baripada (Odisha), Bengaluru (Karnataka) &amp; Etawah (UP) plus JV setups.</p>
-        </Card>
-        <Card className="p-6">
-          <Cylinder className="w-7 h-7 text-[#EA580C] mb-3" />
-          <h3 className="font-heading font-bold text-lg text-[#172033]">Auto LPG (ALDS) &amp; Empty Tiers</h3>
-          <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">40–50% fuel savings vs petrol &amp; bulk empty shell slabs from 1–49 to 500+.</p>
-        </Card>
-        <Card className="p-6">
-          <Building2 className="w-7 h-7 text-[#EA580C] mb-3" />
-          <h3 className="font-heading font-bold text-lg text-[#172033]">{distributors.length} Active Distributors</h3>
-          <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">Locked PO pricing, Accounts reconciliation &amp; instant GST PDFs.</p>
-        </Card>
-      </div>
-
-      {/* Dedicated Large-Typography Bharat Fuel Energy Divisions & Nationwide Footprint */}
-      <section className="space-y-8 pt-2">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="space-y-2">
-            <span className="text-xs sm:text-sm font-bold uppercase tracking-widest text-[#EA580C] block">
-              Owned by {BRAND.parentCompany} • 10+ Years Experience
-            </span>
-            <h2 className="font-heading font-extrabold text-3xl sm:text-4xl text-[#172033] leading-tight">
-              Bharat Fuel Energy Divisions &amp; Nationwide Footprint
-            </h2>
-            <p className="text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed">
-              Private LPG bottling, packed domestic &amp; hotel/industrial cylinders, Auto LPG Dispensing Stations (ALDS), and turnkey joint-venture bottling plants across India, Bangladesh &amp; Nepal.
-            </p>
-          </div>
-          <Link
-            to="/become-distributor"
-            className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-[#EA580C] hover:underline shrink-0"
-          >
-            Explore Dealer, Distributor &amp; C&amp;F Criteria <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {BHARAT_FUEL_CATALOG.businessDivisions.map((div) => (
-            <div
-              key={div.title}
-              className="bg-white border border-orange-100 rounded-2xl p-6 sm:p-7 shadow-card hover:shadow-elevated transition-shadow flex flex-col justify-between gap-4"
-            >
-              <div>
-                <span className="inline-block px-3.5 py-1 rounded-full bg-orange-50 text-[#EA580C] text-xs sm:text-sm font-bold border border-orange-200/70">
-                  {div.sizes}
-                </span>
-                <h3 className="font-heading font-bold text-lg sm:text-xl text-[#172033] mt-3.5">{div.title}</h3>
-                <p className="text-sm sm:text-base text-slate-600 mt-2 leading-relaxed">{div.summary}</p>
-              </div>
-              <Link
-                to="/products"
-                className="text-sm font-semibold text-[#172033] hover:text-[#EA580C] inline-flex items-center gap-1.5"
-              >
-                View Specifications <ArrowRight className="w-4 h-4" />
-              </Link>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            {/* Left Vertical Division Command Selector */}
+            <div className="lg:col-span-5 flex flex-col gap-2.5">
+              {SERVICE_DIVISION_SHOWCASE.map((div, idx) => {
+                const isSelected = activeDivIdx === idx;
+                const RowIcon = div.icon;
+                return (
+                  <button
+                    key={div.title}
+                    type="button"
+                    onClick={() => setActiveDivIdx(idx)}
+                    className={`w-full text-left rounded-2xl p-4 border transition-all flex items-center justify-between gap-3 ${
+                      isSelected
+                        ? 'bg-[#101D30] text-white border-[#101D30] shadow-elevated translate-x-1'
+                        : 'bg-white text-[#172033] border-slate-200 hover:border-[#EA580C]/60 hover:bg-orange-50/40'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <span
+                        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-heading font-extrabold text-xs tabular-nums ${
+                          isSelected
+                            ? 'bg-gradient-to-br from-[#FB923C] to-[#EA580C] text-white'
+                            : 'bg-[#FDF7F1] text-[#EA580C] border border-orange-200/70'
+                        }`}
+                      >
+                        <RowIcon className="w-4 h-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <span className={`text-[10px] font-bold uppercase tracking-wider block ${isSelected ? 'text-orange-300' : 'text-slate-400'}`}>
+                          {div.num} • {div.sizes}
+                        </span>
+                        <span className="font-heading font-bold text-sm sm:text-base block truncate">
+                          {div.title}
+                        </span>
+                      </div>
+                    </div>
+                    <ArrowRight className={`w-4 h-4 shrink-0 transition-transform ${isSelected ? 'text-[#FB923C] translate-x-0.5' : 'text-slate-400'}`} />
+                  </button>
+                );
+              })}
             </div>
-          ))}
-        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-card space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-heading font-bold text-lg sm:text-xl text-[#172033]">
-                Operational Bottling Plants &amp; State Presence
-              </h3>
-              <Link to="/network" className="text-sm font-semibold text-[#EA580C] hover:underline">
-                All 9 State Offices →
-              </Link>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {BHARAT_FUEL_CATALOG.bottlingPlants.map((plant) => (
-                <div key={plant.name} className="p-4 rounded-xl bg-[#FDF7F1] border border-orange-100">
-                  <p className="font-bold text-sm sm:text-base text-[#172033]">{plant.name}</p>
-                  <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">{plant.address}</p>
+            {/* Right Active Division Immersive Showcase Panel */}
+            <div className="lg:col-span-7 rounded-3xl bg-white border border-orange-100 shadow-elevated overflow-hidden flex flex-col justify-between">
+              <div className="relative h-60 sm:h-64 w-full overflow-hidden bg-[#101D30]">
+                <img
+                  key={activeDiv.num}
+                  src={activeDiv.image}
+                  alt={activeDiv.title}
+                  className={`w-full h-full object-cover ${activeDiv.imagePos} transition-all duration-500`}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#101D30] via-[#101D30]/35 to-transparent" />
+
+                <div className="absolute top-4 left-5 right-5 flex items-center justify-between">
+                  <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#101D30]/85 backdrop-blur-md border border-white/15 text-xs font-bold text-white">
+                    <ActiveDivIcon className="w-3.5 h-3.5 text-[#FB923C]" />
+                    {activeDiv.tag}
+                  </span>
+                  <span className="font-heading font-black text-5xl text-white/25 select-none tabular-nums leading-none">
+                    {activeDiv.num}
+                  </span>
                 </div>
-              ))}
+
+                <div className="absolute bottom-4 left-5 right-5">
+                  <span className="inline-block px-3 py-0.5 rounded-md bg-[#EA580C] text-white text-xs font-bold mb-1.5">
+                    {activeDiv.sizes}
+                  </span>
+                  <h3 className="font-heading font-extrabold text-2xl sm:text-3xl text-white">
+                    {activeDiv.title}
+                  </h3>
+                </div>
+              </div>
+
+              <div className="p-6 sm:p-8 space-y-5 flex-1 flex flex-col justify-between">
+                <div className="space-y-4">
+                  <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                    {activeDiv.summary}
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {activeDiv.highlights.map((hl) => (
+                      <div
+                        key={hl}
+                        className="px-3.5 py-2.5 rounded-xl bg-[#FDF7F1] border border-orange-200/60 text-xs font-semibold text-[#172033] flex items-center gap-2"
+                      >
+                        <CheckCircle2 className="w-4 h-4 text-[#16865C] shrink-0" />
+                        <span>{hl}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-xs text-slate-500 font-medium">
+                    PESO &amp; BIS Compliant • Trinetra Petroleum Network
+                  </span>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <Link
+                      to="/products"
+                      className="px-4 py-2.5 rounded-full border border-slate-200 hover:border-[#EA580C] text-xs font-semibold text-[#172033]"
+                    >
+                      View Technical Specs
+                    </Link>
+                    <Link
+                      to={activeDiv.to}
+                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] text-white text-xs sm:text-sm font-semibold shadow-sm"
+                    >
+                      {activeDiv.cta} <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  </div>
+                </div>
+              </div>
             </div>
-            <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
-              <strong className="text-[#172033]">Operating States:</strong> {BHARAT_FUEL_CATALOG.operatingStatesList.join(' • ')}
-            </p>
+          </div>
+        </section>
+
+        {/* 4. Asymmetric Dark Plant Footprint + Direct Officer & Complaint Desk */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div className="lg:col-span-7 rounded-3xl bg-[#101D30] text-white p-6 sm:p-8 shadow-elevated space-y-6 flex flex-col justify-between">
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-orange-300 block">
+                    Pan-India &amp; JV Capacity
+                  </span>
+                  <h3 className="font-heading font-extrabold text-xl sm:text-2xl mt-0.5">
+                    Operational Bottling Plants &amp; State Presence
+                  </h3>
+                </div>
+                <Link
+                  to="/network"
+                  className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors"
+                >
+                  All 9 State Offices →
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                {BHARAT_FUEL_CATALOG.bottlingPlants.map((plant, idx) => (
+                  <div
+                    key={plant.name}
+                    className="p-4 rounded-2xl bg-white/[0.06] border border-white/10 space-y-1.5"
+                  >
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-orange-300">
+                      Plant 0{idx + 1}
+                    </span>
+                    <p className="font-heading font-bold text-sm text-white">{plant.name}</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">{plant.address}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-white/10">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2.5">
+                Active Operating Regions
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {BHARAT_FUEL_CATALOG.operatingStatesList.map((st) => (
+                  <span
+                    key={st}
+                    className="px-3 py-1 rounded-full bg-white/10 border border-white/10 text-xs font-semibold text-orange-100"
+                  >
+                    {st}
+                  </span>
+                ))}
+              </div>
+            </div>
           </div>
 
-          <div className="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-card space-y-4">
-            <h3 className="font-heading font-bold text-lg sm:text-xl text-[#172033]">
-              Bharat Fuel Officer &amp; Complaint Desk
-            </h3>
-            <div className="space-y-2.5 text-sm text-slate-600 leading-relaxed">
-              <p><strong className="text-[#172033]">Call Us:</strong> {BRAND.supportPhone}</p>
-              <p><strong className="text-[#172033]">Register Complain:</strong> {BRAND.complaintPhone}</p>
-              <p><strong className="text-[#172033]">Email:</strong> {BRAND.supportEmail} • {BRAND.gmailSupport} • {BRAND.altEmail}</p>
-              <p><strong className="text-[#172033]">Corporate Office:</strong> {BRAND.hqAddress}</p>
-              <p><strong className="text-[#172033]">Odisha State Office:</strong> {BRAND.odishaAddress}</p>
-              <p className="text-xs sm:text-sm text-slate-500">{BRAND.officePinAddress} • {BRAND.officeHours}</p>
+          <div className="lg:col-span-5 rounded-3xl bg-white border border-orange-100 p-6 sm:p-8 shadow-elevated flex flex-col justify-between space-y-5">
+            <div className="space-y-4">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-widest text-[#EA580C] block">
+                  Direct Helpline &amp; Corporate HQ
+                </span>
+                <h3 className="font-heading font-extrabold text-xl sm:text-2xl text-[#101D30] mt-0.5">
+                  Bharat Fuel Officer &amp; Complaint Desk
+                </h3>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <a
+                  href={`tel:${BRAND.supportPhone}`}
+                  className="p-3.5 rounded-2xl bg-[#FDF7F1] border border-orange-200/70 hover:border-[#EA580C] transition-colors"
+                >
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase text-[#EA580C]">
+                    <Phone className="w-3.5 h-3.5" /> Call Us
+                  </span>
+                  <p className="font-heading font-extrabold text-sm text-[#101D30] mt-1 tabular-nums">
+                    {BRAND.supportPhone}
+                  </p>
+                </a>
+                <a
+                  href={`tel:${BRAND.complaintPhone}`}
+                  className="p-3.5 rounded-2xl bg-[#FDF7F1] border border-orange-200/70 hover:border-[#EA580C] transition-colors"
+                >
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase text-[#EA580C]">
+                    <ShieldCheck className="w-3.5 h-3.5" /> Register Complain
+                  </span>
+                  <p className="font-heading font-extrabold text-sm text-[#101D30] mt-1 tabular-nums">
+                    {BRAND.complaintPhone}
+                  </p>
+                </a>
+              </div>
+
+              <div className="space-y-2 text-xs text-slate-600 leading-relaxed pt-1">
+                <p className="flex items-start gap-2">
+                  <Mail className="w-4 h-4 text-[#EA580C] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-[#172033]">Email:</strong> {BRAND.supportEmail} • {BRAND.gmailSupport} • {BRAND.altEmail}
+                  </span>
+                </p>
+                <p className="flex items-start gap-2">
+                  <Building2 className="w-4 h-4 text-[#EA580C] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-[#172033]">Corporate Office:</strong> {BRAND.hqAddress}
+                  </span>
+                </p>
+                <p className="flex items-start gap-2">
+                  <MapPin className="w-4 h-4 text-[#EA580C] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-[#172033]">Odisha State Office:</strong> {BRAND.odishaAddress}
+                  </span>
+                </p>
+                <p className="text-[11px] text-slate-500 pl-6">
+                  {BRAND.officePinAddress} • {BRAND.officeHours}
+                </p>
+              </div>
             </div>
+
             <div className="pt-2 flex flex-wrap gap-3">
               <Link
                 to="/contact"
-                className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] text-white text-sm font-semibold"
+                className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] text-white text-sm font-semibold shadow-sm"
               >
-                All Offices &amp; Contact
+                All Offices &amp; Contact →
               </Link>
               <Link
                 to="/become-distributor"
@@ -713,8 +1021,8 @@ export function ServicesOverviewPage() {
               </Link>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }

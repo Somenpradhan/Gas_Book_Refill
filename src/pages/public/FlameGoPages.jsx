@@ -11,16 +11,14 @@ import {
   Factory,
   Flame,
   Fuel,
-  Mail,
   MapPin,
-  Phone,
   Radar,
   Search,
   ShieldCheck,
   Truck,
   Warehouse,
 } from 'lucide-react';
-import { BHARAT_FUEL_CATALOG, BRAND } from '../../config/brand';
+import { BRAND } from '../../config/brand';
 import { useAppStore } from '../../store/useAppStore';
 import { formatDateTime, formatINR } from '../../utils/formatters';
 import { Button, Card, StatusBadge } from '../../components/ui/Primitives';
@@ -887,138 +885,6 @@ export function ServicesOverviewPage() {
                   </div>
                 </div>
               </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 4. Asymmetric Dark Plant Footprint + Direct Officer & Complaint Desk */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <div className="lg:col-span-7 rounded-3xl bg-[#101D30] text-white p-6 sm:p-8 shadow-elevated space-y-6 flex flex-col justify-between">
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <span className="text-[11px] font-bold uppercase tracking-widest text-orange-300 block">
-                    Pan-India &amp; JV Capacity
-                  </span>
-                  <h3 className="font-heading font-extrabold text-xl sm:text-2xl mt-0.5">
-                    Operational Bottling Plants &amp; State Presence
-                  </h3>
-                </div>
-                <Link
-                  to="/network"
-                  className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors"
-                >
-                  All 9 State Offices →
-                </Link>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                {BHARAT_FUEL_CATALOG.bottlingPlants.map((plant, idx) => (
-                  <div
-                    key={plant.name}
-                    className="p-4 rounded-2xl bg-white/[0.06] border border-white/10 space-y-1.5"
-                  >
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-orange-300">
-                      Plant 0{idx + 1}
-                    </span>
-                    <p className="font-heading font-bold text-sm text-white">{plant.name}</p>
-                    <p className="text-xs text-slate-300 leading-relaxed">{plant.address}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="pt-2 border-t border-white/10">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2.5">
-                Active Operating Regions
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {BHARAT_FUEL_CATALOG.operatingStatesList.map((st) => (
-                  <span
-                    key={st}
-                    className="px-3 py-1 rounded-full bg-white/10 border border-white/10 text-xs font-semibold text-orange-100"
-                  >
-                    {st}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="lg:col-span-5 rounded-3xl bg-white border border-orange-100 p-6 sm:p-8 shadow-elevated flex flex-col justify-between space-y-5">
-            <div className="space-y-4">
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-widest text-[#EA580C] block">
-                  Direct Helpline &amp; Corporate HQ
-                </span>
-                <h3 className="font-heading font-extrabold text-xl sm:text-2xl text-[#101D30] mt-0.5">
-                  Bharat Fuel Officer &amp; Complaint Desk
-                </h3>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <a
-                  href={`tel:${BRAND.supportPhone}`}
-                  className="p-3.5 rounded-2xl bg-[#FDF7F1] border border-orange-200/70 hover:border-[#EA580C] transition-colors"
-                >
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase text-[#EA580C]">
-                    <Phone className="w-3.5 h-3.5" /> Call Us
-                  </span>
-                  <p className="font-heading font-extrabold text-sm text-[#101D30] mt-1 tabular-nums">
-                    {BRAND.supportPhone}
-                  </p>
-                </a>
-                <a
-                  href={`tel:${BRAND.complaintPhone}`}
-                  className="p-3.5 rounded-2xl bg-[#FDF7F1] border border-orange-200/70 hover:border-[#EA580C] transition-colors"
-                >
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase text-[#EA580C]">
-                    <ShieldCheck className="w-3.5 h-3.5" /> Register Complain
-                  </span>
-                  <p className="font-heading font-extrabold text-sm text-[#101D30] mt-1 tabular-nums">
-                    {BRAND.complaintPhone}
-                  </p>
-                </a>
-              </div>
-
-              <div className="space-y-2 text-xs text-slate-600 leading-relaxed pt-1">
-                <p className="flex items-start gap-2">
-                  <Mail className="w-4 h-4 text-[#EA580C] shrink-0 mt-0.5" />
-                  <span>
-                    <strong className="text-[#172033]">Email:</strong> {BRAND.supportEmail} • {BRAND.gmailSupport} • {BRAND.altEmail}
-                  </span>
-                </p>
-                <p className="flex items-start gap-2">
-                  <Building2 className="w-4 h-4 text-[#EA580C] shrink-0 mt-0.5" />
-                  <span>
-                    <strong className="text-[#172033]">Corporate Office:</strong> {BRAND.hqAddress}
-                  </span>
-                </p>
-                <p className="flex items-start gap-2">
-                  <MapPin className="w-4 h-4 text-[#EA580C] shrink-0 mt-0.5" />
-                  <span>
-                    <strong className="text-[#172033]">Odisha State Office:</strong> {BRAND.odishaAddress}
-                  </span>
-                </p>
-                <p className="text-[11px] text-slate-500 pl-6">
-                  {BRAND.officePinAddress} • {BRAND.officeHours}
-                </p>
-              </div>
-            </div>
-
-            <div className="pt-2 flex flex-wrap gap-3">
-              <Link
-                to="/contact"
-                className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] text-white text-sm font-semibold shadow-sm"
-              >
-                All Offices &amp; Contact →
-              </Link>
-              <Link
-                to="/become-distributor"
-                className="px-5 py-2.5 rounded-full border border-slate-200 text-[#172033] text-sm font-semibold hover:border-[#EA580C]"
-              >
-                Franchise Criteria
-              </Link>
             </div>
           </div>
         </section>

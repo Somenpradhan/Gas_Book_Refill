@@ -26,53 +26,10 @@ import { useToast } from '../../components/ui/ToastProvider';
 import { InteractiveCylinder3D } from '../../components/common/InteractiveCylinder3D';
 
 const BOOKING_PROVIDERS = [
-  { id: 'Bharat Fuel Domestic', name: 'Domestic', sub: '5 & 14.2 kg Cylinders', defaultCylinder: '14.2 kg (Domestic)', color: 'text-[#EA580C]' },
-  { id: 'Bharat Fuel Commercial', name: 'Commercial', sub: '19 kg Hotel & Retail', defaultCylinder: '19 kg (Commercial)', color: 'text-[#1D4ED8]' },
-  { id: 'Bharat Fuel Industrial', name: 'Industrial', sub: '47 kg & LOT/VOT Supply', defaultCylinder: '47 kg (Industrial)', color: 'text-[#16865C]' },
+  { id: 'Bharat Fuel Domestic', name: 'Domestic', sub: '4–15 kg Cylinders', defaultCylinder: '14.2 kg (Domestic)', color: 'text-[#EA580C]' },
+  { id: 'Bharat Fuel Commercial', name: 'Commercial', sub: '17–33 kg Hotel LPG', defaultCylinder: '19 kg (Commercial)', color: 'text-[#1D4ED8]' },
+  { id: 'Bharat Fuel Industrial', name: 'Industrial', sub: '43–47 kg & LOT/VOT', defaultCylinder: '47 kg (Industrial)', color: 'text-[#16865C]' },
 ];
-
-const BOOKING_CUSTOM_SPECS = {
-  '5 kg (Compact)': {
-    label: '5 kg',
-    customSpec: {
-      weightKg: 5,
-      materialType: 'carbon_steel',
-      storageDuration: 'short',
-      mediumLabel: 'COMPACT LPG',
-      tareDisplay: '7.4 kg',
-    },
-  },
-  '14.2 kg (Domestic)': {
-    label: '14.2 kg',
-    customSpec: {
-      weightKg: 14.2,
-      materialType: 'carbon_steel',
-      storageDuration: 'short',
-      mediumLabel: 'DOMESTIC LPG',
-      tareDisplay: '15.3 kg',
-    },
-  },
-  '19 kg (Commercial)': {
-    label: '19 kg',
-    customSpec: {
-      weightKg: 19,
-      materialType: 'carbon_steel',
-      storageDuration: 'depot',
-      mediumLabel: 'COMMERCIAL LPG',
-      tareDisplay: '19.2 kg',
-    },
-  },
-  '47 kg (Industrial)': {
-    label: '47 kg',
-    customSpec: {
-      weightKg: 47,
-      materialType: 'crmo_alloy',
-      storageDuration: 'long',
-      mediumLabel: 'INDUSTRIAL LPG',
-      tareDisplay: '45.0 kg',
-    },
-  },
-};
 
 export function BookRefillPage() {
   const { states, pricing, currentUser, createRefillBooking } = useAppStore();
@@ -120,7 +77,12 @@ export function BookRefillPage() {
     else setProvider('Bharat Fuel Domestic');
   };
 
-  const selectedModelSpec = BOOKING_CUSTOM_SPECS[cylinderType] || BOOKING_CUSTOM_SPECS['14.2 kg (Domestic)'];
+  const selected3DVariant =
+    cylinderType.includes('19 kg') || cylinderType.includes('47 kg')
+      ? '19 kg'
+      : cylinderType.includes('5 kg')
+      ? '5 kg'
+      : '14.2 kg';
 
   const unitPrice = useMemo(() => {
     const isIndustrial = cylinderType.includes('47 kg') || cylinderType.includes('Industrial');
@@ -206,7 +168,7 @@ export function BookRefillPage() {
                   Book Your LPG Refill
                 </h1>
                 <p className="text-sm text-slate-500 mt-1">
-                  Select your Bharat Fuel supply plan and fill in details
+                  Select your provider and fill in details
                 </p>
               </div>
 
@@ -308,24 +270,15 @@ export function BookRefillPage() {
             <div className="lg:col-span-5 h-full bg-gradient-to-b from-[#101D30] to-[#1F1A1C] text-white flex flex-col items-center justify-between p-6">
               <div className="w-full flex items-center justify-between">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-orange-200">
-                  {selectedModelSpec.label} 3D Preview
+                  {selected3DVariant} Preview
                 </span>
-                <span className="px-3 py-1 rounded-full bg-white/10 text-[11px] font-semibold text-white">
-                  360° 3D Model
+                <span className="px-3 py-1 rounded-full bg-[#EA580C] text-[11px] font-semibold text-white">
+                  3D Model
                 </span>
               </div>
 
               <div className="w-full">
-                <InteractiveCylinder3D
-                  variant={
-                    cylinderType.includes('19 kg') || cylinderType.includes('47 kg')
-                      ? '19 kg'
-                      : cylinderType.includes('5 kg')
-                      ? '5 kg'
-                      : '14.2 kg'
-                  }
-                  autoRotate
-                />
+                <InteractiveCylinder3D variant={selected3DVariant} autoRotate />
               </div>
 
               <p className="text-[11px] text-slate-400 text-center">

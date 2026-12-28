@@ -636,12 +636,12 @@ export function ServicesOverviewPage() {
               Bharat Fuel Officer &amp; Complaint Desk
             </h3>
             <div className="space-y-2.5 text-sm text-slate-600 leading-relaxed">
-              <p><strong className="text-[#172033]">Talk to Officers:</strong> {BRAND.supportPhone} / {BRAND.secondaryPhone}</p>
-              <p><strong className="text-[#172033]">Register Complaint:</strong> {BRAND.complaintPhone}</p>
-              <p><strong className="text-[#172033]">Email:</strong> {BRAND.supportEmail} • {BRAND.altEmail}</p>
-              <p><strong className="text-[#172033]">Kolkata HQ:</strong> {BRAND.hqAddress}</p>
-              <p><strong className="text-[#172033]">Odisha Office:</strong> {BRAND.odishaAddress}</p>
-              <p className="text-xs sm:text-sm text-slate-500">{BRAND.officeHours}</p>
+              <p><strong className="text-[#172033]">Call Us:</strong> {BRAND.supportPhone}</p>
+              <p><strong className="text-[#172033]">Register Complain:</strong> {BRAND.complaintPhone}</p>
+              <p><strong className="text-[#172033]">Email:</strong> {BRAND.supportEmail} • {BRAND.gmailSupport} • {BRAND.altEmail}</p>
+              <p><strong className="text-[#172033]">Corporate Office:</strong> {BRAND.hqAddress}</p>
+              <p><strong className="text-[#172033]">Odisha State Office:</strong> {BRAND.odishaAddress}</p>
+              <p className="text-xs sm:text-sm text-slate-500">{BRAND.officePinAddress} • {BRAND.officeHours}</p>
             </div>
             <div className="pt-2 flex flex-wrap gap-3">
               <Link

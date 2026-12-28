@@ -51,7 +51,7 @@ export function normalizeBackendUser(apiUser) {
   const stateName = STATE_NAME_BY_CODE[rawState] || rawState || 'Odisha';
 
   const fullName = isSupabaseRaw
-    ? apiUser.user_metadata?.full_name || apiUser.email?.split('@')[0] || 'FlameGo User'
+    ? apiUser.user_metadata?.full_name || apiUser.email?.split('@')[0] || 'Bharat Fuel User'
     : apiUser.name;
 
   const entityId =

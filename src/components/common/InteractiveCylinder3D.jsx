@@ -50,13 +50,40 @@ function createCylinderTextures(variantKey) {
     ctx.fillRect(x, y, 2, 2);
   }
 
-  // Front face markings (at 25% horizontal)
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+  // Front face markings (at 25% horizontal) — white flame emblem + "Bharat Fuel" stencil
+  ctx.save();
+  ctx.translate(256, 175);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+  ctx.beginPath();
+  ctx.moveTo(0, -34);
+  ctx.bezierCurveTo(6, -18, 22, -6, 20, 12);
+  ctx.bezierCurveTo(26, 4, 28, -8, 25, -16);
+  ctx.bezierCurveTo(34, -4, 34, 16, 22, 28);
+  ctx.bezierCurveTo(15, 35, 6, 38, 0, 38);
+  ctx.bezierCurveTo(-12, 38, -28, 28, -28, 10);
+  ctx.bezierCurveTo(-28, -4, -18, -14, -14, -22);
+  ctx.bezierCurveTo(-14, -14, -10, -8, -8, -6);
+  ctx.bezierCurveTo(-10, -18, -4, -28, 0, -34);
+  ctx.closePath();
+  ctx.fill();
+
+  // Inner flame cutout
+  ctx.fillStyle = cfg.colorHex;
+  ctx.beginPath();
+  ctx.moveTo(2, 10);
+  ctx.bezierCurveTo(10, 18, 12, 30, 0, 36);
+  ctx.bezierCurveTo(-10, 30, -8, 18, 2, 10);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
   ctx.font = 'bold 34px Manrope, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('FlameGo', 256, 232);
-  ctx.font = 'bold 18px Inter, sans-serif';
-  ctx.fillText(`NET WT ${cfg.label}`, 256, 266);
+  ctx.fillText('Bharat Fuel', 256, 246);
+  ctx.font = 'bold 17px Inter, sans-serif';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+  ctx.fillText(`NET WT ${cfg.label}`, 256, 276);
 
   // Back face markings (at 75% horizontal so 360 rotation is clearly visible)
   ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';

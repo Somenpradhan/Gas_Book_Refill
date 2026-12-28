@@ -54,6 +54,19 @@ const PROVIDERS = [
   },
 ];
 
+const HERO_CYLINDER_VARIANTS = [
+  {
+    id: 'commercial',
+    src: '/images/bharat-fuel-hero-commercial.jpg',
+    alt: 'Glossy red Bharat Fuel commercial LPG cylinder with indigo-purple protective collar on sunlit marble counter',
+  },
+  {
+    id: 'industrial',
+    src: '/images/bharat-fuel-hero-industrial.jpg',
+    alt: 'Glossy burnt-orange Bharat Fuel industrial LPG cylinder with top handwheel valve on sunlit marble counter',
+  },
+];
+
 const CYLINDER_SPECS = {
   '14.2 kg': {
     title: '14.2 kg Domestic Steel Cylinder',
@@ -87,6 +100,14 @@ export function HomePage() {
   const [cylinder3DVariant, setCylinder3DVariant] = useState('14.2 kg');
   const [autoRotate3D, setAutoRotate3D] = useState(true);
   const [heroParallax, setHeroParallax] = useState({ x: 0, y: 0 });
+  const [heroCylinderIdx, setHeroCylinderIdx] = useState(0);
+
+  useEffect(() => {
+    const rollTimer = setInterval(() => {
+      setHeroCylinderIdx((prev) => (prev + 1) % HERO_CYLINDER_VARIANTS.length);
+    }, 3200);
+    return () => clearInterval(rollTimer);
+  }, []);
 
   const statesList = useMemo(() => [...new Set(pricing.map((p) => p.state))], [pricing]);
 
@@ -161,26 +182,30 @@ export function HomePage() {
       >
         {/* Full-Page Seamless Hero Stage */}
         <div className="relative lg:min-h-[calc(100vh-140px)] lg:max-h-[620px] flex flex-col justify-between">
-          {/* Seamless Full-Height Right-Anchored Background Photo (unified across mobile + desktop) */}
+          {/* Desktop/Tablet Full-Height Right-Anchored Background Photo with rolling cylinder variants */}
           <div
             aria-hidden="true"
             style={{
               transform: `translate3d(${(-heroParallax.x * 0.4).toFixed(1)}px, ${(-heroParallax.y * 0.4).toFixed(1)}px, 0)`,
               transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
             }}
-            className="absolute inset-0 pointer-events-none overflow-hidden"
+            className="hidden md:block absolute inset-0 pointer-events-none overflow-hidden"
           >
-            <img
-              src="/images/flamego-hero-marble.jpg"
-              alt="Glossy red domestic LPG cylinder with brass valve on sunlit marble kitchen counter"
-              style={{
-                WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 28%, black 100%)',
-                maskImage: 'linear-gradient(to right, transparent 0%, black 28%, black 100%)',
-              }}
-              className="h-full w-full object-cover object-[78%_bottom] md:object-[75%_center] lg:w-auto lg:min-w-[78%] lg:ml-auto lg:object-cover lg:object-right"
-            />
-            <div className="md:hidden absolute inset-0 bg-gradient-to-b from-[#F3ECE4]/95 via-[#F3ECE4]/75 via-45% to-transparent" />
-            <div className="hidden md:block absolute inset-y-0 left-0 w-full lg:w-[54%] bg-gradient-to-r from-[#F3ECE4] via-[#F3ECE4]/90 via-46% to-transparent" />
+            {HERO_CYLINDER_VARIANTS.map((variant, idx) => (
+              <img
+                key={variant.id}
+                src={variant.src}
+                alt={variant.alt}
+                style={{
+                  WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 28%, black 100%)',
+                  maskImage: 'linear-gradient(to right, transparent 0%, black 28%, black 100%)',
+                  opacity: heroCylinderIdx === idx ? 1 : 0,
+                  transition: 'opacity 750ms ease-in-out',
+                }}
+                className="absolute inset-y-0 right-0 h-full w-full object-cover object-[75%_center] lg:w-auto lg:min-w-[78%] lg:object-cover lg:object-right"
+              />
+            ))}
+            <div className="absolute inset-y-0 left-0 w-full lg:w-[54%] bg-gradient-to-r from-[#F3ECE4] via-[#F3ECE4]/90 via-46% to-transparent" />
           </div>
 
           <div className="relative max-w-7xl mx-auto w-full px-4 sm:px-8 pt-4 sm:pt-8 lg:pt-10 pb-5 sm:pb-12 flex-1 flex items-center">
@@ -213,7 +238,7 @@ export function HomePage() {
                 <div className="pt-1 flex flex-wrap items-center gap-3 sm:gap-3.5">
                   <Link
                     to="/book-refill"
-                    className="inline-flex items-center gap-2.5 px-6 sm:px-8 py-3.5 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white font-semibold text-sm sm:text-base shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all"
+                    className="w-full sm:w-auto justify-center inline-flex items-center gap-2.5 px-6 sm:px-8 py-3.5 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white font-semibold text-sm sm:text-base shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all"
                   >
                     <span>Book a Refill</span>
                     <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -224,7 +249,7 @@ export function HomePage() {
                     onMouseEnter={() => setIsRateHovered(true)}
                     onMouseLeave={() => setIsRateHovered(false)}
                     title="Auto-cycling state-wise LPG rates — click to view all states"
-                    className="inline-flex items-center gap-2 px-4 sm:px-5 py-3.5 rounded-full bg-white/95 border border-orange-200 text-xs sm:text-base font-semibold text-[#172033] hover:border-[#EA580C] shadow-sm min-w-[200px] sm:min-w-[225px] justify-center overflow-hidden"
+                    className="inline-flex items-center gap-2 px-4 sm:px-5 py-3.5 rounded-full bg-white/95 border border-orange-200 text-xs sm:text-base font-semibold text-[#172033] hover:border-[#EA580C] shadow-sm w-full sm:w-auto sm:min-w-[225px] justify-center overflow-hidden"
                   >
                     <span className="w-2 h-2 rounded-full bg-[#16865C] animate-pulse shrink-0" />
                     <AnimatePresence mode="wait" initial={false}>
@@ -246,6 +271,24 @@ export function HomePage() {
                       </motion.span>
                     </AnimatePresence>
                   </Link>
+                </div>
+
+                {/* Mobile-only Rolling Cylinder Visual Showcase (unobstructed commercial & industrial cylinders on static sunlit counter) */}
+                <div className="md:hidden -mx-4 relative w-[calc(100%+2rem)] aspect-[16/9] overflow-hidden">
+                  {HERO_CYLINDER_VARIANTS.map((variant, idx) => (
+                    <img
+                      key={`mobile-${variant.id}`}
+                      src={variant.src}
+                      alt={variant.alt}
+                      style={{
+                        opacity: heroCylinderIdx === idx ? 1 : 0,
+                        transition: 'opacity 750ms ease-in-out',
+                      }}
+                      className="absolute inset-0 h-full w-full object-cover object-center"
+                    />
+                  ))}
+                  <div className="pointer-events-none absolute inset-x-0 top-0 h-6 bg-gradient-to-b from-[#F3ECE4] to-transparent" />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[#F3ECE4] to-transparent" />
                 </div>
 
                 {/* 3-Step Horizontal Process Pill Bar placed cleanly below the Hero CTAs */}
@@ -496,7 +539,7 @@ export function HomePage() {
               <Sparkles className="w-3.5 h-3.5" /> Connected 6-Role Platform
             </div>
             <h3 className="font-heading font-bold text-xl sm:text-2xl">
-              From Doorstep Booking to Enterprise LPG Supply Chain.
+              From Doorstep Refills to Bharat Fuel Enterprise LPG Supply Chain.
             </h3>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
               Explore the Customer portal or jump straight into any of the 5 connected ERP operations dashboards.

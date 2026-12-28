@@ -107,7 +107,7 @@ export function InvoicesModule() {
           data={scopedInvoices}
           columns={columns}
           searchPlaceholder="Search by invoice no, PO reference, or distributor..."
-          exportFilename="vanguard-lpg-invoices.csv"
+          exportFilename="bharat-fuel-invoices.csv"
           exportMapper={(inv) => ({
             InvoiceNumber: inv.invoiceNumber,
             Category: inv.invoiceType,

@@ -1212,7 +1212,7 @@ export const useAppStore = create(
             year: 'numeric',
           }).format(new Date()),
           expectedWindow: 'Today, 4:30 PM – 6:00 PM',
-          assignedDealer: dealer?.name || 'FlameGo Regional Partner',
+          assignedDealer: dealer?.name || 'Bharat Fuel Regional Partner',
           createdAt: nowIso(),
           timeline: [
             { label: 'Booked', time: 'Just now', done: true },

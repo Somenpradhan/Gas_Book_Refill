@@ -142,17 +142,17 @@ export function DashboardLayout() {
       <div className="pointer-events-none absolute -right-24 -top-20 h-56 w-56 rounded-full bg-blue-500/15 blur-3xl" />
       <div className="relative flex h-[76px] shrink-0 items-center justify-between border-b border-white/10 px-4">
         <Link to="/" className="flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-400/30">
-          <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 text-white shadow-[0_10px_20px_rgba(37,99,235,0.24)]">
-            <Flame className="h-5 w-5 fill-current" />
-            <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-navy-950 bg-industrial-orange" />
-          </div>
-          {(!collapsed || isMobile) && (
-            <div className="min-w-0">
-              <span className="block truncate font-heading text-base font-bold tracking-[-0.035em] text-white">
-                {BRAND.shortName}
-              </span>
-              <span className="mt-0.5 block text-[9px] font-bold uppercase tracking-[0.16em] text-blue-200/80">
-                {roleInfo?.shortLabel} control room
+          {collapsed && !isMobile ? (
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-sm">
+              <img src="/images/bharat-fuel-logo.png" alt="Bharat Fuel" className="h-full w-full object-contain" />
+            </div>
+          ) : (
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="shrink-0 rounded-xl bg-white px-2 py-1 shadow-sm">
+                <img src="/images/bharat-fuel-logo.png" alt="Bharat Fuel" className="h-8 w-auto object-contain" />
+              </div>
+              <span className="truncate text-[10px] font-bold uppercase tracking-[0.14em] text-blue-200/80">
+                {roleInfo?.shortLabel}
               </span>
             </div>
           )}
@@ -312,7 +312,7 @@ export function DashboardLayout() {
                 onChange={(e) => handleRoleSwitch(e.target.value)}
                 className="h-10 max-w-[142px] rounded-xl border border-surface-border bg-slate-50 px-2.5 text-xs font-bold text-navy-900 transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 sm:max-w-none"
               >
-                <option value={ROLES.CUSTOMER}>Customer (FlameGo)</option>
+                <option value={ROLES.CUSTOMER}>Customer (Bharat Fuel)</option>
                 <option value={ROLES.SUPER_ADMIN}>Super Admin</option>
                 <option value={ROLES.DISTRIBUTOR}>Distributor</option>
                 <option value={ROLES.CNF_AGENT}>C&amp;F Agent</option>

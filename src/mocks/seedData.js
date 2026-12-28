@@ -21,7 +21,7 @@ export const DEMO_USERS = [
     designation: 'Chief Operations Director',
     state: 'Odisha',
     entityId: 'HQ-01',
-    entityName: 'Vanguard LPG Corporate HQ',
+    entityName: 'Bharat Fuel Corporate HQ (TPPL)',
   },
   {
     id: 'USR-DIST-01',
@@ -81,6 +81,8 @@ export const INDIAN_STATES = [
   { code: 'TN', name: 'Tamil Nadu', zone: 'South', active: true, bottlingPlants: 3, cnfCount: 2, districts: ['Chennai', 'Coimbatore', 'Madurai'] },
   { code: 'UP', name: 'Uttar Pradesh', zone: 'North', active: true, bottlingPlants: 4, cnfCount: 3, districts: ['Lucknow', 'Kanpur', 'Noida', 'Varanasi'] },
   { code: 'DL', name: 'Delhi NCT', zone: 'North', active: true, bottlingPlants: 2, cnfCount: 2, districts: ['New Delhi', 'South Delhi', 'Dwarka'] },
+  { code: 'RJ', name: 'Rajasthan', zone: 'North', active: true, bottlingPlants: 1, cnfCount: 2, districts: ['Jaipur', 'Udaipur', 'Jodhpur', 'Kota'] },
+  { code: 'AS', name: 'Assam', zone: 'East', active: true, bottlingPlants: 1, cnfCount: 2, districts: ['Kamrup (Guwahati)', 'Dibrugarh', 'Silchar'] },
   { code: 'TS', name: 'Telangana', zone: 'South', active: true, bottlingPlants: 2, cnfCount: 2, districts: ['Hyderabad', 'Warangal', 'Rangareddy'] },
 ];
 

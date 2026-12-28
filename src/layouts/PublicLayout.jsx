@@ -24,14 +24,13 @@ export function PublicLayout() {
       {/* Concept 1: FlameGo Seamless Warm Cream Header */}
       <header className="sticky top-0 z-40 bg-[#FDF7F1]/95 backdrop-blur-md border-b border-orange-100/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-4">
-          {/* FlameGo Logo */}
-          <Link to="/" className="flex items-center gap-2.5 shrink-0">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#FB923C] to-[#EA580C] flex items-center justify-center text-white shadow-sm">
-              <Flame className="w-5 h-5 fill-current" />
-            </div>
-            <span className="font-heading font-extrabold text-xl sm:text-2xl tracking-tight text-[#172033]">
-              Flame<span className="text-[#EA580C]">Go</span>
-            </span>
+          {/* Official Bharat Fuel Logo */}
+          <Link to="/" className="flex items-center shrink-0">
+            <img
+              src="/images/bharat-fuel-logo.png"
+              alt="Bharat Fuel"
+              className="h-12 sm:h-14 w-auto object-contain rounded-lg mix-blend-multiply"
+            />
           </Link>
 
           {/* Center Navigation Links matching Concept 1 */}
@@ -152,17 +151,17 @@ export function PublicLayout() {
       <footer className="bg-[#101D30] text-slate-300 border-t border-white/10 pb-20 lg:pb-0">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           <div>
-            <div className="flex items-center gap-2 mb-3">
-              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#FB923C] to-[#EA580C] flex items-center justify-center text-white">
-                <Flame className="w-4 h-4 fill-current" />
-              </div>
-              <span className="font-heading font-extrabold text-white text-base">
-                Flame<span className="text-[#FB923C]">Go</span>
-              </span>
+            <div className="inline-flex items-center bg-white rounded-xl px-3 py-1.5 mb-3 shadow-sm">
+              <img
+                src="/images/bharat-fuel-logo.png"
+                alt="Bharat Fuel"
+                className="h-10 w-auto object-contain"
+              />
             </div>
             <p className="text-xs leading-relaxed text-slate-400">
-              India&apos;s trusted LPG refill booking, 3D product showcase, and multi-role C&amp;F distribution ERP platform.
+              Owned by {BRAND.parentCompany}. Private LPG bottling, Domestic, Hotel/Commercial, Industrial, ALDS &amp; multi-role C&amp;F distribution platform across India.
             </p>
+            <p className="text-[11px] text-slate-500 mt-2">{BRAND.officeHours}</p>
           </div>
 
           <div>
@@ -191,10 +190,12 @@ export function PublicLayout() {
 
           <div>
             <h4 className="font-heading font-semibold text-white text-xs uppercase tracking-wider mb-3">
-              Corporate &amp; ERP Access
+              Corporate &amp; Helpline
             </h4>
-            <p className="text-xs text-slate-400">Helpline: {BRAND.supportPhone}</p>
+            <p className="text-xs text-slate-400">Officers: {BRAND.supportPhone} / {BRAND.secondaryPhone}</p>
+            <p className="text-xs text-slate-400 mt-1">Complaints: {BRAND.complaintPhone}</p>
             <p className="text-xs text-slate-400 mt-1">Email: {BRAND.supportEmail}</p>
+            <p className="text-[11px] text-slate-500 mt-1">Alt: {BRAND.altEmail}</p>
             <Link
               to="/login"
               className="inline-flex items-center gap-1.5 mt-3 text-xs font-semibold text-[#FB923C] hover:underline"

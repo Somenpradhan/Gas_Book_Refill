@@ -208,7 +208,7 @@ export function LoginPage() {
             <div className="relative rounded-2xl overflow-hidden border border-orange-100 mb-6 bg-[#FDF7F1]">
               <img
                 src="/images/flamego-hero-premium.jpg"
-                alt="FlameGo domestic LPG gas cylinder"
+                alt="Bharat Fuel domestic LPG gas cylinder"
                 className="w-full h-36 sm:h-44 object-cover object-[80%_center]"
               />
               <div className="absolute inset-0 bg-gradient-to-r from-[#FDF7F1] via-[#FDF7F1]/90 via-52% to-transparent flex items-center px-5 sm:px-6">

@@ -17,7 +17,7 @@ import {
   Truck,
   Warehouse,
 } from 'lucide-react';
-import { BRAND } from '../../config/brand';
+import { BHARAT_FUEL_CATALOG, BRAND } from '../../config/brand';
 import { useAppStore } from '../../store/useAppStore';
 import { formatDateTime, formatINR } from '../../utils/formatters';
 import { Button, Card, StatusBadge } from '../../components/ui/Primitives';
@@ -273,10 +273,10 @@ export function BookRefillPage() {
           </div>
         </div>
 
-        {/* Bottom "Why Choose FlameGo?" Strip matching Screen 2 */}
+        {/* Bottom "Why Choose Bharat Fuel?" Strip matching Screen 2 */}
         <div className="text-center space-y-6">
           <h2 className="font-heading font-bold text-lg text-[#172033]">
-            Why Choose FlameGo?
+            Why Choose Bharat Fuel?
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 max-w-3xl mx-auto">
             <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col items-center gap-2 shadow-card">
@@ -541,27 +541,125 @@ export function ServicesOverviewPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <Card className="p-5">
-          <Factory className="w-6 h-6 text-[#EA580C] mb-3" />
-          <h3 className="font-heading font-bold text-[#172033]">Domestic &amp; Commercial Refills</h3>
-          <p className="text-xs text-slate-600 mt-1.5">5 kg, 14.2 kg, 19 kg, and 47.5 kg BIS-certified cylinders.</p>
+        <Card className="p-6">
+          <Factory className="w-7 h-7 text-[#EA580C] mb-3" />
+          <h3 className="font-heading font-bold text-lg text-[#172033]">Domestic, Hotel &amp; Industrial</h3>
+          <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">4–15 kg domestic, 17/21/33 kg hotel commercial, and 43/47 kg LOT/VOT cylinders.</p>
         </Card>
-        <Card className="p-5">
-          <Warehouse className="w-6 h-6 text-[#EA580C] mb-3" />
-          <h3 className="font-heading font-bold text-[#172033]">{cnfAgents.length} Regional C&amp;F Hubs</h3>
-          <p className="text-xs text-slate-600 mt-1.5">Automated depot allocation, fleet tracking &amp; delivery challans.</p>
+        <Card className="p-6">
+          <Warehouse className="w-7 h-7 text-[#EA580C] mb-3" />
+          <h3 className="font-heading font-bold text-lg text-[#172033]">Bottling Plants &amp; {cnfAgents.length} C&amp;F Hubs</h3>
+          <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">Plants in Baripada (Odisha), Bengaluru (Karnataka) &amp; Etawah (UP) plus JV setups.</p>
         </Card>
-        <Card className="p-5">
-          <Cylinder className="w-6 h-6 text-[#EA580C] mb-3" />
-          <h3 className="font-heading font-bold text-[#172033]">Empty Cylinder Bulk Tiers</h3>
-          <p className="text-xs text-slate-600 mt-1.5">Volume slabs from 1–49 up to 500+ custom enterprise quotes.</p>
+        <Card className="p-6">
+          <Cylinder className="w-7 h-7 text-[#EA580C] mb-3" />
+          <h3 className="font-heading font-bold text-lg text-[#172033]">Auto LPG (ALDS) &amp; Empty Tiers</h3>
+          <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">40–50% fuel savings vs petrol &amp; bulk empty shell slabs from 1–49 to 500+.</p>
         </Card>
-        <Card className="p-5">
-          <Building2 className="w-6 h-6 text-[#EA580C] mb-3" />
-          <h3 className="font-heading font-bold text-[#172033]">{distributors.length} Active Distributors</h3>
-          <p className="text-xs text-slate-600 mt-1.5">Locked PO pricing, Accounts reconciliation &amp; instant GST PDFs.</p>
+        <Card className="p-6">
+          <Building2 className="w-7 h-7 text-[#EA580C] mb-3" />
+          <h3 className="font-heading font-bold text-lg text-[#172033]">{distributors.length} Active Distributors</h3>
+          <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">Locked PO pricing, Accounts reconciliation &amp; instant GST PDFs.</p>
         </Card>
       </div>
+
+      {/* Dedicated Large-Typography Bharat Fuel Energy Divisions & Nationwide Footprint */}
+      <section className="space-y-8 pt-2">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-2">
+            <span className="text-xs sm:text-sm font-bold uppercase tracking-widest text-[#EA580C] block">
+              Owned by {BRAND.parentCompany} • 10+ Years Experience
+            </span>
+            <h2 className="font-heading font-extrabold text-3xl sm:text-4xl text-[#172033] leading-tight">
+              Bharat Fuel Energy Divisions &amp; Nationwide Footprint
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed">
+              Private LPG bottling, packed domestic &amp; hotel/industrial cylinders, Auto LPG Dispensing Stations (ALDS), and turnkey joint-venture bottling plants across India, Bangladesh &amp; Nepal.
+            </p>
+          </div>
+          <Link
+            to="/become-distributor"
+            className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-[#EA580C] hover:underline shrink-0"
+          >
+            Explore Dealer, Distributor &amp; C&amp;F Criteria <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {BHARAT_FUEL_CATALOG.businessDivisions.map((div) => (
+            <div
+              key={div.title}
+              className="bg-white border border-orange-100 rounded-2xl p-6 sm:p-7 shadow-card hover:shadow-elevated transition-shadow flex flex-col justify-between gap-4"
+            >
+              <div>
+                <span className="inline-block px-3.5 py-1 rounded-full bg-orange-50 text-[#EA580C] text-xs sm:text-sm font-bold border border-orange-200/70">
+                  {div.sizes}
+                </span>
+                <h3 className="font-heading font-bold text-lg sm:text-xl text-[#172033] mt-3.5">{div.title}</h3>
+                <p className="text-sm sm:text-base text-slate-600 mt-2 leading-relaxed">{div.summary}</p>
+              </div>
+              <Link
+                to="/products"
+                className="text-sm font-semibold text-[#172033] hover:text-[#EA580C] inline-flex items-center gap-1.5"
+              >
+                View Specifications <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-card space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-heading font-bold text-lg sm:text-xl text-[#172033]">
+                Operational Bottling Plants &amp; State Presence
+              </h3>
+              <Link to="/network" className="text-sm font-semibold text-[#EA580C] hover:underline">
+                All 9 State Offices →
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {BHARAT_FUEL_CATALOG.bottlingPlants.map((plant) => (
+                <div key={plant.name} className="p-4 rounded-xl bg-[#FDF7F1] border border-orange-100">
+                  <p className="font-bold text-sm sm:text-base text-[#172033]">{plant.name}</p>
+                  <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">{plant.address}</p>
+                </div>
+              ))}
+            </div>
+            <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
+              <strong className="text-[#172033]">Operating States:</strong> {BHARAT_FUEL_CATALOG.operatingStatesList.join(' • ')}
+            </p>
+          </div>
+
+          <div className="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-card space-y-4">
+            <h3 className="font-heading font-bold text-lg sm:text-xl text-[#172033]">
+              Bharat Fuel Officer &amp; Complaint Desk
+            </h3>
+            <div className="space-y-2.5 text-sm text-slate-600 leading-relaxed">
+              <p><strong className="text-[#172033]">Talk to Officers:</strong> {BRAND.supportPhone} / {BRAND.secondaryPhone}</p>
+              <p><strong className="text-[#172033]">Register Complaint:</strong> {BRAND.complaintPhone}</p>
+              <p><strong className="text-[#172033]">Email:</strong> {BRAND.supportEmail} • {BRAND.altEmail}</p>
+              <p><strong className="text-[#172033]">Kolkata HQ:</strong> {BRAND.hqAddress}</p>
+              <p><strong className="text-[#172033]">Odisha Office:</strong> {BRAND.odishaAddress}</p>
+              <p className="text-xs sm:text-sm text-slate-500">{BRAND.officeHours}</p>
+            </div>
+            <div className="pt-2 flex flex-wrap gap-3">
+              <Link
+                to="/contact"
+                className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] text-white text-sm font-semibold"
+              >
+                All Offices &amp; Contact
+              </Link>
+              <Link
+                to="/become-distributor"
+                className="px-5 py-2.5 rounded-full border border-slate-200 text-[#172033] text-sm font-semibold hover:border-[#EA580C]"
+              >
+                Franchise Criteria
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

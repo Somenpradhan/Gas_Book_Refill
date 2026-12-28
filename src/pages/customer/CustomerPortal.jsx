@@ -50,13 +50,10 @@ export function CustomerLayout() {
     <div className="flex h-full flex-col overflow-hidden bg-[#0B1220] text-slate-300">
       <div className="h-[76px] shrink-0 border-b border-white/10 px-5 flex items-center justify-between">
         <Link to="/" className="group flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-300">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-orange-400 to-orange-600 text-white shadow-lg shadow-orange-950/25 transition-transform duration-200 group-hover:-translate-y-0.5">
-            <Flame className="h-5 w-5 fill-current" />
+          <span className="rounded-xl bg-white px-2.5 py-1 shadow-sm transition-transform duration-200 group-hover:-translate-y-0.5">
+            <img src="/images/bharat-fuel-logo.png" alt="Bharat Fuel" className="h-9 w-auto object-contain" />
           </span>
-          <span>
-            <span className="block font-heading text-lg font-extrabold tracking-tight text-white">FlameGo</span>
-            <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Customer hub</span>
-          </span>
+          <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Customer hub</span>
         </Link>
         {isMobile && (
           <button
@@ -116,7 +113,7 @@ export function CustomerLayout() {
           onChange={(e) => handleRoleSwitch(e.target.value)}
           className="min-h-11 w-full rounded-xl border border-white/10 bg-white/[0.07] px-3 text-xs font-semibold text-white outline-none transition focus:border-orange-300 focus:ring-2 focus:ring-orange-300/30"
         >
-          <option value={ROLES.CUSTOMER}>Customer (FlameGo)</option>
+          <option value={ROLES.CUSTOMER}>Customer (Bharat Fuel)</option>
           <option value={ROLES.SUPER_ADMIN}>Super Admin ERP</option>
           <option value={ROLES.DISTRIBUTOR}>Distributor ERP</option>
           <option value={ROLES.CNF_AGENT}>C&amp;F Agent ERP</option>

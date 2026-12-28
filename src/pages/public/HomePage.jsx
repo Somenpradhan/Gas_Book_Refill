@@ -30,86 +30,122 @@ import { InteractiveCylinder3D } from '../../components/common/InteractiveCylind
 const BHARAT_FUEL_OFFERINGS = [
   {
     id: 'Domestic Supply',
+    num: '01',
+    shortLabel: 'Domestic',
     title: 'Domestic LPG Supply',
-    sub: '4 kg, 6 kg, 10 kg, 12 kg, 14.2 kg & 15 kg',
-    desc: 'Instant home gas connection with minimal documentation, tamper-proof seal verification, and doorstep delivery.',
+    image: '/images/bharat-fuel-hero-marble.jpg',
+    imagePos: 'object-[84%_center]',
+    specBadge: 'Tamper-Proof BIS Seal',
+    chips: ['4 kg', '6 kg', '10 kg', '12 kg', '14.2 kg', '15 kg'],
+    desc: 'Instant home gas connection with minimal documentation and doorstep delivery via authorized distributors.',
     tag: 'For Domestic',
-    cta: 'Book Domestic Refill',
+    rateKey: 'domestic',
+    metricTag: 'Refill Rate',
+    cta: 'Book Refill',
     to: '/book-refill?provider=Bharat+Fuel+Domestic',
     icon: Flame,
     accent: 'text-[#EA580C]',
-    ring: 'hover:border-[#EA580C]',
-    bar: 'bg-gradient-to-r from-[#FB923C] to-[#EA580C]',
+    ring: 'hover:border-[#EA580C]/60',
     badgeBg: 'bg-orange-50 border-orange-200 text-[#EA580C]',
   },
   {
     id: 'Commercial Supply',
+    num: '02',
+    shortLabel: 'Commercial',
     title: 'Hotel & Commercial Supply',
-    sub: '17 kg, 19 kg, 21 kg & 33 kg Cylinders',
-    desc: 'High calorific value and high-propane LPG solutions built for hotels, restaurants, catering & hospitals.',
+    image: '/images/bharat-fuel-hero-commercial.jpg',
+    imagePos: 'object-[84%_center]',
+    specBadge: 'High-Propane BTU Grade',
+    chips: ['17 kg', '19 kg', '21 kg', '33 kg'],
+    desc: 'High calorific value LPG cylinders engineered for hotels, restaurants, catering & commercial kitchens.',
     tag: 'For Hotel & Retail',
-    cta: 'Book Commercial Order',
+    rateKey: 'commercial',
+    metricTag: 'Commercial Rate',
+    cta: 'Order Now',
     to: '/book-refill?provider=Bharat+Fuel+Commercial',
     icon: Building2,
     accent: 'text-[#1D4ED8]',
-    ring: 'hover:border-[#1D4ED8]',
-    bar: 'bg-[#1D4ED8]',
+    ring: 'hover:border-[#1D4ED8]/60',
     badgeBg: 'bg-blue-50 border-blue-200 text-[#1D4ED8]',
   },
   {
     id: 'Industrial Supply',
+    num: '03',
+    shortLabel: 'Industrial',
     title: 'Industrial Gas Supply',
-    sub: '43 kg, 47 kg & LOT / VOT Systems',
-    desc: 'Heavy-capacity industrial & specialty gaseous solutions with Liquid Off-Take (LOT) & Vapour Off-Take setups.',
+    image: '/images/bharat-fuel-hero-industrial.jpg',
+    imagePos: 'object-[84%_center]',
+    specBadge: 'LOT & VOT Manifold Ready',
+    chips: ['43 kg', '47 kg', 'LOT System', 'VOT System'],
+    desc: 'Heavy-capacity industrial & specialty gaseous solutions built for continuous plant operations & strict safety.',
     tag: 'For Industrial',
-    cta: 'Explore Industrial Spec',
+    metricValue: '43–47 kg',
+    metricTag: 'Heavy Duty Spec',
+    cta: 'Book Industrial',
     to: '/book-refill?provider=Bharat+Fuel+Industrial',
     icon: Factory,
     accent: 'text-[#16865C]',
-    ring: 'hover:border-[#16865C]',
-    bar: 'bg-[#16865C]',
+    ring: 'hover:border-[#16865C]/60',
     badgeBg: 'bg-emerald-50 border-emerald-200 text-[#16865C]',
   },
   {
     id: 'ALDS Auto Gas',
+    num: '04',
+    shortLabel: 'Auto LPG (ALDS)',
     title: 'Auto LPG Stations (ALDS)',
-    sub: '40–50% Fuel Cost Savings vs Petrol',
-    desc: 'Clean automotive LPG dispensing station network with Trinetra Petroleum branding, technical setup & staff training.',
+    image: '/images/distribution-terminal.jpg',
+    imagePos: 'object-center',
+    specBadge: 'Clean Automotive Fuel',
+    chips: ['40–50% Savings', 'Station Franchise', 'Branding'],
+    desc: 'Auto TPPL dispensing station franchises backed by technical setup guidance, branding & staff training.',
     tag: 'Auto LPG Network',
-    cta: 'Explore ALDS Program',
+    metricValue: 'Save 40–50%',
+    metricTag: 'vs Petrol Cost',
+    cta: 'Explore ALDS',
     to: '/services',
     icon: Fuel,
     accent: 'text-[#EA580C]',
-    ring: 'hover:border-[#EA580C]',
-    bar: 'bg-gradient-to-r from-[#FB923C] to-[#EA580C]',
+    ring: 'hover:border-[#EA580C]/60',
     badgeBg: 'bg-orange-50 border-orange-200 text-[#EA580C]',
   },
   {
     id: 'Pipeline & Bulk',
+    num: '05',
+    shortLabel: 'Bulk TPPL',
     title: 'Pipeline & Bulk TPPL',
-    sub: 'Parallel Marketing & Manifold Supply',
-    desc: 'Chain of TPPL blending plants supplying bulk LPG to parallel marketers, packed cylinder stations & manifolds.',
-    tag: 'Bulk Blending',
-    cta: 'View Supply Network',
+    image: '/images/valves-inspection.jpg',
+    imagePos: 'object-center',
+    specBadge: 'TPPL Blending Network',
+    chips: ['Bulk Blending', 'Parallel Marketing', 'Manifolds'],
+    desc: 'Chain of TPPL blending plants supplying bulk LPG to parallel marketers, packed stations & industrial buyers.',
+    tag: 'Bulk Supply',
+    metricValue: '9 States',
+    metricTag: 'C&F Depot Reach',
+    cta: 'View Network',
     to: '/network',
     icon: Truck,
     accent: 'text-[#1D4ED8]',
-    ring: 'hover:border-[#1D4ED8]',
-    bar: 'bg-[#1D4ED8]',
+    ring: 'hover:border-[#1D4ED8]/60',
     badgeBg: 'bg-blue-50 border-blue-200 text-[#1D4ED8]',
   },
   {
     id: 'Bottling & JV',
+    num: '06',
+    shortLabel: 'Plants & JV',
     title: 'Bottling Plants & Joint Ventures',
-    sub: 'India, Bangladesh & Nepal',
-    desc: 'Modern refilling carousels, plant leasing for private/public players, government tenders & turnkey JV plants.',
+    image: '/images/bottling-plant.jpg',
+    imagePos: 'object-center',
+    specBadge: 'Automated Carousel Plants',
+    chips: ['Zero Security Deposit', 'Plant Leasing', 'Turnkey JV'],
+    desc: 'Modern refilling carousels, plant leasing for private/public players, tenders & turnkey JV plants across South Asia.',
     tag: 'Plant Leasing & JV',
-    cta: 'Franchise & JV Criteria',
+    metricValue: 'Zero Deposit',
+    metricTag: 'Free Transport',
+    cta: 'Partner Criteria',
     to: '/become-distributor',
     icon: Warehouse,
     accent: 'text-[#16865C]',
-    ring: 'hover:border-[#16865C]',
-    bar: 'bg-[#16865C]',
+    ring: 'hover:border-[#16865C]/60',
     badgeBg: 'bg-emerald-50 border-emerald-200 text-[#16865C]',
   },
 ];
@@ -162,6 +198,7 @@ export function HomePage() {
   const [heroParallax, setHeroParallax] = useState({ x: 0, y: 0 });
   const [heroCylinderIdx, setHeroCylinderIdx] = useState(0);
   const [activeOfferingIdx, setActiveOfferingIdx] = useState(0);
+  const [selectedPillIdx, setSelectedPillIdx] = useState(0);
   const offeringsTrackRef = useRef(null);
 
   const [maxOfferingStep, setMaxOfferingStep] = useState(3);
@@ -177,11 +214,13 @@ export function HomePage() {
   }, []);
 
   const scrollToOffering = (targetIdx) => {
-    const wrapped =
-      targetIdx < 0 ? maxOfferingStep : targetIdx > maxOfferingStep ? 0 : targetIdx;
-    setActiveOfferingIdx(wrapped);
+    const total = BHARAT_FUEL_OFFERINGS.length;
+    const clampedTarget = targetIdx < 0 ? maxOfferingStep : targetIdx >= total ? 0 : targetIdx;
+    const clampedScroll = Math.min(maxOfferingStep, Math.max(0, clampedTarget));
+    setSelectedPillIdx(clampedTarget);
+    setActiveOfferingIdx(clampedScroll);
     const track = offeringsTrackRef.current;
-    const cardEl = track?.children?.[wrapped];
+    const cardEl = track?.children?.[clampedScroll];
     if (track && cardEl) {
       track.scrollTo({
         left: cardEl.offsetLeft - track.offsetLeft,
@@ -557,7 +596,7 @@ export function HomePage() {
               </button>
               <button
                 type="button"
-                onClick={() => scrollToOffering(activeOfferingIdx + 1)}
+                onClick={() => scrollToOffering(activeOfferingIdx === maxOfferingStep ? 0 : activeOfferingIdx + 1)}
                 aria-label="Scroll next LPG offerings"
                 className="w-9 h-9 rounded-full bg-white border border-slate-200 hover:border-[#EA580C] text-[#172033] hover:text-[#EA580C] shadow-sm flex items-center justify-center transition-colors"
               >
@@ -582,52 +621,120 @@ export function HomePage() {
               if (approxIdx !== activeOfferingIdx) setActiveOfferingIdx(approxIdx);
             }
           }}
-          className="flex gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {BHARAT_FUEL_OFFERINGS.map((p) => {
             const Icon = p.icon;
+            const livePrice =
+              p.rateKey === 'domestic'
+                ? formatINR(activeRate.domestic)
+                : p.rateKey === 'commercial'
+                ? formatINR(activeRate.commercial)
+                : p.metricValue;
             return (
               <TiltCard3D
                 key={p.id}
                 as="button"
                 onClick={() => navigate(p.to)}
-                className={`shrink-0 w-[86%] sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)] snap-start bg-white border border-slate-200 ${p.ring} rounded-2xl p-6 shadow-card hover:shadow-elevated flex flex-col items-center justify-between gap-2.5 group text-center`}
+                className={`shrink-0 w-[86%] sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)] snap-start bg-white border border-slate-200/90 ${p.ring} rounded-3xl shadow-card hover:shadow-[0_22px_45px_-14px_rgba(16,29,48,0.20)] flex flex-col justify-between group text-left overflow-hidden transition-all`}
               >
-                <span className={`absolute top-0 inset-x-0 h-1 ${p.bar}`} />
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-50/70 text-slate-600">
-                  {p.tag}
-                </span>
-                <div className={`w-12 h-12 rounded-full border flex items-center justify-center ${p.badgeBg}`}>
-                  <Icon className="w-6 h-6" />
+                {/* Top Dark Studio Photo Stage */}
+                <div className="relative h-44 w-full overflow-hidden bg-[#101D30]">
+                  <img
+                    src={p.image}
+                    alt={p.title}
+                    className={`h-full w-full object-cover ${p.imagePos} group-hover:scale-105 transition-transform duration-500`}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#101D30] via-[#101D30]/35 to-[#101D30]/15" />
+
+                  <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#101D30]/80 backdrop-blur-md border border-white/15 text-[10px] font-bold uppercase tracking-wider text-white">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#FB923C]" />
+                      {p.tag}
+                    </span>
+                    <span className="font-heading font-black text-3xl text-white/30 leading-none select-none tabular-nums">
+                      {p.num}
+                    </span>
+                  </div>
+
+                  <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold text-orange-200 tracking-wide">
+                      {p.specBadge}
+                    </span>
+                    <div className={`w-8 h-8 rounded-full border bg-white/95 flex items-center justify-center shadow-sm ${p.badgeBg}`}>
+                      <Icon className="w-4 h-4" />
+                    </div>
+                  </div>
                 </div>
-                <span className={`font-heading font-extrabold text-xl ${p.accent}`}>
-                  {p.title}
-                </span>
-                <span className="text-xs text-slate-700 font-semibold">{p.sub}</span>
-                <p className="text-xs text-slate-500 leading-relaxed">{p.desc}</p>
-                <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#172033] group-hover:text-[#EA580C]">
-                  {p.cta} <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                </span>
+
+                {/* Lower Precision Spec Sheet */}
+                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
+                  <div>
+                    <h3 className="font-heading font-extrabold text-lg sm:text-xl text-[#101D30] group-hover:text-[#EA580C] transition-colors leading-snug">
+                      {p.title}
+                    </h3>
+
+                    <div className="flex flex-wrap gap-1.5 mt-2.5">
+                      {p.chips.map((chip) => (
+                        <span
+                          key={chip}
+                          className="px-2.5 py-0.5 rounded-md bg-[#FDF7F1] border border-orange-200/70 text-[11px] font-semibold text-[#172033] tabular-nums"
+                        >
+                          {chip}
+                        </span>
+                      ))}
+                    </div>
+
+                    <p className="text-xs text-slate-600 leading-relaxed mt-3">
+                      {p.desc}
+                    </p>
+                  </div>
+
+                  <div className="pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2 w-full">
+                    <div>
+                      <span className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block">
+                        {p.rateKey ? `${selectedState} • ${p.metricTag}` : p.metricTag}
+                      </span>
+                      <span className={`font-heading font-extrabold text-base tabular-nums ${p.accent}`}>
+                        {livePrice}
+                      </span>
+                    </div>
+
+                    <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#101D30] group-hover:bg-gradient-to-r group-hover:from-[#FB923C] group-hover:to-[#EA580C] text-white text-xs font-semibold shadow-sm transition-all">
+                      <span>{p.cta}</span>
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                    </span>
+                  </div>
+                </div>
               </TiltCard3D>
             );
           })}
         </div>
 
-        {/* Clickable scroll indicators to jump smoothly across the 6 Bharat Fuel offerings */}
+        {/* Interactive pill indicators to click smoothly across all 6 Bharat Fuel offerings */}
         <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-          {Array.from({ length: maxOfferingStep + 1 }, (_, step) => (
-            <button
-              key={step}
-              type="button"
-              onClick={() => scrollToOffering(step)}
-              aria-label={`Scroll to offering view ${step + 1}`}
-              className={`h-2 rounded-full transition-all ${
-                activeOfferingIdx === step
-                  ? 'w-7 bg-[#EA580C]'
-                  : 'w-2 bg-orange-200 hover:bg-orange-300'
-              }`}
-            />
-          ))}
+          {BHARAT_FUEL_OFFERINGS.map((item, step) => {
+            const isHighlighted =
+              selectedPillIdx === step ||
+              (step >= activeOfferingIdx && step <= activeOfferingIdx + 2 && selectedPillIdx === activeOfferingIdx);
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => scrollToOffering(step)}
+                aria-label={`Jump to ${item.title}`}
+                className={`px-3 py-1 rounded-full text-[11px] font-bold transition-all border ${
+                  selectedPillIdx === step
+                    ? 'bg-[#101D30] text-white border-[#101D30] shadow-sm'
+                    : isHighlighted
+                    ? 'bg-orange-50 text-[#EA580C] border-orange-200'
+                    : 'bg-white text-slate-600 border-slate-200 hover:border-[#EA580C] hover:text-[#EA580C]'
+                }`}
+              >
+                {item.num} • {item.shortLabel}
+              </button>
+            );
+          })}
         </div>
       </section>
 

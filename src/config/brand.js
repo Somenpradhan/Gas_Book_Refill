@@ -8,13 +8,13 @@ export const BRAND = {
   altEmail: 'bharatfuel@trinetrapetroleum.com',
   gmailSupport: 'trinetrapetroleumlpg@gmail.com',
   supportPhone: import.meta.env.VITE_SUPPORT_PHONE || '+91-8929858040',
-  secondaryPhone: '+91-8447952660',
   complaintPhone: '+91-8906942207',
-  officeHours: 'Mon – Sat: 09:00 AM to 07:00 PM (Sun: Off)',
+  officePinAddress: 'Kolkata, Pin: 700136, India',
+  officeHours: 'Mon – Sat: 09:00 AM to 07:00 PM (Sun: Off Day)',
   hqAddress:
-    'Poddar Court, Room No. 551, 5th Floor, Gate No. 1, Rabindranath Sarani, Kolkata – 700001, West Bengal',
+    'Trinetra Petroleum Private Limited (Bharat Fuel), Poddar Court, Room No. 551, 5th Floor, Gate No. 1, Rabindranath Sarani, Kolkata – 700001',
   odishaAddress:
-    'Esplanade, 3rd Floor, Room No. 304, Rasulgarh, Bhubaneswar – 751010, Odisha',
+    'Trinetra Petroleum Pvt. Ltd. (Bharat Fuel), Esplanade 3rd Floor, Room No. 304, Rasulgarh, Bhubaneswar – 751010 (Odisha)',
   gstinDemo: '21AAACV9012K1Z5 (Demo)',
   cinDemo: 'U23209OD2018PLC028491 (Demo)',
   taxConfig: {
@@ -69,44 +69,36 @@ export const BHARAT_FUEL_CATALOG = {
 
   bottlingPlants: [
     {
-      name: 'Odisha Bottling Plant (Baripada)',
-      address: 'Plot No. 556, Village Brahmanara, P.O. Baripada, Tehsil Baripada Sadar, Dist. Mayurbhanj, Odisha',
+      name: 'Bottling Plant Address (Odisha)',
+      address: 'Plot No.: 556, Village - Brahmanara, P.O.: Baripada, Tehsil: Baripada Sadar, Dist: Mayurbhanj, Odisha',
     },
     {
-      name: 'Karnataka Bottling Plant (Bengaluru)',
-      address: 'Plot No. Sy. No. 20/1, Taluk Shiddlagatta, Village Devaganahalli Jangamakote, Dist. Chikkaballapura, Karnataka',
+      name: 'Bangalore Bottling Plant Address (Karnataka)',
+      address: 'Plot No - Sy. No. 20/1, Taluk - Shiddlagatta, Village/Town: Devaganahalli Jangamakote, District: Chikkaballapura, State: Karnataka',
     },
     {
-      name: 'Uttar Pradesh Bottling Plant (Etawah)',
-      address: 'Khaitian No. 0034, Ghat No. 111–116, Village Inguri, Tehsil Bhartana, Dist. Etawah (Itawa), U.P. – 206001',
+      name: 'New Plant Address (Uttar Pradesh)',
+      address: 'Khaitian No: 0034, Ghat No: 111, 112, 113, 114, 115 & 116, Village: Inguri, Tehsil: Bhartana, Dist: Itawa (Etawah), State: UP, Pin: 206001',
     },
   ],
 
   corporateOffices: [
     {
-      label: 'Kolkata Corporate Office (Poddar Court)',
-      address: 'Trinetra Petroleum Pvt. Ltd. (Bharat Fuel), Poddar Court, Room No. 551, 5th Floor, Gate No. 1, Rabindranath Sarani, Kolkata – 700001, West Bengal',
-    },
-    {
-      label: 'Kolkata Regional Office (AJC Bose Rd)',
-      address: 'Trinetra Petroleum Pvt. Ltd. (Bharat Fuel), 209 AJC Bose Road, Karnani Estate, 4th Floor, Room No. 151, Kolkata – 700017, West Bengal',
-    },
-    {
-      label: 'Kolkata Fairley Place Office',
-      address: 'Trinetra Petroleum Pvt. Ltd. (Bharat Fuel), 19 N.S. Road, Standard Chartered Building (3rd Floor), Room No. 9, Opp. Fairley Place, Kolkata – 700001',
+      label: 'Corporate Office (Kolkata)',
+      address: 'Trinetra Petroleum Private Limited (Bharat Fuel), Poddar Court, Room No. 551, 5th Floor, Gate No. 1, Rabindranath Sarani, Kolkata – 700001.',
     },
   ],
 
   stateOffices: [
-    { state: 'Odisha', address: 'Esplanade, 3rd Floor, Room No. 304, Rasulgarh, Bhubaneswar – 751010' },
-    { state: 'Jharkhand', address: 'Flat No. 309, 3rd Floor, Estate Plaza, Behind Mangala Tower, Kantatoli Chaka, Ranchi – 834001' },
-    { state: 'Bihar', address: '5th Floor, 504, Shiva Laxmi Plaza, Main Road, Kankarbagh, Patna – 800020' },
-    { state: 'Uttar Pradesh', address: 'C-69, Sikarwar Tower, 3rd Floor, Vibhuti Khand, Gomti Nagar, Lucknow – 226010' },
-    { state: 'Assam (North East)', address: 'Room No. 3, 1st Floor, Prag Plaza, Bhangagarh, G.S. Road, Guwahati – 781005' },
-    { state: 'Rajasthan', address: '107, 1st Floor, Ok Plus Building, Opp. Sanjivani Hospital, Vivek Vihar Metro Station, Jaipur – 302019' },
-    { state: 'Tamil Nadu', address: 'No. 33, Jawaharlal Nehru Salai, Ekkattuthangal, Chennai – 600032 (Landmark: Ambal Nagar Bus Stop)' },
-    { state: 'Karnataka', address: '52/1, 301 Bharat Fuel, 3rd Main Road, 3rd Floor, G. Ramiah Road, Mathikere, Bengaluru – 560054' },
-    { state: 'Telangana (Hyderabad)', address: 'Prajay Corporate House, Unit No. 301, Chikoti Garden, Begumpet, Near Prakash Nagar Metro Station, Hyderabad – 500016' },
+    { state: 'Odisha', address: 'Trinetra Petroleum Pvt. Ltd. (Bharat Fuel), Esplanade 3rd Floor, Room No. 304, Rasulgarh, Bhubaneswar - 751010 (Odisha)' },
+    { state: 'Jharkhand', address: 'Trinetra Petroleum Pvt. Ltd. (Bharat Fuel), Flat No. 309, 3rd Floor, Estate Plaza, Behind Mangala Tower, Kantatoli Chaka, Ranchi - 834001 (Jharkhand)' },
+    { state: 'Bihar', address: 'Trinetra Petroleum Pvt. Ltd. (Bharat Fuel), 5th Floor, 504, Shiva Laxmi Plaza, Main Road, Kankarbagh, Patna - 800020 (Bihar)' },
+    { state: 'Uttar Pradesh', address: 'Trinetra Petroleum Pvt. Ltd. (Bharat Fuel), C-69, Sikarwar Tower, 3rd Floor, Vibhuti Khand, Gomti Nagar, Lucknow - 226010 (U.P.)' },
+    { state: 'Assam', address: 'Trinetra Petroleum Pvt. Ltd. (Bharat Fuel), Room No. 3, 1st Floor, Prag Plaza, Bhangagarh, G.S. Road, Guwahati - 781005' },
+    { state: 'Rajasthan', address: 'Trinetra Petroleum Pvt. Ltd. (Bharat Fuel), 107, 1st Floor, Ok Plus Building, Opposite Sanjivani Hospital, Above IndusInd Bank, Vivek Vihar Metro Station, Jaipur, Rajasthan - 302019' },
+    { state: 'Tamil Nadu', address: 'Trinetra Petroleum Pvt. Ltd. (Bharat Fuel), No. 33, Jawaharlal Nehru Salai, Ekkattuthangal, Chennai - 600032 (Landmark - Ambal Nagar Bus Stop near Sangeetha Mobiles)' },
+    { state: 'Karnataka', address: '52/1, 301 Bharat Fuel, 3rd Main Road, 3rd Floor, G. Ramiah Road, Mathikere, Bangalore, Karnataka - 560054' },
+    { state: 'Hyderabad', address: 'Trinetra Petroleum Pvt. Ltd. (Bharat Fuel), Prajay Corporate House, Unit No/Room No - 301, Chikoti Garden, Begumpet, Near Prakash Nagar Metro Station, Hyderabad, Pin No - 500016' },
   ],
 
   franchiseModels: [

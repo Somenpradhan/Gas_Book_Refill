@@ -787,61 +787,75 @@ export function ContactPage() {
     formState: { errors },
   } = useForm({
     resolver: zodResolver(contactSchema),
-    defaultValues: { topic: 'New Distributorship Inquiry' },
+    defaultValues: { topic: 'Distributor / C&F Franchise Inquiry' },
   });
 
   const onSubmit = () => {
     setSubmitted(true);
-    toast.success('Inquiry Logged', 'Our regional operations desk will respond within 1 business day.');
+    toast.success('Inquiry Logged', 'Our Bharat Fuel team will respond within 1 business day.');
     reset();
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-8">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-5 space-y-6">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-industrial-orange">Operations Desk</p>
-            <h1 className="text-3xl font-extrabold text-navy-900 font-heading mt-1">Contact {BRAND.shortName}</h1>
+            <p className="text-xs font-bold uppercase tracking-widest text-industrial-orange">Get In Touch</p>
+            <h1 className="text-3xl font-extrabold text-navy-900 font-heading mt-1">Contact Us — {BRAND.shortName}</h1>
             <p className="text-sm text-ink-secondary mt-2">
-              Reach our corporate distribution desk, accounts reconciliation team, or regional C&amp;F support.
+              {BRAND.parentCompany} — Reach our Corporate Office (Kolkata), State Offices, Bottling Plants, or 24×7 Helpline.
             </p>
           </div>
           <Card className="p-5 space-y-4 text-sm">
             <div className="flex items-start gap-3">
               <Building2 className="w-5 h-5 text-industrial-orange shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-navy-900">Corporate Headquarters (Kolkata)</p>
+                <p className="font-semibold text-navy-900">Corporate Office (Kolkata)</p>
                 <p className="text-xs text-ink-secondary mt-0.5">{BRAND.hqAddress}</p>
-                <p className="text-xs font-semibold text-navy-900 mt-2">Odisha State Office (Bhubaneswar)</p>
-                <p className="text-xs text-ink-secondary mt-0.5">{BRAND.odishaAddress}</p>
+                <p className="text-xs font-semibold text-navy-900 mt-2">Office Hours &amp; Pin</p>
+                <p className="text-xs text-ink-secondary mt-0.5">{BRAND.officePinAddress}</p>
+                <p className="text-[11px] text-slate-500 mt-0.5">{BRAND.officeHours}</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <Phone className="w-5 h-5 text-industrial-orange shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-navy-900">Talk to Our Officers</p>
-                <p className="text-xs text-ink-secondary mt-0.5 tabular-nums">
-                  {BRAND.supportPhone} / {BRAND.secondaryPhone}
-                </p>
-                <p className="text-xs font-semibold text-navy-900 mt-1.5">Register Complaint</p>
-                <p className="text-xs text-ink-secondary tabular-nums">{BRAND.complaintPhone}</p>
-                <p className="text-[11px] text-slate-500 mt-1">{BRAND.officeHours}</p>
+                <p className="font-semibold text-navy-900">Call Us</p>
+                <a
+                  href={`tel:${BRAND.supportPhone}`}
+                  className="text-xs text-ink-secondary hover:text-industrial-orange mt-0.5 tabular-nums inline-block"
+                >
+                  {BRAND.supportPhone}
+                </a>
+                <p className="text-xs font-semibold text-navy-900 mt-2">Register Complain</p>
+                <a
+                  href={`tel:${BRAND.complaintPhone}`}
+                  className="text-xs text-ink-secondary hover:text-industrial-orange tabular-nums inline-block"
+                >
+                  {BRAND.complaintPhone}
+                </a>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <Mail className="w-5 h-5 text-industrial-orange shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold text-navy-900">Official Email Addresses</p>
-                <p className="text-xs text-ink-secondary mt-0.5">{BRAND.supportEmail}</p>
-                <p className="text-xs text-ink-secondary">{BRAND.altEmail}</p>
-                <p className="text-xs text-ink-secondary">{BRAND.gmailSupport}</p>
+              <div className="space-y-0.5">
+                <p className="font-semibold text-navy-900">Email Address</p>
+                <a href={`mailto:${BRAND.supportEmail}`} className="block text-xs text-ink-secondary hover:text-industrial-orange">
+                  {BRAND.supportEmail}
+                </a>
+                <a href={`mailto:${BRAND.gmailSupport}`} className="block text-xs text-ink-secondary hover:text-industrial-orange">
+                  {BRAND.gmailSupport}
+                </a>
+                <a href={`mailto:${BRAND.altEmail}`} className="block text-xs text-ink-secondary hover:text-industrial-orange">
+                  {BRAND.altEmail}
+                </a>
               </div>
             </div>
           </Card>
 
           <Card className="p-5 space-y-2.5 text-xs">
-            <p className="font-bold text-navy-900 uppercase tracking-wider">All Regional State Offices</p>
+            <p className="font-bold text-navy-900 uppercase tracking-wider">State Offices (9 States)</p>
             <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
               {BHARAT_FUEL_CATALOG.stateOffices.map((s) => (
                 <div key={s.state} className="pb-2 border-b border-slate-100 last:border-0">
@@ -855,11 +869,11 @@ export function ContactPage() {
 
         <div className="lg:col-span-7">
           <Card className="p-6">
-            <h2 className="text-lg font-bold text-navy-900 font-heading mb-4">Send an Inquiry</h2>
+            <h2 className="text-lg font-bold text-navy-900 font-heading mb-4">Contact Form — Get In Touch</h2>
             {submitted && (
               <div className="mb-4 p-3.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
-                Thank you. Your ticket has been registered with our regional coordination team.
+                Thank you. Your inquiry has been logged with the Bharat Fuel support desk.
               </div>
             )}
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -869,7 +883,7 @@ export function ContactPage() {
                   <input
                     {...register('fullName')}
                     className="w-full px-3 py-2 text-sm border border-surface-border rounded-md"
-                    placeholder="Rajesh Kumar"
+                    placeholder="Your Full Name"
                   />
                   {errors.fullName && <p className="text-xs text-status-danger mt-1">{errors.fullName.message}</p>}
                 </div>
@@ -878,7 +892,7 @@ export function ContactPage() {
                   <input
                     {...register('email')}
                     className="w-full px-3 py-2 text-sm border border-surface-border rounded-md"
-                    placeholder="rajesh@company.in"
+                    placeholder="info@trinetrapetroleum.com"
                   />
                   {errors.email && <p className="text-xs text-status-danger mt-1">{errors.email.message}</p>}
                 </div>
@@ -890,7 +904,7 @@ export function ContactPage() {
                   <input
                     {...register('phone')}
                     className="w-full px-3 py-2 text-sm border border-surface-border rounded-md"
-                    placeholder="+91 98765 43210"
+                    placeholder="+91 89298 58040"
                   />
                   {errors.phone && <p className="text-xs text-status-danger mt-1">{errors.phone.message}</p>}
                 </div>
@@ -900,10 +914,11 @@ export function ContactPage() {
                     {...register('topic')}
                     className="w-full px-3 py-2 text-sm border border-surface-border rounded-md bg-white"
                   >
-                    <option>New Distributorship Inquiry</option>
-                    <option>Bulk Empty Cylinder Quotation (500+)</option>
-                    <option>C&amp;F Logistics Partnership</option>
-                    <option>Accounts &amp; Billing Support</option>
+                    <option>Distributor / C&amp;F Franchise Inquiry</option>
+                    <option>Dealer Franchise / ALDS Station</option>
+                    <option>Domestic / Hotel / Industrial LPG</option>
+                    <option>Plant Joint Venture &amp; Bulk Supply</option>
+                    <option>Register Complaint (+91-8906942207)</option>
                   </select>
                 </div>
               </div>
@@ -914,13 +929,13 @@ export function ContactPage() {
                   {...register('message')}
                   rows={4}
                   className="w-full px-3 py-2 text-sm border border-surface-border rounded-md"
-                  placeholder="Share your state, expected monthly cylinder volume, or query..."
+                  placeholder="Share your state, city, service requirement, or complaint details..."
                 />
                 {errors.message && <p className="text-xs text-status-danger mt-1">{errors.message.message}</p>}
               </div>
 
               <Button type="submit" variant="accent">
-                Submit Inquiry
+                Submit Now
               </Button>
             </form>
           </Card>
@@ -931,7 +946,7 @@ export function ContactPage() {
         <Card className="p-6">
           <h2 className="text-lg font-bold text-navy-900 font-heading mb-4 flex items-center gap-2">
             <Factory className="w-5 h-5 text-industrial-orange" />
-            Bharat Fuel Bottling Plants (India &amp; JV Network)
+            Bottling Plant Addresses
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {BHARAT_FUEL_CATALOG.bottlingPlants.map((plant) => (
@@ -946,7 +961,7 @@ export function ContactPage() {
         <Card className="p-6">
           <h2 className="text-lg font-bold text-navy-900 font-heading mb-4 flex items-center gap-2">
             <Building2 className="w-5 h-5 text-industrial-orange" />
-            Corporate &amp; Regional State Offices
+            Corporate Office &amp; State Offices
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {BHARAT_FUEL_CATALOG.corporateOffices.map((off) => (

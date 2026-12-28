@@ -174,23 +174,42 @@ export function HomePage() {
 
   return (
     <div className="bg-[#FDF7F1]">
-      {/* ================= CONCEPT 1: EXACT FLAMEGO HERO (DESKTOP + MOBILE) ================= */}
+      {/* ================= CONCEPT 1: EXACT FLAMEGO HERO (DESKTOP + MOBILE UNIFIED) ================= */}
       <section
         onMouseMove={handleHeroMouseMove}
         onMouseLeave={() => setHeroParallax({ x: 0, y: 0 })}
-        className="relative overflow-hidden bg-[#F3ECE4]"
+        className="relative overflow-hidden bg-gradient-to-b from-[#F5EFE8] via-[#EFE1D2] to-[#EADACA]"
       >
         {/* Full-Page Seamless Hero Stage */}
-        <div className="relative lg:min-h-[calc(100vh-140px)] lg:max-h-[620px] flex flex-col justify-between">
-          {/* Desktop/Tablet Full-Height Right-Anchored Background Photo with rolling cylinder variants */}
+        <div className="relative min-h-[595px] md:min-h-[calc(100vh-140px)] lg:max-h-[620px] flex flex-col justify-between">
+          {/* ONE Unified Background Layer with rolling cylinder variants */}
           <div
             aria-hidden="true"
             style={{
               transform: `translate3d(${(-heroParallax.x * 0.4).toFixed(1)}px, ${(-heroParallax.y * 0.4).toFixed(1)}px, 0)`,
               transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
             }}
-            className="hidden md:block absolute inset-0 pointer-events-none overflow-hidden"
+            className="absolute inset-0 pointer-events-none overflow-hidden"
           >
+            {/* Mobile unified bottom-anchored sunlit scene seamlessly feathered into top wall */}
+            {HERO_CYLINDER_VARIANTS.map((variant, idx) => (
+              <img
+                key={`mob-${variant.id}`}
+                src={variant.src}
+                alt=""
+                style={{
+                  WebkitMaskImage:
+                    'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.5) 20%, rgba(0,0,0,0.92) 36%, black 50%, black 100%)',
+                  maskImage:
+                    'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.5) 20%, rgba(0,0,0,0.92) 36%, black 50%, black 100%)',
+                  opacity: heroCylinderIdx === idx ? 1 : 0,
+                  transition: 'opacity 750ms ease-in-out',
+                }}
+                className="md:hidden absolute inset-x-0 bottom-0 h-[395px] sm:h-[430px] w-full object-cover object-[84%_bottom]"
+              />
+            ))}
+
+            {/* Desktop/Tablet full-height right-anchored sunlit scene */}
             {HERO_CYLINDER_VARIANTS.map((variant, idx) => (
               <img
                 key={variant.id}
@@ -202,43 +221,43 @@ export function HomePage() {
                   opacity: heroCylinderIdx === idx ? 1 : 0,
                   transition: 'opacity 750ms ease-in-out',
                 }}
-                className="absolute inset-y-0 right-0 h-full w-full object-cover object-[75%_center] lg:w-auto lg:min-w-[78%] lg:object-cover lg:object-right"
+                className="hidden md:block absolute inset-y-0 right-0 h-full w-full object-cover object-[75%_center] lg:w-auto lg:min-w-[78%] lg:object-cover lg:object-right"
               />
             ))}
-            <div className="absolute inset-y-0 left-0 w-full lg:w-[54%] bg-gradient-to-r from-[#F3ECE4] via-[#F3ECE4]/90 via-46% to-transparent" />
+            <div className="hidden md:block absolute inset-y-0 left-0 w-full lg:w-[54%] bg-gradient-to-r from-[#EFE1D2] via-[#EFE1D2]/90 via-46% to-transparent" />
           </div>
 
-          <div className="relative max-w-7xl mx-auto w-full px-4 sm:px-8 pt-4 sm:pt-8 lg:pt-10 pb-5 sm:pb-12 flex-1 flex items-center">
+          <div className="relative max-w-7xl mx-auto w-full px-4 sm:px-8 pt-4 sm:pt-8 lg:pt-10 pb-[230px] md:pb-12 flex-1 flex items-start md:items-center">
             <div className="grid grid-cols-1 lg:grid-cols-12 items-start w-full">
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4 }}
-                className="lg:col-span-7 space-y-3.5 sm:space-y-5 max-w-2xl"
+                className="lg:col-span-7 space-y-3 sm:space-y-5 max-w-2xl"
               >
                 {/* Pill Badge matching Concept 1 */}
-                <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/95 border border-slate-200/80 shadow-sm text-xs sm:text-sm font-semibold text-[#172033]">
+                <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-white/95 border border-slate-200/80 shadow-sm text-xs sm:text-sm font-semibold text-[#172033]">
                   <ShieldCheck className="w-4 h-4 text-[#16865C]" />
                   <span>India&apos;s Trusted LPG Service</span>
                 </div>
 
                 {/* Fluid Viewport-Scaled Headline */}
-                <h1 className="font-heading font-extrabold text-[2.15rem] sm:text-[clamp(2.35rem,4.4vw,4rem)] leading-[1.08] tracking-tight text-[#172033]">
+                <h1 className="font-heading font-extrabold text-[2.05rem] sm:text-[clamp(2.35rem,4.4vw,4rem)] leading-[1.08] tracking-tight text-[#172033]">
                   Refill your kitchen.
                   <br />
                   <span className="text-[#EA580C]">Reclaim</span> your time.
                 </h1>
 
                 {/* Fluid Viewport-Scaled Subtitle */}
-                <p className="text-[15px] sm:text-[clamp(1rem,1.28vw,1.2rem)] text-slate-700 leading-relaxed max-w-lg">
+                <p className="text-sm sm:text-[clamp(1rem,1.28vw,1.2rem)] text-slate-700 leading-relaxed max-w-lg">
                   Book your LPG cylinder refill in just a few clicks and get it delivered at your doorstep.
                 </p>
 
                 {/* Scaled CTA Pill */}
-                <div className="pt-1 flex flex-wrap items-center gap-3 sm:gap-3.5">
+                <div className="pt-0.5 flex flex-wrap items-center gap-2.5 sm:gap-3.5">
                   <Link
                     to="/book-refill"
-                    className="w-full sm:w-auto justify-center inline-flex items-center gap-2.5 px-6 sm:px-8 py-3.5 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white font-semibold text-sm sm:text-base shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all"
+                    className="inline-flex items-center justify-center gap-2 px-5 sm:px-8 py-3 sm:py-3.5 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white font-semibold text-sm sm:text-base shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all"
                   >
                     <span>Book a Refill</span>
                     <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -249,7 +268,7 @@ export function HomePage() {
                     onMouseEnter={() => setIsRateHovered(true)}
                     onMouseLeave={() => setIsRateHovered(false)}
                     title="Auto-cycling state-wise LPG rates — click to view all states"
-                    className="inline-flex items-center gap-2 px-4 sm:px-5 py-3.5 rounded-full bg-white/95 border border-orange-200 text-xs sm:text-base font-semibold text-[#172033] hover:border-[#EA580C] shadow-sm w-full sm:w-auto sm:min-w-[225px] justify-center overflow-hidden"
+                    className="inline-flex items-center gap-2 px-4 sm:px-5 py-3 sm:py-3.5 rounded-full bg-white/95 border border-orange-200 text-xs sm:text-base font-semibold text-[#172033] hover:border-[#EA580C] shadow-sm sm:min-w-[225px] justify-center overflow-hidden"
                   >
                     <span className="w-2 h-2 rounded-full bg-[#16865C] animate-pulse shrink-0" />
                     <AnimatePresence mode="wait" initial={false}>
@@ -273,30 +292,12 @@ export function HomePage() {
                   </Link>
                 </div>
 
-                {/* Mobile-only Rolling Cylinder Visual Showcase (unobstructed commercial & industrial cylinders on static sunlit counter) */}
-                <div className="md:hidden -mx-4 relative w-[calc(100%+2rem)] aspect-[16/9] overflow-hidden">
-                  {HERO_CYLINDER_VARIANTS.map((variant, idx) => (
-                    <img
-                      key={`mobile-${variant.id}`}
-                      src={variant.src}
-                      alt={variant.alt}
-                      style={{
-                        opacity: heroCylinderIdx === idx ? 1 : 0,
-                        transition: 'opacity 750ms ease-in-out',
-                      }}
-                      className="absolute inset-0 h-full w-full object-cover object-center"
-                    />
-                  ))}
-                  <div className="pointer-events-none absolute inset-x-0 top-0 h-6 bg-gradient-to-b from-[#F3ECE4] to-transparent" />
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[#F3ECE4] to-transparent" />
-                </div>
-
-                {/* 3-Step Horizontal Process Pill Bar placed cleanly below the Hero CTAs */}
+                {/* 3-Step Horizontal Process Pill Bar placed cleanly inside hero on tablet/desktop */}
                 <motion.div
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.45, delay: 0.1 }}
-                  className="pt-2 sm:pt-3"
+                  className="hidden md:block pt-3"
                 >
                   <div className="bg-white/95 backdrop-blur-md rounded-2xl sm:rounded-full shadow-elevated border border-orange-100/90 px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-2">
                     <Link to="/book-refill" className="flex items-center gap-2.5 group">
@@ -361,6 +362,36 @@ export function HomePage() {
           </svg>
         </div>
       </section>
+
+      {/* Mobile 3-Step Bar (below hero wave so hero image + cylinder stay 100% unified & unobstructed) */}
+      <div className="md:hidden bg-[#FDF7F1] px-4 pt-4 pb-1">
+        <div className="bg-white rounded-2xl shadow-sm border border-orange-100/90 px-4 py-3 grid grid-cols-3 gap-2 text-center">
+          <Link to="/book-refill" className="flex flex-col items-center gap-1.5 group">
+            <span className="w-6 h-6 rounded-full bg-[#EA580C] text-white text-xs font-bold flex items-center justify-center tabular-nums">
+              1
+            </span>
+            <span className="text-[11px] font-semibold text-[#172033] leading-tight">
+              Choose Provider
+            </span>
+          </Link>
+          <Link to="/book-refill" className="flex flex-col items-center gap-1.5 group">
+            <span className="w-6 h-6 rounded-full bg-[#EA580C] text-white text-xs font-bold flex items-center justify-center tabular-nums">
+              2
+            </span>
+            <span className="text-[11px] font-semibold text-[#172033] leading-tight">
+              Book Refill
+            </span>
+          </Link>
+          <Link to="/track-order" className="flex flex-col items-center gap-1.5 group">
+            <span className="w-6 h-6 rounded-full bg-[#EA580C] text-white text-xs font-bold flex items-center justify-center tabular-nums">
+              3
+            </span>
+            <span className="text-[11px] font-semibold text-[#172033] leading-tight">
+              Fast Delivery
+            </span>
+          </Link>
+        </div>
+      </div>
 
       {/* Concept 1 Bottom 4-Icon Trust Strip */}
       <section className="bg-white border-y border-orange-100/70 py-7">

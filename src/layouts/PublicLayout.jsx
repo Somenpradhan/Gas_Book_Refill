@@ -192,8 +192,8 @@ export function PublicLayout() {
             <h4 className="font-heading font-semibold text-white text-xs uppercase tracking-wider mb-3">
               Corporate &amp; Helpline
             </h4>
-            <p className="text-xs text-slate-400">Officers: {BRAND.supportPhone} / {BRAND.secondaryPhone}</p>
-            <p className="text-xs text-slate-400 mt-1">Complaints: {BRAND.complaintPhone}</p>
+            <p className="text-xs text-slate-400">Call Us: {BRAND.supportPhone}</p>
+            <p className="text-xs text-slate-400 mt-1">Register Complaint: {BRAND.complaintPhone}</p>
             <p className="text-xs text-slate-400 mt-1">Email: {BRAND.supportEmail}</p>
             <p className="text-[11px] text-slate-500 mt-1">Alt: {BRAND.altEmail}</p>
             <Link

@@ -1198,7 +1198,7 @@ export const useAppStore = create(
           address: payload.address || 'Bhubaneswar, Odisha',
           paymentMethod: payload.paymentMethod || 'UPI',
           amount: Number(payload.amount || 950),
-          status: 'Processing',
+          status: 'Out for Delivery',
           bookingTime: new Intl.DateTimeFormat('en-IN', {
             day: '2-digit',
             month: 'short',
@@ -1216,8 +1216,8 @@ export const useAppStore = create(
           createdAt: nowIso(),
           timeline: [
             { label: 'Booked', time: 'Just now', done: true },
-            { label: 'Processing', time: 'Rider Dispatching', done: true, current: true },
-            { label: 'Out for Delivery', time: 'En Route', done: false },
+            { label: 'Processing', time: 'Confirmed', done: true },
+            { label: 'Out for Delivery', time: 'Today, 4:30 PM – 6:00 PM', done: true, current: true },
             { label: 'Delivered', time: 'Pending Handover', done: false },
           ],
         };

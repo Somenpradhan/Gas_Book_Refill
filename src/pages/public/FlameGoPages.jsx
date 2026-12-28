@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import {
   ArrowRight,
   Building2,
@@ -12,13 +11,8 @@ import {
   Factory,
   Flame,
   Fuel,
-  Home,
   MapPin,
-  Navigation,
-  Pause,
-  Play,
   Radar,
-  RotateCcw,
   Search,
   ShieldCheck,
   Truck,
@@ -357,21 +351,6 @@ export function BookRefillPage() {
   );
 }
 
-function getRoutePoint(tNorm) {
-  // Smooth two-segment Bezier route from Agency Depot (48, 128) -> Hub (300, 78) -> Customer Doorstep (552, 42)
-  const t = Math.min(1, Math.max(0, tNorm));
-  if (t <= 0.5) {
-    const u = t * 2;
-    const x = (1 - u) * (1 - u) * 48 + 2 * (1 - u) * u * 165 + u * u * 300;
-    const y = (1 - u) * (1 - u) * 128 + 2 * (1 - u) * u * 26 + u * u * 78;
-    return { x, y };
-  }
-  const u = (t - 0.5) * 2;
-  const x = (1 - u) * (1 - u) * 300 + 2 * (1 - u) * u * 435 + u * u * 552;
-  const y = (1 - u) * (1 - u) * 78 + 2 * (1 - u) * u * 130 + u * u * 42;
-  return { x, y };
-}
-
 export function TrackOrderPage() {
   const { refillBookings, purchaseOrders, registrations } = useAppStore();
   const location = useLocation();
@@ -379,9 +358,7 @@ export function TrackOrderPage() {
   const initial = rawInitial.toUpperCase().startsWith('FG') ? `BF${rawInitial.slice(2)}` : rawInitial;
   const [query, setQuery] = useState(initial);
   const [activeId, setActiveId] = useState(initial);
-  const [showLiveMap, setShowLiveMap] = useState(true);
-  const [liveProgress, setLiveProgress] = useState(28);
-  const [isPlayingRide, setIsPlayingRide] = useState(true);
+  const [showLiveMap, setShowLiveMap] = useState(false);
 
   useEffect(() => {
     const idFromUrl = new URLSearchParams(location.search).get('id');
@@ -399,75 +376,12 @@ export function TrackOrderPage() {
   const poMatch = purchaseOrders.find((p) => p.id.toLowerCase() === cleanId);
   const regMatch = registrations.find((r) => r.referenceId.toLowerCase() === cleanId);
 
-  // Initialize progress based on booking stage:
-  // 'Processing' starts smoothly right around 16% (entering delivery), 'Out for Delivery' starts moving at 35%, 'Delivered' at 100%
-  useEffect(() => {
-    if (!refillMatch) return;
-    if (refillMatch.status === 'Delivered') {
-      setLiveProgress(100);
-      setIsPlayingRide(false);
-    } else if (refillMatch.status === 'Processing') {
-      setLiveProgress(14);
-      setIsPlayingRide(true);
-      setShowLiveMap(true);
-    } else {
-      setLiveProgress(34);
-      setIsPlayingRide(true);
-      setShowLiveMap(true);
-    }
-  }, [refillMatch?.id, refillMatch?.status]);
-
-  // Continuous real-time rider travel animation loop
-  useEffect(() => {
-    if (!refillMatch || !isPlayingRide) return undefined;
-    const timer = setInterval(() => {
-      setLiveProgress((prev) => {
-        if (prev >= 100) {
-          setIsPlayingRide(false);
-          return 100;
-        }
-        return Math.min(100, Number((prev + 0.55).toFixed(2)));
-      });
-    }, 90);
-    return () => clearInterval(timer);
-  }, [refillMatch?.id, isPlayingRide]);
-
-  const handleReplayRide = () => {
-    setLiveProgress(10);
-    setIsPlayingRide(true);
-    setShowLiveMap(true);
-  };
-
-  // Derive live stage & telemetry from liveProgress
-  const liveStageIndex =
-    liveProgress >= 99 ? 3 : liveProgress >= 24 ? 2 : liveProgress >= 8 ? 1 : 0;
-  const isActivelyMoving = isPlayingRide && liveProgress > 12 && liveProgress < 99.5;
-  const roadTravelNorm = Math.min(1, Math.max(0, (liveProgress - 12) / 86));
-  const mapPoint = getRoutePoint(roadTravelNorm);
-  const kmLeft = Math.max(0, (4.8 * (1 - roadTravelNorm))).toFixed(1);
-  const etaMins = liveProgress >= 99 ? 0 : Math.max(1, Math.ceil(18 * (1 - roadTravelNorm)));
-  const liveSpeed = liveProgress >= 99 ? 0 : liveProgress < 20 ? 18 : 34;
-
-  const animatedSteps = [
-    { label: 'Booked', done: liveStageIndex >= 0, current: liveStageIndex === 0 },
-    { label: 'Processing', done: liveStageIndex >= 1, current: liveStageIndex === 1 },
-    { label: 'Out for Delivery', done: liveStageIndex >= 2, current: liveStageIndex === 2 },
-    { label: 'Delivered', done: liveStageIndex >= 3, current: liveStageIndex === 3 },
-  ];
-
-  const liveHeadline =
-    liveStageIndex >= 3
-      ? 'Your cylinder has been Delivered!'
-      : liveStageIndex === 2
-      ? 'Rider is on the way with your LPG cylinder!'
-      : 'Order Processing — Rider departing depot!';
-
   return (
     <div className="bg-gradient-to-b from-[#FDF7F1] to-white py-10 sm:py-12">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-6">
         <div className="text-center space-y-1.5">
           <h1 className="font-heading font-extrabold text-3xl text-[#172033]">Track Your Order</h1>
-          <p className="text-sm text-slate-500">Live animated scooty dispatch &amp; real-time route tracking</p>
+          <p className="text-sm text-slate-500">Get real-time updates on your refill</p>
         </div>
 
         <form
@@ -512,35 +426,19 @@ export function TrackOrderPage() {
         </div>
 
         {refillMatch && (
-          <div className="bg-white border border-orange-100 rounded-3xl shadow-elevated p-6 sm:p-8 space-y-6">
-            {/* Animated 4-Step Progress Timeline */}
+          <div className="bg-white border border-orange-100 rounded-3xl shadow-elevated p-6 sm:p-8 space-y-8">
             <div className="relative grid grid-cols-4 gap-1 sm:gap-2 max-w-xl mx-auto">
-              <div className="absolute left-[12.5%] right-[12.5%] top-3.5 h-1 bg-slate-200 rounded-full z-0 overflow-hidden">
-                <motion.div
-                  className="h-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] rounded-full"
-                  animate={{ width: `${Math.min(100, Math.max(0, liveProgress))}%` }}
-                  transition={{ ease: 'linear', duration: 0.12 }}
-                />
-              </div>
-              {animatedSteps.map((step, idx) => (
+              <div className="absolute left-[12.5%] right-[12.5%] top-3.5 h-0.5 bg-slate-200 z-0" />
+              {refillMatch.timeline.map((step, idx) => (
                 <div key={idx} className="relative z-10 flex flex-col items-center text-center gap-1.5 min-w-0">
                   <div
-                    className={`relative w-7 h-7 rounded-full flex items-center justify-center border-2 text-xs font-bold transition-colors ${
+                    className={`w-7 h-7 rounded-full flex items-center justify-center border-2 text-xs font-bold ${
                       step.done
                         ? 'bg-[#EA580C] border-[#EA580C] text-white'
                         : 'bg-white border-slate-300 text-slate-400'
                     }`}
                   >
-                    {step.current && liveStageIndex < 3 && (
-                      <span className="absolute -inset-1.5 rounded-full bg-[#FB923C]/40 animate-ping" />
-                    )}
-                    {step.done && !step.current ? (
-                      <Check className="w-3.5 h-3.5 relative z-10" />
-                    ) : step.current && liveStageIndex === 3 ? (
-                      <Check className="w-3.5 h-3.5 relative z-10" />
-                    ) : (
-                      <span className="w-2 h-2 rounded-full bg-current relative z-10" />
-                    )}
+                    {step.done && !step.current ? <Check className="w-3.5 h-3.5" /> : <span className="w-2 h-2 rounded-full bg-current" />}
                   </div>
                   <span className={`text-[11px] sm:text-xs font-semibold ${step.done ? 'text-[#172033]' : 'text-slate-400'}`}>
                     {step.label}
@@ -549,225 +447,44 @@ export function TrackOrderPage() {
               ))}
             </div>
 
-            {/* Animated Scooty Road Track + Live Status Banner */}
-            <div className="bg-[#FDF7F1] border border-orange-100 rounded-2xl p-5 sm:p-6 space-y-5 overflow-hidden">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#EA580C]">
-                    <span className={`w-2 h-2 rounded-full ${liveStageIndex >= 3 ? 'bg-[#16865C]' : 'bg-[#EA580C] animate-pulse'}`} />
-                    {liveStageIndex >= 3
-                      ? 'Delivered Successfully'
-                      : liveStageIndex === 2
-                      ? `Live Transit • ${kmLeft} km away`
-                      : 'Processing & Dispatching'}
-                  </div>
-                  <h2 className="font-heading font-extrabold text-xl sm:text-2xl text-[#172033]">
-                    {liveHeadline}
-                  </h2>
-                  <p className="text-xs text-slate-600">
-                    Expected Delivery: <strong className="text-[#172033]">{refillMatch.expectedWindow}</strong>
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setIsPlayingRide((prev) => !prev)}
-                    disabled={liveProgress >= 100}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-orange-200 text-xs font-semibold text-[#172033] hover:border-[#EA580C] disabled:opacity-50"
-                  >
-                    {isPlayingRide ? <Pause className="w-3.5 h-3.5 text-[#EA580C]" /> : <Play className="w-3.5 h-3.5 text-[#EA580C]" />}
-                    <span>{isPlayingRide ? 'Pause' : 'Resume'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleReplayRide}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-orange-200 text-xs font-semibold text-[#172033] hover:border-[#EA580C]"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5 text-[#EA580C]" />
-                    <span>Replay Ride</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowLiveMap(!showLiveMap)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] text-white text-xs font-semibold shadow-sm"
-                  >
-                    <Navigation className="w-3.5 h-3.5" />
-                    <span>{showLiveMap ? 'Hide Route Map' : 'Track Live Location'}</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Animated Scooty Driving Track */}
-              <div className="relative h-36 sm:h-40 rounded-2xl bg-gradient-to-b from-white/80 to-[#F7ECE0] border border-orange-200/70 overflow-hidden px-4">
-                {/* Depot & Home Endpoint Labels */}
-                <div className="absolute top-3 left-3.5 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/95 border border-slate-200 text-[10px] font-bold text-[#101D30] shadow-xs">
-                  <Warehouse className="w-3 h-3 text-[#EA580C]" />
-                  <span>Depot</span>
-                </div>
-                <div className="absolute top-3 right-3.5 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/95 border border-emerald-200 text-[10px] font-bold text-[#16865C] shadow-xs">
-                  <Home className="w-3 h-3" />
-                  <span>Doorstep</span>
-                </div>
-
-                {/* Road Surface + Animated Moving Dashed Markings */}
-                <div className="absolute inset-x-0 bottom-0 h-9 bg-[#1E293B] border-t-2 border-[#334155] flex items-center overflow-hidden">
-                  <motion.div
-                    className="flex gap-6 whitespace-nowrap w-[200%]"
-                    animate={{ x: isActivelyMoving ? ['0%', '-50%'] : '0%' }}
-                    transition={{ repeat: Infinity, ease: 'linear', duration: 1.3 }}
-                  >
-                    {Array.from({ length: 32 }).map((_, i) => (
-                      <span key={i} className="inline-block w-8 h-1 rounded-full bg-amber-300/70 shrink-0" />
-                    ))}
-                  </motion.div>
-                </div>
-
-                {/* Orange Travelled Trail on Road Top */}
-                <div
-                  className="absolute left-0 bottom-[34px] h-1 bg-gradient-to-r from-[#FB923C] to-[#EA580C] transition-all duration-100"
-                  style={{ width: `${6 + roadTravelNorm * 82}%` }}
+            <div className="bg-[#FDF7F1] border border-orange-100 rounded-2xl p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
+              <div className="sm:col-span-5 flex justify-center">
+                <img
+                  src="/images/flamego-scooter.jpg"
+                  alt="Delivery partner on scooter with LPG cylinder"
+                  className="w-52 h-40 object-contain rounded-xl bg-white p-2 border border-orange-100"
                 />
-
-                {/* Moving Scooty Rider */}
-                <motion.div
-                  className="absolute bottom-[18px] -translate-x-1/2 z-10 flex items-center"
-                  animate={{ left: `${10 + roadTravelNorm * 78}%` }}
-                  transition={{ ease: 'linear', duration: 0.12 }}
+              </div>
+              <div className="sm:col-span-7 space-y-3">
+                <h2 className="font-heading font-extrabold text-xl sm:text-2xl text-[#172033]">
+                  {refillMatch.status === 'Delivered'
+                    ? 'Your cylinder has been Delivered!'
+                    : 'Your cylinder is Out for Delivery!'}
+                </h2>
+                <div className="text-xs sm:text-sm text-slate-600">
+                  <p className="text-slate-500">Expected Delivery</p>
+                  <p className="font-bold text-[#172033]">{refillMatch.expectedWindow}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowLiveMap(!showLiveMap)}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FB923C] to-[#EA580C] text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors"
                 >
-                  {/* Wind Speed Lines behind Scooty while Moving */}
-                  {isActivelyMoving && (
-                    <div className="hidden sm:flex flex-col gap-1.5 mr-1 opacity-80">
-                      <motion.span
-                        className="block w-5 h-0.5 rounded-full bg-[#EA580C]"
-                        animate={{ opacity: [0.2, 1, 0.2], x: [0, -6, 0] }}
-                        transition={{ repeat: Infinity, duration: 0.5 }}
-                      />
-                      <motion.span
-                        className="block w-8 h-0.5 rounded-full bg-[#FB923C]"
-                        animate={{ opacity: [0.4, 1, 0.4], x: [0, -9, 0] }}
-                        transition={{ repeat: Infinity, duration: 0.4, delay: 0.1 }}
-                      />
-                    </div>
-                  )}
-                  <motion.div
-                    animate={
-                      isActivelyMoving
-                        ? { y: [0, -2.5, 0], rotate: [-1, 0.8, -1] }
-                        : { y: 0, rotate: 0 }
-                    }
-                    transition={{ repeat: Infinity, duration: 0.42, ease: 'easeInOut' }}
-                    className="relative"
-                  >
-                    <img
-                      src="/images/flamego-scooter.jpg"
-                      alt="Bharat Fuel rider on scooty delivering cylinder"
-                      className="h-24 sm:h-28 w-auto object-contain mix-blend-multiply drop-shadow-sm select-none pointer-events-none"
-                    />
-                  </motion.div>
-                </motion.div>
+                  <span>{showLiveMap ? 'Hide Live Dispatch' : 'Track Live Location'}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
               </div>
             </div>
 
-            {/* Interactive Live GPS Route Map */}
             {showLiveMap && (
-              <div className="rounded-2xl bg-[#101D30] text-white p-4 sm:p-5 border border-white/10 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-xs">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#16865C] animate-pulse" />
-                    <span className="font-bold text-orange-200 uppercase tracking-wider text-[11px]">
-                      Live GPS Route Tracker
-                    </span>
-                    <span className="text-slate-400">• Dispatched by {refillMatch.assignedDealer}</span>
-                  </div>
-                  <span className="px-3 py-1 rounded-full bg-white/10 text-xs font-bold tabular-nums text-orange-300">
-                    {etaMins === 0 ? 'Arrived at Doorstep' : `ETA ~${etaMins} min${etaMins > 1 ? 's' : ''}`}
+              <div className="p-4 rounded-xl bg-orange-50/70 border border-orange-200 text-xs flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <MapPin className="w-4 h-4 text-[#EA580C]" />
+                  <span>
+                    Dispatched by <strong>{refillMatch.assignedDealer}</strong> • Delivery Address: {refillMatch.address}
                   </span>
                 </div>
-
-                {/* Live SVG Vector Route Map */}
-                <div className="relative rounded-xl bg-[#0B1424] border border-white/10 overflow-hidden">
-                  <svg viewBox="0 0 600 170" className="w-full h-40 sm:h-44 block">
-                    <defs>
-                      <pattern id="cityGrid" width="30" height="30" patternUnits="userSpaceOnUse">
-                        <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="1" />
-                      </pattern>
-                    </defs>
-                    <rect width="600" height="170" fill="url(#cityGrid)" />
-
-                    {/* Secondary City Streets */}
-                    <path d="M 0 110 L 600 95 M 180 0 L 210 170 M 410 0 L 385 170" stroke="rgba(255,255,255,0.07)" strokeWidth="1.5" fill="none" />
-
-                    {/* Planned Route Dashed Track */}
-                    <path
-                      d="M 48 128 Q 165 26 300 78 T 552 42"
-                      fill="none"
-                      stroke="rgba(255,255,255,0.20)"
-                      strokeWidth="4"
-                      strokeDasharray="6 6"
-                      strokeLinecap="round"
-                    />
-
-                    {/* Covered Route Orange Trail */}
-                    <path
-                      d="M 48 128 Q 165 26 300 78 T 552 42"
-                      fill="none"
-                      stroke="#F97316"
-                      strokeWidth="4"
-                      strokeLinecap="round"
-                      pathLength="100"
-                      strokeDasharray={`${Math.max(1, roadTravelNorm * 100)} 100`}
-                    />
-
-                    {/* Depot Start Marker */}
-                    <circle cx="48" cy="128" r="6" fill="#1E293B" stroke="#FB923C" strokeWidth="2.5" />
-                    <text x="48" y="150" textAnchor="middle" fill="#94A3B8" fontSize="10" fontWeight="600">
-                      Agency Depot
-                    </text>
-
-                    {/* Checkpost Midpoint Marker */}
-                    <circle cx="300" cy="78" r="4" fill="#0B1424" stroke="#64748B" strokeWidth="2" />
-                    <text x="300" y="98" textAnchor="middle" fill="#64748B" fontSize="9">
-                      City Dispatch Hub
-                    </text>
-
-                    {/* Customer Destination Marker */}
-                    <circle cx="552" cy="42" r="10" fill="rgba(22,134,92,0.25)" />
-                    <circle cx="552" cy="42" r="5.5" fill="#16865C" stroke="#FFFFFF" strokeWidth="2" />
-                    <text x="540" y="24" textAnchor="end" fill="#A7F3D0" fontSize="10" fontWeight="700">
-                      Customer Location
-                    </text>
-
-                    {/* Live Animated Rider Beacon on Exact Bezier Coordinates */}
-                    <g transform={`translate(${mapPoint.x.toFixed(1)}, ${mapPoint.y.toFixed(1)})`}>
-                      <circle r="15" fill="rgba(249,115,22,0.28)">
-                        <animate attributeName="r" values="9;18;9" dur="1.4s" repeatCount="indefinite" />
-                        <animate attributeName="opacity" values="0.7;0.15;0.7" dur="1.4s" repeatCount="indefinite" />
-                      </circle>
-                      <circle r="7.5" fill="#EA580C" stroke="#FFFFFF" strokeWidth="2.5" />
-                    </g>
-                  </svg>
-                </div>
-
-                {/* Live Telemetry Row */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                  <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
-                    <span className="text-[10px] text-slate-400 block uppercase">Progress</span>
-                    <span className="font-bold text-white tabular-nums">{Math.round(liveProgress)}%</span>
-                  </div>
-                  <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
-                    <span className="text-[10px] text-slate-400 block uppercase">Rider Speed</span>
-                    <span className="font-bold text-white tabular-nums">{liveSpeed} km/h</span>
-                  </div>
-                  <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
-                    <span className="text-[10px] text-slate-400 block uppercase">Distance Left</span>
-                    <span className="font-bold text-orange-300 tabular-nums">{kmLeft} km</span>
-                  </div>
-                  <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
-                    <span className="text-[10px] text-slate-400 block uppercase">Destination</span>
-                    <span className="font-semibold text-white truncate block">{refillMatch.state}</span>
-                  </div>
-                </div>
+                <span className="font-semibold text-[#16865C]">ETA ~25 mins</span>
               </div>
             )}
 
